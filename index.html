@@ -77,6 +77,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 .me-dot{width:18px;height:18px;border-radius:50%;background:#2F80ED;border:3px solid #fff;box-shadow:0 0 0 6px rgba(47,128,237,.22),0 1px 4px rgba(0,0,0,.3)}
 .lm-eng{margin:2px 2px 6px}
 .lm-eng button{padding:7px 8px}
+.lm-sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px;border-top:1px solid var(--line);margin-top:4px;cursor:pointer}
+.lm-sw>span{display:grid;gap:1px}.lm-sw>span span{font-size:12px;color:var(--muted)}
+.tdot{width:18px;height:18px;border-radius:50%;background:var(--tc);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);cursor:pointer}
 .lm-note{font-size:11px;color:var(--muted);margin:4px 10px 4px;line-height:1.4}
 .pin span{display:grid;place-items:center;width:34px;height:34px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:var(--c);border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .pin span i{transform:rotate(45deg);font-style:normal;font-size:16px;line-height:1}
@@ -274,6 +277,13 @@ label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
 .rec-sum b{font-size:20px;font-weight:600;font-variant-numeric:tabular-nums}
 .rec-sum span{font-size:12px;color:var(--muted)}
 .trk{align-items:center}
+.rec-tools{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
+.rec-tools[hidden]{display:none}
+.trk-big.tall{height:min(58vh,520px)}
+.tlegend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--muted);margin:-4px 0 10px}
+.tlegend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
+.tstart{display:inline-flex;flex-direction:column;background:var(--tc);color:#0E1A14;font:700 11px/1.15 "IBM Plex Sans KR",sans-serif;padding:3px 7px;border-radius:8px 8px 8px 0;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}
+.tstart small{font-weight:500;font-size:10px;opacity:.8}
 .trk-map{flex:none;width:84px;height:56px;border-radius:10px;background:var(--pine-soft);display:grid;place-items:center;overflow:hidden}
 .rec-live{position:absolute;inset:0;display:flex;flex-direction:column}
 #recMap{flex:1;min-height:0;position:relative;z-index:0;overflow:hidden}
@@ -453,6 +463,10 @@ label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
             <button class="rec-start" data-act="recstart"><span>시작</span></button>
             <p class="hint">기록 중에도 다른 탭(지도, 목록 등)은 마음대로 써도 계속 기록됩니다. 화면은 꺼지지 않게 잡아 둡니다. 다만 화면을 끄거나 다른 앱으로 가면 그동안은 기록되지 않습니다. 다른 앱을 써야 하면 이 앱을 분할 화면이나 팝업 화면으로 띄워 두면 계속 기록됩니다.</p>
             <div id="recMonth"></div>
+            <div class="rec-tools" id="recTools" hidden>
+              <div class="seg" id="recSort"><button data-v="recent">최신순</button><button data-v="near">가까운 순</button></div>
+              <button class="btn small" data-act="recmap">지도로 전체 보기</button>
+            </div>
             <div id="recList"></div>
           </div>
         </div>
@@ -505,7 +519,7 @@ label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
             <h2 class="sgh">데이터</h2>
             <div class="sgrp">
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv">v41 (2026.12.12)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv">v44 (2026.12.12)</span></div>
             </div>
           </div>
 
@@ -915,6 +929,7 @@ function buildMain(){
   map.onLong((a,b)=>openForm(null,{lat:a,lng:b}));
   meH=null;pinHs=[];drawMe();renderLayerMenu();
   map.onZoom(()=>{clearTimeout(mapZoomT);mapZoomT=setTimeout(()=>renderMap(false),180)});
+  if(typeof drawMapTracks==='function')setTimeout(drawMapTracks,0);
 }
 function onNaverFail(){
   if(!map||map.engine!=='naver')return;
@@ -932,7 +947,27 @@ function renderLayerMenu(){
   const D={basic:['일반',nv?'네이버 기본 지도':(map&&map.engine==='google')?'구글 기본 지도 (한국어)':'한글 지명 지도'],sat:['위성','위성 사진 + 도로·지명'],terrain:['지형','산·등고선 (등산, 절경)']};
   $('#layerMenu').innerHTML=(naverOK?`<div class="seg full lm-eng"><button data-eng="naver" aria-pressed="${!worldMode}">네이버 지도</button><button data-eng="world" aria-pressed="${worldMode}">${S.settings.googleKey?'세계지도 (구글)':'세계지도'}</button></div>`:'')+
     Object.entries(D).map(([k,v])=>`<button data-base="${k}" aria-pressed="${k===baseKey()}"><b>${v[0]}</b><span>${v[1]}</span></button>`).join('')+
+    `<label class="lm-sw"><span><b>내 기록 경로 표시</b><span>조깅·트레킹 등 기록한 길</span></span><input type="checkbox" class="sw" id="lmTrk" ${S.settings.showTracks?'checked':''}></label>`+
     `<p class="lm-note">${naverOK?(worldMode?'세계지도는 해외 장소를 볼 때 쓰세요':'네이버 지도는 국내 위주로 보여 줍니다'):'네이버 지도는 설정에서 연결할 수 있습니다'}</p>`;
+}
+$('#layerMenu').addEventListener('change',e=>{if(e.target.id==='lmTrk'){S.settings.showTracks=e.target.checked;save();drawMapTracks();
+  if(e.target.checked&&!(S.tracks||[]).length)toast('아직 기록이 없습니다. 기록 탭에서 기록하면 여기에 경로가 나옵니다.')}});
+// 지도 탭에 내 기록 경로 그리기
+let mapTrk=[], mapTrkGen=0;
+async function drawMapTracks(){
+  const gen=++mapTrkGen;
+  mapTrk.forEach(x=>{try{x.remove()}catch(e){}});mapTrk=[];
+  if(!map||!S.settings.showTracks||!(S.tracks||[]).length)return;
+  const eng=map;
+  for(const s of S.tracks){
+    const r=await TDB.get(s.id).catch(()=>null);
+    if(gen!==mapTrkGen||map!==eng)return;
+    if(!r)continue;
+    const col=TCOL[r.type]||'#7CC7A0';
+    r.segs.forEach(sg=>{if(sg.length>1)mapTrk.push(map.line(thin(sg,300).map(q=>[q[0],q[1]]),col,4))});
+    const f=r.segs.flat()[0];
+    if(f)mapTrk.push(map.pin(f[0],f[1],`<div class="tdot" style="--tc:${col}"></div>`,{size:[18,18],anchor:[9,9],z:300,title:`${RTYPES[r.type]} ${fmtKm(r.dist)}km`,onClick:()=>openTrack(r.id)}));
+  }
 }
 $('#btnLayer').onclick=()=>{const m=$('#layerMenu');m.hidden=!m.hidden;$('#btnLayer').setAttribute('aria-expanded',String(!m.hidden))};
 $('#layerMenu').onclick=e=>{
@@ -1367,7 +1402,7 @@ function recShow(){
   setSeg('#recType',R.type);
   $('#recIdle').hidden=R.on;$('#recLive').hidden=!R.on;
   if(R.on){recUpdateUI();setTimeout(()=>{ensureRecMap();recMap&&recMap.resize();recDraw()},320)}
-  else renderRecList();
+  else{renderRecList();if((S.settings.recSort||'recent')==='near')locate().then(renderRecList).catch(()=>{})}
 }
 $('#recType').onclick=e=>{const b=e.target.closest('button');if(!b)return;R.type=b.dataset.v;S.settings.recType=R.type;save();setSeg('#recType',R.type)};
 
@@ -1479,7 +1514,7 @@ async function recStop(){
     const id='t'+uid(), rec={id,type:R.type,start:R.startAt,dur:R.accMs,dist:Math.round(R.dist),segs:R.segs};
     try{await TDB.put(id,rec)}catch(e){toast('기록을 저장하지 못했습니다.');return}
     S.tracks.unshift({id,type:R.type,start:R.startAt,dur:R.accMs,dist:Math.round(R.dist),prev:simplify(R.segs,40)});save();
-    toast(`${RTYPES[R.type]} ${fmtKm(R.dist)}km 기록을 저장했습니다.`);
+    toast(`${RTYPES[R.type]} ${fmtKm(R.dist)}km 기록을 저장했습니다.`);drawMapTracks();
   }
   try{localStorage.removeItem('placebook.rec')}catch(e){}
   R.on=false;recBarUpd();document.body.classList.remove('recLive');recNotify(false);R.segs=[];R.dist=0;R.accMs=0;R.lines.forEach(l=>l.remove());R.lines=[];if(R.meH){R.meH.remove();R.meH=null}
@@ -1501,10 +1536,16 @@ function renderRecList(){
   $('#recCount').textContent=L.length?`${L.length}개`:'';
   const ym=new Date().toISOString().slice(0,7), mon=L.filter(t=>new Date(t.start).toISOString().slice(0,7)===ym);
   $('#recMonth').innerHTML=mon.length?`<div class="rec-sum"><div><b>${fmtKm(mon.reduce((a,t)=>a+t.dist,0))}</b><span>이번 달 km</span></div><div><b>${mon.length}</b><span>이번 달 기록</span></div><div><b>${fmtDur(mon.reduce((a,t)=>a+t.dur,0)).replace(/:\d\d$/,'')}</b><span>이번 달 시간</span></div></div>`:'';
-  $('#recList').innerHTML=L.length?`<div class="list">${L.map(t=>{const d=new Date(t.start);return `<button class="row-item trk" data-trk="${esc(t.id)}">
+  $('#recTools').hidden=!L.length;
+  const sort=S.settings.recSort||'recent';setSeg('#recSort',sort);
+  const near=t=>me&&t.prev&&t.prev.length?Math.min(...t.prev.map(q=>dist(me,{lat:q[0],lng:q[1]}))):null;
+  let LL=L.map(t=>({t,n:near(t)}));
+  if(sort==='near'&&me)LL.sort((a,b)=>(a.n??1e12)-(b.n??1e12));else LL.sort((a,b)=>b.t.start-a.t.start);
+  $('#recList').innerHTML=L.length?`<div class="list">${LL.map(({t,n})=>{const d=new Date(t.start);return `<button class="row-item trk" data-trk="${esc(t.id)}">
     <span class="trk-map">${routeSVG(t.prev)}</span>
     <span class="ri"><span class="nm">${esc(RTYPES[t.type]||'기록')} ${fmtKm(t.dist)}km</span>
-    <span class="meta"><span>${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span><span>${fmtDur(t.dur)}</span><span>${t.type==='bike'?(t.dist/1000/(t.dur/3600000||1)).toFixed(1)+'km/h':fmtPace(t.dur,t.dist)+'/km'}</span></span></span></button>`}).join('')}</div>`
+    <span class="meta"><span>${d.getFullYear()!==new Date().getFullYear()?d.getFullYear()+'년 ':''}${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span><span>${fmtDur(t.dur)}</span><span>${t.type==='bike'?(t.dist/1000/(t.dur/3600000||1)).toFixed(1)+'km/h':fmtPace(t.dur,t.dist)+'/km'}</span></span></span>
+    ${n!=null?`<span class="dist">${n<60?'바로 여기':fmtD(n)}<small>${n<60?'지나간 길':'여기서'}</small></span>`:''}</button>`}).join('')}</div>`
     :'<p class="empty">아직 기록이 없습니다.<br>종류를 고르고 ‘시작’을 누르면 경로와 시간, 거리를 기록합니다.</p>';
 }
 async function openTrack(id){
@@ -1527,6 +1568,32 @@ async function openTrack(id){
   },60);
 }
 $('#recList').addEventListener('click',e=>{const b=e.target.closest('[data-trk]');if(b)openTrack(b.dataset.trk)});
+$('#recSort').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.settings.recSort=b.dataset.v;save();
+  if(b.dataset.v==='near'){locate().then(renderRecList).catch(()=>{locFail();renderRecList()})}else renderRecList()};
+const TCOL={walk:'#7CC7A0',run:'#F08A6C',trek:'#E8B54A',bike:'#8DB1EE'};
+const thin=(a,n)=>{if(a.length<=n)return a;const st=(a.length-1)/(n-1);return Array.from({length:n},(_,i)=>a[Math.round(i*st)])};
+// 지도에 내 모든 기록 경로를 한꺼번에
+async function openAllTracks(){
+  if(!S.tracks.length)return;
+  sheet(`<h2 class="sh-title">내 기록 전체 지도</h2>
+    <div class="tlegend">${Object.entries(RTYPES).map(([k,v])=>`<span><i style="background:${TCOL[k]}"></i>${v}</span>`).join('')}</div>
+    <div id="trkMap" class="trk-big tall"></div>
+    <p class="hint">출발 지점 표시를 누르면 그 기록을 엽니다. 손가락으로 확대·이동할 수 있습니다.</p>
+    <div class="btns end"><button class="btn" data-act="close">닫기</button></div>`);
+  const recs=[];for(const s of S.tracks){const r=await TDB.get(s.id).catch(()=>null);if(r)recs.push(r)}
+  if(!sheetOpen||!$('#trkMap')||!recs.length)return;
+  const all=recs.flatMap(r=>r.segs.flat()).map(q=>({lat:q[0],lng:q[1]}));
+  const kr=all.every(inKorea), c=me&&recs.length?me:all[0];
+  trkMap=(naverOK&&kr)?naverMap($('#trkMap'),{lat:c.lat,lng:c.lng,z:13}):googleOK?googleMap($('#trkMap'),{lat:c.lat,lng:c.lng,z:13}):leafletMap($('#trkMap'),{lat:c.lat,lng:c.lng,z:13});
+  trkMap.base(baseKey());
+  recs.forEach(r=>{
+    r.segs.forEach(s=>{if(s.length>1)trkMap.line(thin(s,400).map(q=>[q[0],q[1]]),TCOL[r.type]||'#7CC7A0',4)});
+    const f=r.segs.flat()[0];if(!f)return;const d=new Date(r.start);
+    trkMap.pin(f[0],f[1],`<div class="tstart" style="--tc:${TCOL[r.type]||'#7CC7A0'}">${RTYPES[r.type]||''} ${fmtKm(r.dist)}km<small>${d.getMonth()+1}/${d.getDate()}</small></div>`,{size:[96,34],anchor:[10,34],z:600,title:`${RTYPES[r.type]} ${fmtKm(r.dist)}km`,onClick:()=>openTrack(r.id)});
+  });
+  if(me)trkMap.pin(me.lat,me.lng,'<div class="me-dot"></div>',{size:[18,18],anchor:[9,9],z:900});
+  trkMap.fit(all.map(p=>[p.lat,p.lng]),16,30);
+}
 // 앱이 꺼졌다 다시 열렸을 때, 기록 중이던 것을 일시정지 상태로 되살림
 (function recRestore(){
   try{const d=JSON.parse(localStorage.getItem('placebook.rec')||'null');
@@ -2180,7 +2247,7 @@ $('#sheetBody').addEventListener('click',async e=>{
   else if(act==='here')locate().then(m=>{setLoc(m,true);mm&&mm.setView(m.lat,m.lng,17)}).catch(()=>locFail());
   else if(act==='save')savePlace();
   else if(act==='close')closeSheet();
-  else if(act==='trkdel'){const id=a.dataset.id;if(confirm('이 기록을 삭제할까요? 되돌릴 수 없습니다.')){TDB.del(id).catch(()=>{});S.tracks=S.tracks.filter(x=>x.id!==id);save();closeSheet();renderRecList();toast('삭제했습니다.')}}
+  else if(act==='trkdel'){const id=a.dataset.id;if(confirm('이 기록을 삭제할까요? 되돌릴 수 없습니다.')){TDB.del(id).catch(()=>{});S.tracks=S.tracks.filter(x=>x.id!==id);save();closeSheet();renderRecList();drawMapTracks();toast('삭제했습니다.')}}
   else if(act==='grate'&&p){
     a.disabled=true;a.textContent='구글에서 찾는 중…';
     try{const ok=await fetchGRating(p);if(ok){save();renderAll();openDetail(p.id);toast(`구글 평점 ${p.ext.g}을(를) 가져왔습니다.`)}else{toast('구글에서 이 가게를 찾지 못했습니다. 이름이 구글과 다르면 이름을 고친 뒤 다시 해 보세요.');a.disabled=false;a.textContent='가져오기'}}
@@ -2353,6 +2420,7 @@ $('#catEd').addEventListener('change',e=>{
 });
 async function pageAction(act,el){
   if(act==='recstart'){recStart();return}
+  if(act==='recmap'){openAllTracks();return}
   if(act==='recpause'){recPause();return}
   if(act==='recstop'){if(confirm('기록을 끝내고 저장할까요?'))recStop();return}
   if(act==='gall'){
@@ -2417,7 +2485,7 @@ $('#imp').addEventListener('change',async e=>{
     let add=0,upd=0;
     for(const [id,du] of Object.entries(d.photos||{})){try{const b=await (await fetch(du)).blob();await PDB.put(id,b)}catch(err){}}
     for(const t of (d.tracks||[])){if(t&&t.sum&&t.rec&&!S.tracks.find(x=>x.id===t.sum.id)){try{await TDB.put(t.sum.id,t.rec);S.tracks.push(t.sum)}catch(err){}}}
-    S.tracks.sort((a,b)=>b.start-a.start);
+    S.tracks.sort((a,b)=>b.start-a.start);drawMapTracks();
     (d.cats||[]).forEach(c=>{if(c&&c.id&&!S.cats.find(x=>x.id===c.id)){const i=S.cats.findIndex(x=>x.id==='etc');S.cats.splice(i<0?S.cats.length:i,0,c)}});
     d.places.forEach(p=>{
       if(!p||!p.id||typeof p.lat!=='number'||typeof p.lng!=='number')return;
@@ -2447,7 +2515,20 @@ renderChips();renderList();renderNear();
       map.setView(m.lat,m.lng,15);
     }else if(!S.places.length)map.setView(m.lat,m.lng,14);
   }).catch(()=>{});
+  runShortcut();
 })();
+// 앱 아이콘 길게 누르기 바로가기: ?a=rec&t=run / ?a=add / ?a=near
+function runShortcut(){
+  const q=new URLSearchParams(location.search), a=q.get('a');if(!a)return;
+  try{history.replaceState(history.state,'',location.pathname)}catch(e){}
+  if(a==='rec'){
+    const t=q.get('t');if(RTYPES[t]&&!R.on){R.type=t;S.settings.recType=t;save()}
+    go(3);
+    if(!R.on)setTimeout(()=>{recStart();toast(`${RTYPES[R.type]} 기록을 시작했습니다.`)},400);
+    else toast('이미 기록 중입니다.');
+  }else if(a==='add'){setTimeout(()=>openForm(null),300)}
+  else if(a==='near'){go(2)}
+}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 // 백업 알림: 장소가 있고, 마지막 백업(또는 첫 사용) 뒤 30일이 지나면 하루 한 번 알려 줌
 (function(){
