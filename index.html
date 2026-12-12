@@ -249,6 +249,10 @@ label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
 .here-t{margin:0 0 4px;color:var(--pine)}
 .here-l{border:1px solid var(--line);border-radius:12px;background:var(--card);margin-top:0;max-height:300px}
 .here-l .res-i{padding:11px 12px}
+.here-row{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding-right:8px}
+.here-row:last-child{border-bottom:0}
+.here-row .res-i{flex:1;min-width:0;border-bottom:0}
+.here-row .btn{flex:none;min-height:38px}
 .here-l .res-i:last-child{border-bottom:0}
 .res-i em{font-style:normal;color:var(--pine);font-weight:600;margin-left:4px}
 .minimap-wrap{margin-top:12px}
@@ -381,7 +385,7 @@ label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
             <label class="btn" style="margin:0;color:var(--ink);font-size:15px">파일 가져오기<input type="file" id="imp" accept="application/json,.json" hidden></label>
           </div>
           <p class="hint" id="stat"></p>
-          <p class="hint">앱 버전 2026.11.22 (v33)</p>
+          <p class="hint">앱 버전 2026.12.07 (v34)</p>
         </div>
       </section>
     </div>
@@ -755,7 +759,7 @@ function renderMap(fit){
   ps.forEach(p=>pinHs.push(map.pin(p.lat,p.lng,pinHTML(p),{title:p.name,onClick:()=>openDetail(p.id)})));
   if(fit&&ps.length)map.fit(ps.map(p=>[p.lat,p.lng]),15);
 }
-$('#btnLocate').onclick=()=>locate().then(async m=>{if(naverOK&&worldMode&&inKorea(m))await setWorldMode(false);map.setView(m.lat,m.lng,15)}).catch(()=>locFail());
+$('#btnLocate').onclick=()=>locate().then(async m=>{if(naverOK)await setWorldMode(!inKorea(m));map.setView(m.lat,m.lng,15)}).catch(()=>locFail());
 
 /* ---------- 탭 ---------- */
 let tab=0;
@@ -772,7 +776,7 @@ function go(i,fromBack){
     nUserMoved=false;
     setTimeout(()=>{snapTo(nSnap,false);initNear();if(nearMap){nearMap.resize();drawNear(true)}startHeading(false);startWatch();updHeadLbl()},320);
     // 탭을 열 때마다 현재 위치를 새로 잡아 가운데에 두고 반경에 맞춤
-    locate().then(()=>{nUserMoved=false;drawNear(true)}).catch(()=>{if(!me)locFail()});
+    locate().then(async()=>{if(!inKorea(me)&&S.settings.googleKey&&!googleOK){try{await loadGoogle()}catch(e){}}ensureNearEngine();nUserMoved=false;drawNear(true)}).catch(()=>{if(!me)locFail()});
   }
   if(tab===3)renderSettings();
   if(tab!==2)stopWatch();
@@ -908,6 +912,7 @@ function makeNearMap(el,o){
   if(googleOK)return googleMap(el,o);
   return leafletMap(el,o);
 }
+let rotBound=false;
 function initNear(){
   if(nearMap||!map)return;
   const c=me||map.center();
@@ -916,6 +921,8 @@ function initNear(){
   nearMap.base(baseKey());
   // 한 손가락으로 지도를 끌면: 보는 방향 모드에서는 북쪽 위로 바꾸고, 자동 맞춤을 멈춤
   const rot=$('#nearRot');let tx=0,ty=0,one=false;
+  if(rotBound){drawNear(true);return}
+  rotBound=true;
   rot.addEventListener('touchstart',e=>{one=e.touches.length===1;tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
   rot.addEventListener('touchmove',e=>{
     if(!one||e.touches.length!==1)return;
@@ -925,6 +932,15 @@ function initNear(){
   },{passive:true});
   rot.addEventListener('mousedown',()=>{nUserMoved=true});
   drawNear(true);
+}
+// 국내면 네이버, 해외면 구글로 내 주변 지도를 다시 만듦
+function ensureNearEngine(){
+  if(!nearMap||!me)return;
+  const want=(naverOK&&inKorea(me))?'naver':(googleOK?'google':'leaflet');
+  if(nearMap.engine===want)return;
+  try{nearMap.destroy()}catch(e){}
+  nearMap=null;nPins=[];nCircle=null;nMeH=null;
+  initNear();
 }
 const meHeadHTML=()=>`<div class="me-wrap">${heading!=null?`<div class="me-cone" style="transform:rotate(${Math.round(heading)}deg)"></div>`:''}<div class="me-dot"></div></div>`;
 const uprHTML=hh=>`<div class="upr">${hh}</div>`;
@@ -1380,7 +1396,7 @@ async function googlePlaces(q,c){
     locationBias:{center:{lat:c.lat,lng:c.lng},radius:50000}
   });
   return (places||[]).map(x=>{const lat=x.location.lat(),lng=x.location.lng();
-    return{name:x.displayName||'',address:x.formattedAddress||'',lat,lng,category:(x.types||[]).filter(t=>!/point_of_interest|establishment/.test(t)).slice(0,2).join(', '),region:inKorea({lat,lng})?'국내':'해외',src:'google',gurl:x.googleMapsURI||''}});
+    return{name:x.displayName||'',address:x.formattedAddress||'',lat,lng,category:(x.types||[]).filter(t=>!/point_of_interest|establishment/.test(t)).slice(0,2).join(', '),region:inKorea({lat,lng})?'국내':'해외',src:'google',gurl:x.googleMapsURI||'',gtypes:x.types||[]}});
 }
 async function googleGeocode(q){
   const {results}=await new google.maps.Geocoder().geocode({address:q,language:'ko'});
@@ -1437,7 +1453,7 @@ function blank(){return{id:null,name:'',cat:(tab===0?CF.map:tab===1?CF.list:CF.n
 function openForm(p,preset){
   draft=p?JSON.parse(JSON.stringify(p)):Object.assign(blank(),preset||{});
   draft.ext=draft.ext||{naver:'',kakao:'',google:null};
-  src=S.settings.kakaoKey?'kakao':'world';results=[];
+  src=(me&&!inKorea(me))?'world':(S.settings.kakaoKey?'kakao':'world');results=[];
   sheet(`
     <h2 class="sh-title">${p?'장소 수정':'장소 추가'}</h2>
     ${!p&&!preset?'<div id="here" class="here"></div>':''}
@@ -1545,6 +1561,19 @@ async function setLoc(ll,rev){
   if(r&&r.address){el.value=r.address;draft._auto=true;draft.region=r.region;setSeg('#f-region',r.region)}
 }
 let hereRes=[];
+async function nearbyGoogle(m,r){
+  await loadGoogle();
+  const lib=await google.maps.importLibrary('places'), Place=lib.Place;
+  const req={fields:['displayName','formattedAddress','location','types','primaryTypeDisplayName'],
+    locationRestriction:{center:{lat:m.lat,lng:m.lng},radius:r},
+    includedTypes:['restaurant','cafe','bakery','bar','tourist_attraction','museum','park'],
+    maxResultCount:20,language:'ko'};
+  if(lib.SearchNearbyRankPreference)req.rankPreference=lib.SearchNearbyRankPreference.DISTANCE;
+  const {places}=await Place.searchNearby(req);
+  return (places||[]).map(x=>{const lat=x.location.lat(),lng=x.location.lng();
+    return{name:x.displayName||'',address:x.formattedAddress||'',lat,lng,category:x.primaryTypeDisplayName||'',gtypes:x.types||[],region:inKorea({lat,lng})?'국내':'해외',src:'google',d:dist(m,{lat,lng})}})
+    .sort((a,b)=>a.d-b.d);
+}
 function nearbyKakao(m,r){
   const sv=kakao.maps.services, ps=new sv.Places(), loc=new kakao.maps.LatLng(m.lat,m.lng);
   return Promise.all(['FD6','CE7','AT4'].map(code=>new Promise(res=>ps.categorySearch(code,(d,st)=>res(st===sv.Status.OK?d:[]),{location:loc,radius:r,sort:sv.SortBy.DISTANCE}))))
@@ -1558,17 +1587,19 @@ async function loadHere(){
   try{m=await locate()}catch(e){if($('#here'))box.innerHTML=`<p class="hint">${esc(locErr||'위치를 확인하지 못했습니다.')} 아래에서 상호로 검색해도 됩니다.</p>`;return}
   if(!draft||!$('#here'))return;
   if(draft.lat==null){setLoc(m,true);mm&&mm.setView(m.lat,m.lng,17)}
-  if(!S.settings.kakaoKey){box.innerHTML='<p class="hint">지금 위치를 핀으로 넣었습니다. 설정에 카카오 키를 넣으면 주변 가게 목록이 여기에 바로 떠서 한 번에 고를 수 있습니다.</p>';return}
+  const abroad=!inKorea(m), hasG=!!S.settings.googleKey, hasK=!!S.settings.kakaoKey;
+  if((abroad&&!hasG)||(!abroad&&!hasK&&!hasG)){
+    box.innerHTML=`<p class="hint">지금 위치를 핀으로 넣었습니다. ${abroad?'해외에서는 설정에 구글 지도 API 키가 있어야':'설정에 카카오 키를 넣으면'} 주변 가게 목록이 여기에 떠서 한 번에 고를 수 있습니다.</p>`;return}
   box.innerHTML='<p class="hint">주변 가게를 찾는 중…</p>';
+  let list=[];
   try{
-    await loadKakao();
-    let list=await nearbyKakao(m,60);
-    if(!list.length)list=await nearbyKakao(m,200);
-    if(!$('#here'))return;
-    hereRes=list;
-    box.innerHTML=list.length?`<h3 class="here-t">지금 여기 있는 곳</h3><div class="res here-l">${list.map((r,i)=>`<button class="res-i" data-ni="${i}"><b>${esc(r.name)}</b><span>${esc((r.category.split('>').pop()||'').trim())} <em>${fmtD(r.d)}</em></span></button>`).join('')}</div><p class="hint">목록에 없으면 아래에서 검색하거나 이름만 적어 저장하세요. 위치는 이미 지금 자리로 들어가 있습니다.</p>`
-      :'<p class="hint">주변에서 찾은 가게가 없습니다. 위치는 지금 자리로 넣었으니 이름만 적거나 아래에서 검색하세요.</p>';
-  }catch(e){if($('#here'))box.innerHTML='<p class="hint">주변 가게를 불러오지 못했습니다. 카카오 키와 사이트 도메인 등록을 확인하세요. 위치는 지금 자리로 넣었습니다.</p>'}
+    if(!abroad&&hasK){await loadKakao();list=await nearbyKakao(m,60);if(!list.length)list=await nearbyKakao(m,200)}
+    if(!list.length&&hasG){list=await nearbyGoogle(m,120);if(!list.length)list=await nearbyGoogle(m,400)}
+  }catch(err){}
+  if(!$('#here'))return;
+  hereRes=list;
+  box.innerHTML=list.length?`<h3 class="here-t">지금 여기 있는 곳</h3><div class="res here-l">${list.map((r,i)=>`<div class="here-row"><button class="res-i" data-ni="${i}"><b>${esc(r.name)}</b><span>${esc((r.category.split('>').pop()||'').trim())} <em>${fmtD(r.d)}</em></span></button><button class="btn small primary" data-nq="${i}">바로 저장</button></div>`).join('')}</div><p class="hint">‘바로 저장’은 오늘 방문으로 한 번에 저장합니다. 이름을 누르면 아래에 채워져서 별점·메모를 적고 저장할 수 있습니다. 목록에 없으면 이름만 적어 저장하세요. 위치는 이미 지금 자리로 들어가 있습니다.</p>`
+    :`<p class="hint">주변에서 찾은 가게가 없습니다${abroad&&hasG?' (구글 키에 Places API (New)가 허용되어 있는지도 확인하세요)':''}. 위치는 지금 자리로 넣었으니 이름만 적거나 아래에서 검색하세요.</p>`;
 }
 let resPins=[];
 function clearResPins(){resPins.forEach(x=>{try{x.remove()}catch(e){}});resPins=[]}
@@ -1609,6 +1640,17 @@ async function doSearch(){
     box.innerHTML=`<p class="hint">검색하지 못했습니다. ${s==='kakao'?'카카오 키와, 카카오 앱 설정에 이 사이트 주소가 등록됐는지 확인하세요.':'인터넷 연결을 확인하세요.'}</p>`;
   }
 }
+function guessCatG(types){
+  const t=(types||[]).join(' ');let id=null,sub='';
+  if(/cafe|coffee|bakery|tea_house|dessert|ice_cream|donut|juice/.test(t)){id='cafe';sub=/bakery|donut/.test(t)?'베이커리':/dessert|ice_cream/.test(t)?'디저트':'커피'}
+  else if(/restaurant|food|meal|bar|pub|diner|steak|pizza|ramen|sushi|bbq|barbecue/.test(t)){id='food';
+    sub=/korean/.test(t)?'한식':/chinese/.test(t)?'중식':/japanese|sushi|ramen/.test(t)?'일식':/seafood/.test(t)?'해산물':/barbecue|bbq|steak/.test(t)?'고기':/italian|pizza|french|american|hamburger|mexican|spanish|greek|mediterranean/.test(t)?'양식':/thai|vietnamese|indian|indonesian/.test(t)?'아시안':'기타'}
+  else if(/park|natural_feature|beach|hiking|national_park|scenic|observation/.test(t)){id='view'}
+  else if(/tourist_attraction|museum|art_gallery|historical|monument|church|temple|shrine|market|zoo|amusement|aquarium/.test(t)){id='sight';sub=/museum|art_gallery/.test(t)?'박물관·전시':/market/.test(t)?'시장':'명소'}
+  const c=S.cats.find(x=>x.id===id);if(!c)return null;
+  if(sub&&!c.subs.includes(sub))sub='';
+  return{cat:id,sub};
+}
 function pick(r){
   clearResPins();
   readForm();
@@ -1618,7 +1660,7 @@ function pick(r){
   if(r.phone)draft.phone=r.phone;
   draft.kakaoUrl=r.url||'';
   draft.kakaoCat=r.src==='kakao'&&r.category!=='주소'?r.category:'';
-  const g=r.src==='kakao'?guessCat(r.category):null;
+  const g=r.src==='kakao'?guessCat(r.category):r.gtypes?guessCatG(r.gtypes):null;
   if(g&&!draft.id){draft.cat=g.cat;draft.sub=g.sub}
   writeForm();
   setLoc({lat:r.lat,lng:r.lng},false);
@@ -1664,7 +1706,8 @@ $('#sheetBody').addEventListener('click',async e=>{
   const ri=e.target.closest('[data-ri]');if(ri){pick(results[+ri.dataset.ri]);return}
   const at=e.target.closest('[data-addtag]');
   if(at){const el=$('#f-tags');el.value=[...parseTags(el.value),at.dataset.addtag].join(' ');renderTagPick();return}
-  const ni=e.target.closest('[data-ni]');if(ni){const r=hereRes[+ni.dataset.ni];pick(r);$('#here').innerHTML='';$('#f-name').scrollIntoView({behavior:'smooth',block:'center'});return}
+  const nq=e.target.closest('[data-nq]');if(nq){const r=hereRes[+nq.dataset.nq];pick(r);draft.status='visited';draft.visited=new Date().toLocaleDateString('sv-SE');writeForm();savePlace();return}
+  const ni=e.target.closest('[data-ni]');if(ni){const r=hereRes[+ni.dataset.ni];pick(r);if(!draft.visited){draft.status='visited';draft.visited=new Date().toLocaleDateString('sv-SE');writeForm()}$('#here').innerHTML='';$('#f-name').scrollIntoView({behavior:'smooth',block:'center'});return}
   const tg=e.target.closest('[data-tag]');
   if(tg){const t=tg.dataset.tag;closeSheet();go(1);$('#q').value='#'+t;renderList();return}
   const st=e.target.closest('[data-star]');if(st){const n=+st.dataset.star;draft.rating=draft.rating===n?0:n;renderStars();return}
@@ -1885,7 +1928,12 @@ renderChips();renderList();renderNear();
   }
   if(!naverOK&&S.settings.googleKey){try{await loadGoogle()}catch(e){toast('구글 지도를 불러오지 못해 기본 지도로 보여 줍니다.')}}
   buildMain();renderMap(true);
-  locate().then(m=>{if(!S.places.length)map.setView(m.lat,m.lng,14)}).catch(()=>{});
+  locate().then(async m=>{
+    if(!inKorea(m)){                       // 해외에 있으면 네이버 대신 구글(세계지도)로, 내 위치 중심
+      if(naverOK)await setWorldMode(true);
+      map.setView(m.lat,m.lng,15);
+    }else if(!S.places.length)map.setView(m.lat,m.lng,14);
+  }).catch(()=>{});
 })();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
 </script>
