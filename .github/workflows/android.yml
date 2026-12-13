@@ -1,0 +1,91 @@
+# 안드로이드 앱(APK) 자동 빌드
+# - 저장소에 파일을 올리면(push) 자동으로 실행되고, 'Actions' 탭에서 손으로도 실행할 수 있음
+# - 다 되면 'Releases'의 '안드로이드 앱 (최신)'에 placebook.apk 가 올라감 → 폰에서 내려받아 설치
+name: 안드로이드 앱 빌드
+
+on:
+  push:
+    branches: [main, master]
+    paths:
+      - 'index.html'
+      - 'manifest.webmanifest'
+      - '*.png'
+      - 'android/**'
+      - 'capacitor.config.json'
+      - 'package.json'
+      - 'scripts/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-build
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 저장소 받기
+        uses: actions/checkout@v4
+
+      - name: Node 준비
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Java 21 준비
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: 안드로이드 SDK 준비
+        uses: android-actions/setup-android@v3
+
+      - name: Capacitor 설치
+        run: npm install --no-audit --no-fund
+
+      - name: 웹앱 파일을 앱에 넣기
+        run: |
+          node scripts/copy-web.js
+          npx cap sync android
+
+      - name: 서명 키 준비 (GitHub 비밀값)
+        env:
+          KS_B64: ${{ secrets.PB_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/placebook.keystore"
+            echo "PB_KEYSTORE=$RUNNER_TEMP/placebook.keystore" >> "$GITHUB_ENV"
+            echo "서명 키를 사용합니다."
+          else
+            echo "::warning::PB_KEYSTORE_B64 비밀값이 없어 임시 키로 서명합니다. 다음 빌드부터 '업데이트' 설치가 안 되니 안내대로 비밀값을 넣으세요."
+          fi
+
+      - name: APK 만들기
+        env:
+          PB_KEYSTORE_PASS: ${{ secrets.PB_KEYSTORE_PASS }}
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../placebook.apk
+
+      - name: 빌드 결과 보관 (Actions 화면에서도 받기)
+        uses: actions/upload-artifact@v4
+        with:
+          name: placebook-apk
+          path: placebook.apk
+
+      - name: Releases 에 올리기 (폰에서 바로 받기)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete android-latest --yes --cleanup-tag || true
+          gh release create android-latest placebook.apk \
+            --title "안드로이드 앱 (최신)" \
+            --notes "빌드 시각: $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') (한국 시간) · 커밋 ${GITHUB_SHA::7}
+          폰에서 아래 placebook.apk 를 눌러 내려받은 뒤 설치하세요."
