@@ -88,7 +88,7 @@ final class Store {
         String a = sp.getString("action", "");
         long at = sp.getLong("actionAt", 0);
         sp.edit().remove("action").remove("actionAt").apply();
-        if (a == null || a.isEmpty() || System.currentTimeMillis() - at > 15 * 60_000L) return "";
+        if (a == null || a.isEmpty() || System.currentTimeMillis() - at > 60_000L) return "";
         return a;
     }
 

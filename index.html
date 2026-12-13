@@ -180,6 +180,11 @@ label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
 .empty .btn{margin-top:12px}
 .hint{font-size:13px;color:var(--muted);margin:6px 0 0;line-height:1.6}
 html:not(.native) .nat-only{display:none!important}
+/* 기록 상세: 제목 옆 삭제, 숫자 먼저, 지도는 화면 높이에 맞춰 */
+.trk-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.trk-head .btn{flex:none}
+.trk-sheet{height:min(260px,36vh);margin-top:10px}
+#recList [data-trk]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .np-list{display:grid;gap:2px;margin:12px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .np-row{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line)}
 .np-row:last-child{border-bottom:0}
@@ -605,7 +610,7 @@ button.ti-b{cursor:pointer}
             <h2 class="sgh">데이터</h2>
             <div class="sgrp">
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v55 (2026.12.14)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v56 (2026.12.14)</span></div>
             </div>
           </div>
 
@@ -1781,19 +1786,19 @@ function renderRecList(){
     $('#recList').innerHTML=Object.keys(g).sort((x,y)=>g[y].length-g[x].length||x.localeCompare(y,'ko')).map(k=>`<h3 class="grp"><span class="gname">${esc(k)}</span><span>${g[k].length}개 · ${fmtKm(g[k].reduce((s,x)=>s+x.t.dist,0))}km</span></h3><div class="list">${g[k].map(card).join('')}</div>`).join('');
     return;
   }
-  $('#recList').innerHTML=L.length?`<div class="list">${LL.map(card).join('')}</div>`
+  $('#recList').innerHTML=L.length?`<div class="list">${LL.map(card).join('')}</div><p class="hint" style="text-align:center;margin-top:10px">기록을 길게 누르면 삭제할 수 있습니다.</p>`
     :'<p class="empty">아직 기록이 없습니다.<br>종류를 고르고 ‘시작’을 누르면 경로와 시간, 거리를 기록합니다.</p>';
 }
 async function openTrack(id){
   const t=await TDB.get(id).catch(()=>null);const sm=S.tracks.find(x=>x.id===id);
   if(!t||!sm){toast('기록을 불러오지 못했습니다.');return}
   const d=new Date(t.start);
-  sheet(`<h2 class="sh-title">${esc(RTYPES[t.type]||'기록')} ${fmtKm(t.dist)}km</h2>
+  sheet(`<div class="trk-head"><h2 class="sh-title">${esc(RTYPES[t.type]||'기록')} ${fmtKm(t.dist)}km</h2><button class="btn small danger" data-act="trkdel" data-id="${esc(id)}">삭제</button></div>
     <p class="hint" style="margin-top:-6px">${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')} 시작</p>
     ${sm.area?`<p class="trk-where"><b>${esc(locTxt(sm))}</b><span>${esc([sm.area.s[0],sm.area.s[1]].filter(Boolean).join(' '))}</span></p>`:''}
-    <div id="trkMap" class="trk-big"></div>
     <div class="rec-sum${t.type!=='bike'?' four':''}"><div><b>${fmtKm(t.dist)}</b><span>km</span></div><div><b>${fmtDur(t.dur)}</b><span>시간</span></div><div><b>${t.type==='bike'?(t.dist/1000/(t.dur/3600000||1)).toFixed(1):fmtPace(t.dur,t.dist)}</b><span>${t.type==='bike'?'평균 km/h':'평균 /km'}</span></div>${t.type!=='bike'?`<div><b>${stepTxt(sm)}</b><span>걸음</span></div>`:''}</div>
-    <div class="btns end"><button class="btn danger" data-act="trkdel" data-id="${esc(id)}">삭제</button><button class="btn" data-act="close">닫기</button></div>`);
+    <div id="trkMap" class="trk-big trk-sheet"></div>
+    <div class="btns end"><button class="btn" data-act="close">닫기</button></div>`);
   setTimeout(()=>{
     const all=t.segs.flat();if(!all.length)return;
     trkMap=makeAnyMap($('#trkMap'),{lat:all[0][0],lng:all[0][1],z:15});
@@ -1804,7 +1809,23 @@ async function openTrack(id){
     trkMap.fit(all.map(q=>[q[0],q[1]]),17,24);
   },60);
 }
-$('#recList').addEventListener('click',e=>{const b=e.target.closest('[data-trk]');if(b)openTrack(b.dataset.trk)});
+$('#recList').addEventListener('click',e=>{const b=e.target.closest('[data-trk]');if(!b)return;if(Date.now()-trkLPAt<700){e.preventDefault();return}openTrack(b.dataset.trk)});
+// 기록을 길게 누르면 바로 삭제 (기록을 열어서 아래 '삭제' 버튼으로도 지울 수 있음)
+let trkLP=null, trkLPAt=0, trkLPxy=null;
+function trkDelete(id){
+  const t=S.tracks.find(x=>x.id===id);if(!t)return;
+  const d=new Date(t.start);
+  if(!confirm(`${d.getMonth()+1}월 ${d.getDate()}일 ${RTYPES[t.type]||'기록'} ${fmtKm(t.dist)}km 기록을 삭제할까요?\n되돌릴 수 없습니다.`))return;
+  TDB.del(id).catch(()=>{});S.tracks=S.tracks.filter(x=>x.id!==id);save();renderRecList();drawMapTracks();toast('삭제했습니다.');
+}
+$('#recList').addEventListener('pointerdown',e=>{
+  const b=e.target.closest('[data-trk]');if(!b)return;
+  trkLPxy=[e.clientX,e.clientY];clearTimeout(trkLP);
+  trkLP=setTimeout(()=>{trkLP=null;trkLPAt=Date.now();try{navigator.vibrate&&navigator.vibrate(30)}catch(err){}trkDelete(b.dataset.trk)},600);
+});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('#recList').addEventListener(ev,()=>{clearTimeout(trkLP);trkLP=null}));
+$('#recList').addEventListener('pointermove',e=>{if(trkLP&&trkLPxy&&Math.hypot(e.clientX-trkLPxy[0],e.clientY-trkLPxy[1])>10){clearTimeout(trkLP);trkLP=null}});
+$('#recList').addEventListener('contextmenu',e=>{if(e.target.closest('[data-trk]'))e.preventDefault()});
 $('#recSort').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.settings.recSort=b.dataset.v;save();
   if(b.dataset.v==='near'){locate().then(renderRecList).catch(()=>{locFail();renderRecList()})}else renderRecList()};
 const TCOL={walk:'#7CC7A0',run:'#F08A6C',trek:'#E8B54A',bike:'#8DB1EE'};
