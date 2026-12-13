@@ -5,7 +5,7 @@
   "server": {
     "hostname": "dukong2-stack.github.io",
     "androidScheme": "https",
-    "appStartPath": "placebook/index.html"
+    "appStartPath": "/placebook/index.html"
   },
   "android": {
     "allowMixedContent": false,
