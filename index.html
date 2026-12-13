@@ -610,7 +610,7 @@ button.ti-b{cursor:pointer}
             <h2 class="sgh">데이터</h2>
             <div class="sgrp">
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v56 (2026.12.14)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v57 (2026.12.14)</span></div>
             </div>
           </div>
 
@@ -1024,7 +1024,7 @@ function buildMain(){
   map=makeMap($('#map'),{lat:c.lat,lng:c.lng,z});
   map.base(baseKey());
   map.onTap(()=>{$('#layerMenu').hidden=true});
-  map.onLong((a,b)=>openForm(null,{lat:a,lng:b}));
+  map.onLong((a,b)=>{if(longOK())openForm(null,{lat:a,lng:b})});
   meH=null;pinHs=[];drawMe();renderLayerMenu();
   map.onZoom(()=>{clearTimeout(mapZoomT);mapZoomT=setTimeout(()=>renderMap(false),180)});
   if(typeof drawMapTracks==='function')setTimeout(drawMapTracks,0);
@@ -1894,6 +1894,21 @@ $('#ar2').onchange=e=>{S.filter.ar=[S.filter.ar[0],e.target.value,''];save();ren
 $('#ar3').onchange=e=>{S.filter.ar=[S.filter.ar[0],S.filter.ar[1],e.target.value];save();renderList()};
 $('#fab').onclick=()=>openForm(null);
 
+/* 지도 길게 누르기 = 장소 추가. 진짜로 손가락을 누르고 있을 때만 받음.
+   (홈·뒤로 제스처로 앱을 나갈 때 지도에 닿았던 손가락이 '길게 누름'으로 잘못 잡혀,
+    다시 앱을 열면 장소 추가 창이 떠 있던 문제 방지) */
+const PT={down:false,at:0,up:0,type:'',vis:Date.now()};
+document.addEventListener('pointerdown',e=>{PT.down=true;PT.at=Date.now();PT.type=e.pointerType},true);
+document.addEventListener('pointerup',()=>{PT.down=false;PT.up=Date.now()},true);
+document.addEventListener('pointercancel',()=>{if(PT.down)PT.cancel=Date.now();PT.down=false;PT.up=Date.now()},true);
+document.addEventListener('visibilitychange',()=>{PT.down=false;if(document.visibilityState==='visible')PT.vis=Date.now()});
+window.addEventListener('blur',()=>{PT.down=false});
+function longOK(){
+  if(document.visibilityState!=='visible'||Date.now()-PT.vis<1500)return false;
+  if(PT.down&&Date.now()-PT.at>=400)return true;                    // 손가락을 누르고 있는 중
+  if(PT.type!=='mouse'&&PT.cancel&&Date.now()-PT.cancel<400&&PT.cancel-PT.at>=400)return true;   // 길게 누르는 순간 폰이 터치를 넘겨받은 경우
+  return PT.type==='mouse'&&(PT.down||Date.now()-PT.up<600);       // PC 오른쪽 클릭
+}
 /* ---------- 바텀 시트 ---------- */
 let sheetOpen=false, mm=null, mmMarker=null;
 function sheet(html){
