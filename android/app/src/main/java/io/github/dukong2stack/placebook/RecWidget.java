@@ -15,16 +15,22 @@ public class RecWidget extends AppWidgetProvider {
         update(c);
     }
 
+    /** 가로·세로 위젯을 모두 지금 상태로 갱신 */
     static void update(Context c) {
+        update(c, RecWidget.class, R.layout.widget_rec);
+        update(c, RecWidgetV.class, R.layout.widget_rec_v);
+    }
+
+    private static void update(Context c, Class<?> cls, int layout) {
         try {
             AppWidgetManager m = AppWidgetManager.getInstance(c);
-            int[] ids = m.getAppWidgetIds(new ComponentName(c, RecWidget.class));
+            int[] ids = m.getAppWidgetIds(new ComponentName(c, cls));
             if (ids == null || ids.length == 0) return;
             SharedPreferences sp = Store.p(c);
             boolean rec = sp.getBoolean("recOn", false), run = sp.getBoolean("recRunning", false);
             // 기록 중이면 종료 버튼에 거리, 일시정지면 '❚❚'
             String stop = rec ? (run ? "■ " : "❚❚ ") + Store.km(sp.getFloat("recDist", 0)) : "■ 종료";
-            RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_rec);
+            RemoteViews v = new RemoteViews(c.getPackageName(), layout);
             v.setTextViewText(R.id.w_stop, stop);
             v.setOnClickPendingIntent(R.id.w_walk, Store.openApp(c, "rec:walk", 402));
             v.setOnClickPendingIntent(R.id.w_run, Store.openApp(c, "rec:run", 403));

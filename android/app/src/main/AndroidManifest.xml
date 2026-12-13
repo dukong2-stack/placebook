@@ -44,7 +44,7 @@
         <!-- 홈 화면 위젯 -->
         <receiver
             android:name=".RecWidget"
-            android:label="장소수첩 기록"
+            android:label="장소수첩 기록 (가로)"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
@@ -52,6 +52,19 @@
             <meta-data
                 android:name="android.appwidget.provider"
                 android:resource="@xml/widget_rec_info" />
+        </receiver>
+
+        <!-- 홈 화면 위젯 (세로 1칸 × 2~3줄) -->
+        <receiver
+            android:name=".RecWidgetV"
+            android:label="장소수첩 기록 (세로)"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_rec_v_info" />
         </receiver>
 
         <provider

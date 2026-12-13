@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 세로 위젯(1칸 × 2~3줄): 걷기 / 조깅 / 종료 — 기록 중에는 종료 버튼에 거리 표시 -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@drawable/widget_bg"
+    android:gravity="center_horizontal"
+    android:orientation="vertical"
+    android:padding="4dp">
+
+    <TextView
+        android:id="@+id/w_walk"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginBottom="4dp"
+        android:background="@drawable/widget_btn"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="🚶 걷기"
+        android:textColor="#7CC7A0"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/w_run"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginBottom="4dp"
+        android:background="@drawable/widget_btn"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="🏃 조깅"
+        android:textColor="#F08A6C"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/w_stop"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:background="@drawable/widget_btn_stop"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="■ 종료"
+        android:textColor="#F3C9BF"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+</LinearLayout>
