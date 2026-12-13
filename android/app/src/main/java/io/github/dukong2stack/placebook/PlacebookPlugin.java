@@ -283,8 +283,11 @@ public class PlacebookPlugin extends Plugin {
         SharedPreferences.Editor ed = Store.p(getContext()).edit();
         ed.putString("airports", list.toString());
         ed.putBoolean("tripAsk", call.getBoolean("ask", true));
-        ed.putBoolean("tripOn", call.getBoolean("tripOn", false));
-        ed.putBoolean("tripAbroad", call.getBoolean("abroad", false));
+        boolean on = call.getBoolean("tripOn", false);
+        // 해외 다녀옴: 웹앱이 아는 것 + 서비스가 앱 없이 알아낸 것 (여행이 끝나면 지움)
+        boolean abroad = on && (call.getBoolean("abroad", false) || Store.p(getContext()).getBoolean("tripAbroad", false));
+        ed.putBoolean("tripOn", on);
+        ed.putBoolean("tripAbroad", abroad);
         ed.apply();
         boolean ok = Geo.register(getContext());
         JSObject o = new JSObject();
@@ -297,6 +300,49 @@ public class PlacebookPlugin extends Plugin {
         JSObject o = new JSObject();
         o.put("action", Store.takeAction(getContext()));
         call.resolve(o);
+    }
+
+    /* ---------- 진단 정보 ---------- */
+
+    @PluginMethod
+    public void diag(PluginCall call) {
+        Context c = getContext();
+        SharedPreferences sp = Store.p(c);
+        JSObject o = new JSObject();
+        o.put("perms", permState());
+        String ver = "";
+        try {
+            ver = c.getPackageManager().getPackageInfo(c.getPackageName(), 0).versionName;
+        } catch (Exception ignored) {}
+        o.put("app", ver);
+        o.put("model", Build.MANUFACTURER + " " + Build.MODEL + " · Android " + Build.VERSION.RELEASE);
+        JSObject st = new JSObject();
+        for (String k : new String[] { "recOn", "recRunning", "tripOn", "tripSvc", "tripAbroad", "tripAsk", "geoOK", "veh", "stepsOK" }) st.put(k, sp.getBoolean(k, false));
+        st.put("geoErr", sp.getString("geoErr", ""));
+        st.put("geoAt", sp.getLong("geoAt", 0));
+        st.put("askAt", sp.getLong("askAt", 0));
+        st.put("tripLastT", sp.getLong("tripLastT", 0));
+        st.put("recLog", Store.size(c, Store.REC_LOG));
+        st.put("tripLog", Store.size(c, Store.TRIP_LOG));
+        st.put("parked", Store.parked(c).length);
+        o.put("state", st);
+        o.put("log", Diag.read(c, Diag.LOG));
+        o.put("crash", Diag.read(c, Diag.CRASH));
+        call.resolve(o);
+    }
+
+    /** 공항 알림 시험: 지오펜스 없이 같은 알림을 바로 띄움 */
+    @PluginMethod
+    public void testAsk(PluginCall call) {
+        Diag.log(getContext(), "공항 알림 시험");
+        GeoReceiver.ask(getContext(), "김포공항(시험)", call.getBoolean("on", false));
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void diagClear(PluginCall call) {
+        Diag.clear(getContext());
+        call.resolve();
     }
 
     /* ---------- 공유·파일 저장 ---------- */

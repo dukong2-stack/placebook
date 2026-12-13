@@ -80,6 +80,7 @@ public class TrackService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        Diag.install(this);
         Store.channels(this);
         fused = LocationServices.getFusedLocationProviderClient(this);
         sm = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
@@ -165,6 +166,7 @@ public class TrackService extends Service {
             }
         } catch (Exception e) {
             // 위치 권한이 없거나 백그라운드에서 시작이 막힌 경우
+            Diag.log(this, "서비스 시작 실패(" + a + "): " + e.getClass().getSimpleName() + " " + e.getMessage());
             want = "";
         }
         if (want.isEmpty()) {
@@ -176,6 +178,7 @@ public class TrackService extends Service {
             PlacebookPlugin.ping("changed");
             return START_NOT_STICKY;
         }
+        if (!a.equals(A_SYNC) || !want.equals(mode)) Diag.log(this, "서비스 " + a.replace("pb.", "") + " → " + want);
         applyMode(want);
         stepSensor("rec".equals(want) && !"bike".equals(sp.getString("recType", "walk")) && hasActivity(this));
         RecWidget.update(this);
@@ -263,7 +266,13 @@ public class TrackService extends Service {
             boolean veh = sp.getBoolean("veh", false) || spd > 7;
             Store.append(this, Store.TRIP_LOG,
                 String.format(Locale.US, "{\"k\":\"p\",\"a\":%.6f,\"o\":%.6f,\"c\":%.0f,\"t\":%d,\"v\":%d}", lat, lng, acc, t, veh ? 1 : 0));
-            sp.edit().putLong("tripLastT", t).apply();
+            SharedPreferences.Editor e2 = sp.edit().putLong("tripLastT", t);
+            // 앱을 열지 않아도 '해외에 다녀옴'을 알아야 귀국 때 공항에서 마칠지 물어볼 수 있음
+            if (!sp.getBoolean("tripAbroad", false) && !Diag.inKorea(lat, lng)) {
+                e2.putBoolean("tripAbroad", true);
+                Diag.log(this, "해외 위치 확인 → 귀국 시 공항에서 여행 종료를 물어봄");
+            }
+            e2.apply();
         }
 
         long now = SystemClock.elapsedRealtime();

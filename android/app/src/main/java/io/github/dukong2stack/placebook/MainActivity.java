@@ -11,6 +11,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        Diag.install(this);
         registerPlugin(PlacebookPlugin.class);
         // 동작(걷기 시작·장소 추가 등)은 ActionActivity만 받음. 이 화면의 시작 정보에 남은 것은 무시하고 지움
         // (앱 아이콘으로 그냥 열면 남아 있던 동작도 버림)

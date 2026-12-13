@@ -14,6 +14,8 @@ public class ActionActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        String act = getIntent() != null ? getIntent().getStringExtra("pb_action") : null;
+        if (act != null && act.startsWith("trip")) androidx.core.app.NotificationManagerCompat.from(this).cancel(Store.N_ASK);
         if (savedInstanceState == null) Store.stashAction(this, getIntent());
         Intent m = new Intent(this, MainActivity.class);
         m.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);

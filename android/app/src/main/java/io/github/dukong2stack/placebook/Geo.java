@@ -56,7 +56,10 @@ final class Geo {
         try {
             gc.removeGeofences(geoPi(c));
         } catch (Exception ignored) {}
-        if (!sp.getBoolean("tripAsk", true) || !canGeofence(c)) return false;
+        if (!sp.getBoolean("tripAsk", true) || !canGeofence(c)) {
+            sp.edit().putBoolean("geoOK", false).putString("geoErr", !sp.getBoolean("tripAsk", true) ? "묻기 꺼짐" : "위치 '항상 허용' 필요").apply();
+            return false;
+        }
         List<Geofence> list = new ArrayList<>();
         try {
             JSONArray a = new JSONArray(sp.getString("airports", "[]"));
@@ -79,10 +82,20 @@ final class Geo {
             .setInitialTrigger(GeofencingRequest.INITIAL_TRIGGER_DWELL)
             .addGeofences(list)
             .build();
+        final Context app = c.getApplicationContext();
+        final int n = list.size();
         try {
-            gc.addGeofences(req, geoPi(c));
+            gc.addGeofences(req, geoPi(c))
+                .addOnSuccessListener(v -> {
+                    Store.p(app).edit().putBoolean("geoOK", true).putString("geoErr", "").putLong("geoAt", System.currentTimeMillis()).apply();
+                })
+                .addOnFailureListener(e -> {
+                    Store.p(app).edit().putBoolean("geoOK", false).putString("geoErr", String.valueOf(e.getMessage())).apply();
+                    Diag.log(app, "공항 지오펜스 등록 실패: " + e.getMessage() + " (Google 위치 정확도가 꺼져 있으면 실패할 수 있음)");
+                });
             return true;
         } catch (SecurityException e) {
+            Diag.log(app, "공항 지오펜스 등록 실패: 권한 없음");
             return false;
         }
     }

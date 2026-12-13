@@ -22,6 +22,7 @@ public class GeoReceiver extends BroadcastReceiver {
 
     @Override
     public void onReceive(Context c, Intent intent) {
+        Diag.install(c);
         String a = intent.getAction();
         if (a == null) return;
         switch (a) {
@@ -46,31 +47,38 @@ public class GeoReceiver extends BroadcastReceiver {
 
     private void onGeofence(Context c, Intent intent) {
         GeofencingEvent ev = GeofencingEvent.fromIntent(intent);
-        if (ev == null || ev.hasError()) return;
+        if (ev == null || ev.hasError()) {
+            Diag.log(c, "지오펜스 오류: " + (ev == null ? "없음" : ev.getErrorCode()));
+            return;
+        }
         int tr = ev.getGeofenceTransition();
         if (tr != Geofence.GEOFENCE_TRANSITION_DWELL && tr != Geofence.GEOFENCE_TRANSITION_ENTER) return;
         List<Geofence> gs = ev.getTriggeringGeofences();
         String name = gs != null && !gs.isEmpty() ? gs.get(0).getRequestId() : "공항";
         SharedPreferences sp = Store.p(c);
-        if (!sp.getBoolean("tripAsk", true)) return;
-        long now = System.currentTimeMillis();
-        if (now - sp.getLong("askAt", 0) < 6 * 3600_000L) return;   // 6시간 안에 다시 묻지 않음
         boolean on = sp.getBoolean("tripOn", false), abroad = sp.getBoolean("tripAbroad", false);
+        long now = System.currentTimeMillis();
+        String why = !sp.getBoolean("tripAsk", true) ? "묻기 꺼짐" : now - sp.getLong("askAt", 0) < 6 * 3600_000L ? "6시간 안에 이미 물음" : on && !abroad ? "출국 전(여행 이미 시작)" : "";
+        Diag.log(c, "공항 도착 감지: " + name + (tr == Geofence.GEOFENCE_TRANSITION_DWELL ? " (3분 머묾)" : "") + " · 여행 " + (on ? (abroad ? "중(해외 다녀옴)" : "중") : "아님") + (why.isEmpty() ? " → 알림 보냄" : " → 안 물음: " + why));
+        if (!why.isEmpty()) return;
+        sp.edit().putLong("askAt", now).apply();
+        ask(c, name, on);
+    }
+
+    /** 공항 알림 보내기 (설정 → 진단 정보의 '공항 알림 시험'도 이것을 씀) */
+    static void ask(Context c, String name, boolean on) {
         String title, text, yes, act;
         if (!on) {
             title = "✈️ " + name + "에 계시네요";
             text = "여행 기록을 시작할까요? 시작하면 머문 숙소·관광지·식당을 자동으로 모읍니다.";
             yes = "여행 시작";
             act = "tripstart";
-        } else if (abroad) {
+        } else {
             title = "🇰🇷 " + name + " 도착";
             text = "한국에 돌아오셨네요. 여행 기록을 마칠까요?";
             yes = "여행 마치기";
             act = "tripend";
-        } else {
-            return;   // 출국 전 공항에 있는 중 (여행은 이미 시작됨)
         }
-        sp.edit().putLong("askAt", now).apply();
         Intent no = new Intent(c, GeoReceiver.class).setAction(A_DISMISS).putExtra("id", Store.N_ASK).putExtra("later", true);
         android.app.PendingIntent noPi = android.app.PendingIntent.getBroadcast(c, 301, no,
             android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
@@ -104,6 +112,7 @@ public class GeoReceiver extends BroadcastReceiver {
     }
 
     private void onBoot(Context c) {
+        Diag.log(c, "폰 재시작/앱 업데이트 → 공항 알림·기록 다시 설정");
         Store.channels(c);
         Geo.register(c);
         SharedPreferences sp = Store.p(c);

@@ -180,6 +180,8 @@ label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
 .empty .btn{margin-top:12px}
 .hint{font-size:13px;color:var(--muted);margin:6px 0 0;line-height:1.6}
 html:not(.native) .nat-only{display:none!important}
+html.native .web-only{display:none!important}
+.diag-pre{white-space:pre-wrap;word-break:break-all;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;max-height:52vh;overflow:auto;margin:10px 0}
 /* 기록 상세: 제목 옆 삭제, 숫자 먼저, 지도는 화면 높이에 맞춰 */
 .trk-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .trk-head .btn{flex:none}
@@ -541,7 +543,7 @@ button.ti-b{cursor:pointer}
             <div id="trkPane">
             <div class="seg full" id="recType"><button data-v="walk">걷기</button><button data-v="run">조깅</button><button data-v="trek">트레킹</button><button data-v="bike">자전거</button></div>
             <button class="rec-start" data-act="recstart"><span>시작</span></button>
-            <p class="hint">기록 중에도 다른 탭(지도, 목록 등)은 마음대로 써도 계속 기록됩니다. 화면은 꺼지지 않게 잡아 둡니다. 다만 화면을 끄거나 다른 앱으로 가면 그동안은 기록되지 않습니다. 다른 앱을 써야 하면 이 앱을 분할 화면이나 팝업 화면으로 띄워 두면 계속 기록됩니다.</p>
+            <p class="hint web-only">기록 중에도 다른 탭(지도, 목록 등)은 마음대로 써도 계속 기록됩니다. 화면은 꺼지지 않게 잡아 둡니다. 다만 화면을 끄거나 다른 앱으로 가면 그동안은 기록되지 않습니다. 다른 앱을 써야 하면 이 앱을 분할 화면이나 팝업 화면으로 띄워 두면 계속 기록됩니다.</p>
             <div id="recMonth"></div>
             <div class="rec-tools" id="recTools" hidden>
               <div class="seg" id="recSort"><button data-v="recent">최신순</button><button data-v="near">가까운 순</button><button data-v="area">지역별</button></div>
@@ -595,7 +597,7 @@ button.ti-b{cursor:pointer}
               <label class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M6.8 17.2c3-1 2.6-5.4 5.2-6.2s4.8-2.4 5.4-3.4"/></svg></span><span class="st">기본 기록 종류</span><span class="sv" id="v-rectype"></span><span class="chev" aria-hidden="true">›</span>
                 <select class="ovsel" id="s-rectype" aria-label="기본 기록 종류"><option value="walk">걷기</option><option value="run">조깅</option><option value="trek">트레킹</option><option value="bike">자전거</option></select></label>
               <label class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4c1.7 0 2.5 1.6 2.5 4S8.6 12 7 12s-2.5-1.5-2.5-4S5.3 4 7 4ZM5 15h4v2a2 2 0 0 1-4 0v-2ZM17 8c1.7 0 2.5 1.6 2.5 4s-.9 4-2.5 4-2.5-1.5-2.5-4S15.3 8 17 8ZM15 19h4v.5a2 2 0 0 1-4 0V19Z"/></svg></span><span class="st">걸음 수 센서로 세기<small>끄면 거리와 보폭으로만 계산 (배터리 절약)</small></span><input type="checkbox" class="sw" id="s-stepsens"></label>
-              <label class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 15.5 21 8.5c1-.4 1.6.9.7 1.5L9 18l-3 3-1-4-2.5-1.5Z"/><path d="m9 18-1.5-5.5L17 9.5"/></svg></span><span class="st">여행 자동 시작 물어보기<small>한국 공항이나 해외에서 앱을 열면 여행 기록을 시작할지 물어봄</small></span><input type="checkbox" class="sw" id="s-tripask"></label>
+              <label class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 15.5 21 8.5c1-.4 1.6.9.7 1.5L9 18l-3 3-1-4-2.5-1.5Z"/><path d="m9 18-1.5-5.5L17 9.5"/></svg></span><span class="st">여행 자동 시작 물어보기<small class="web-only">한국 공항이나 해외에서 앱을 열면 여행 기록을 시작할지 물어봄</small><small class="nat-only">한국 공항에 3분 넘게 있으면 알림으로 물어봄 (앱을 안 열어도)</small></span><input type="checkbox" class="sw" id="s-tripask"></label>
               <label class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 7h4M8 11h4M8 15h4M8 19h4"/></svg></span><span class="st">키 (보폭 계산용)</span><span class="sv" id="v-height"></span><span class="chev" aria-hidden="true">›</span>
                 <select class="ovsel" id="s-height" aria-label="키"></select></label>
             </div>
@@ -609,8 +611,9 @@ button.ti-b{cursor:pointer}
             </div>
             <h2 class="sgh">데이터</h2>
             <div class="sgrp">
+              <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v58 (2026.12.14)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v59 (2026.12.14)</span></div>
             </div>
           </div>
 
@@ -686,6 +689,11 @@ const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelect
 const NAT=(()=>{try{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.nativePromise)return{call:(m,o)=>C.nativePromise('Placebook',m,o||{}),on:(e,f)=>C.addListener('Placebook',e,f),sys:(p,m,o)=>C.nativePromise(p,m,o||{})}}catch(e){}return null})();
 const APPN=NAT?'내 장소 수첩':'Chrome';
 if(NAT)document.documentElement.classList.add('native');
+/* 오류 기록: 설정 → 진단 정보에서 보고 복사해서 보낼 수 있게 (최근 30개) */
+const ERRK='placebook.err';
+function errLog(msg){try{const L=JSON.parse(localStorage.getItem(ERRK)||'[]');const t=new Date();L.push(`${t.getMonth()+1}-${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}  ${String(msg).slice(0,400)}`);localStorage.setItem(ERRK,JSON.stringify(L.slice(-30)))}catch(e){}}
+window.addEventListener('error',e=>errLog((e.message||'오류')+(e.filename?` @${(e.filename+'').split('/').pop()}:${e.lineno}`:'')));
+window.addEventListener('unhandledrejection',e=>{const r=e.reason;if(r&&/Failed to fetch|NetworkError|aborted/i.test(String(r.message||r)))return;errLog('Promise: '+(r&&(r.message||r))||'?')});
 const NT={live:false,geo:false};let natTripSent=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -1005,7 +1013,8 @@ const makeMap=(el,o)=>{
   if(googleOK&&!o.mini)return googleMap(el,o);
   return leafletMap(el,o);
 };
-const inKorea=p=>p.lat>32.5&&p.lat<39.5&&p.lng>123.5&&p.lng<132.5;
+// 한국 안인지 (네모 범위에서 일본 규슈·쓰시마·주고쿠 쪽은 뺌)
+const inKorea=p=>p.lat>32.5&&p.lat<39.5&&p.lng>123.5&&p.lng<132.5&&!(p.lat<34.8&&p.lng>129)&&!(p.lat<35&&p.lng>129.35)&&!(p.lat<35.6&&p.lng>130.5);
 // 장소 위치에 맞는 지도로: 한국 밖이 섞이면 세계지도, 모두 한국이면 네이버 지도
 async function focusPlaces(ps){
   if(!ps.length)return;
@@ -3157,7 +3166,7 @@ function renderTripPane(){
   $('#tripPane').innerHTML=(t?`<div class="trip-live"><div class="tl-top"><span class="tl-tag">여행 중 · Day ${dayNo(t,Date.now())}</span><button class="btn small" data-tact="open" data-id="${esc(t.id)}">열기</button></div>
       <b class="tl-title">${esc(t.title)}</b><span class="hint">장소 ${tripStats(t).spots}곳 모음 · 들른 곳에서 앱을 열면 자동으로 더 모입니다.</span>
       <div class="btns"><button class="btn primary" data-tact="epnew" data-id="${esc(t.id)}">에피소드 쓰기</button><button class="btn" data-tact="here" data-id="${esc(t.id)}">지금 여기 담기</button><button class="btn" data-tact="tend" data-id="${esc(t.id)}">여행 마치기</button></div></div>`
-    :`<p class="hint">한국 공항이나 해외에서 앱을 열면 여행 기록을 시작할지 물어봅니다. 한국에 돌아오면 마칠지 물어봅니다.</p>
+    :`<p class="hint">${NAT?'한국 공항에 3분 넘게 있으면 알림으로 여행 기록을 시작할지 물어봅니다. 돌아와서 한국 공항에 내리면 마칠지 물어봅니다.':'한국 공항이나 해외에서 앱을 열면 여행 기록을 시작할지 물어봅니다. 한국에 돌아오면 마칠지 물어봅니다.'}</p>
       <div class="btns"><button class="btn primary" data-tact="tstart">지금 여행 시작</button><button class="btn" data-tact="tpast">지난 여행 만들기</button></div>`)
     +(all.length?`<h3 class="grp"><span class="gname">지난 여행</span><span>${done.length}개</span></h3>${chips}<div class="list">${done.map(cardOf).join('')}</div>`:'');
 }
@@ -3651,6 +3660,41 @@ document.addEventListener('click',async e=>{
   }catch(err){}
   if(sheetOpen&&natPermOpen)openNatPerm();
 });
+/* 진단 정보: 권한·서비스·공항 알림 상태, 최근 사건, 오류를 한 화면에 (복사해서 보낼 수 있게) */
+async function openDiag(){
+  const L=[];const y=b=>b?'예':'아니요';
+  L.push(`웹앱 ${($('#v-app')||{}).textContent||''} · ${new Date().toLocaleString('ko-KR')}`);
+  if(NAT){
+    let d=null;try{d=await NAT.call('diag')}catch(e){}
+    if(d){
+      const p=d.perms||{},st=d.state||{};
+      L.push(`안드로이드 앱 ${d.app} · ${d.model}`);
+      L.push(`권한: 위치 ${y(p.location)} · 항상 허용 ${y(p.background)} · 알림 ${y(p.notifications)} · 신체 활동 ${y(p.activity)} · 사진 ${y(p.photos&&p.mediaLocation)} · 배터리 제한 없음 ${y(p.battery)}`);
+      L.push(`공항 알림: ${st.tripAsk?'켜짐':'꺼짐'} · 등록 ${st.geoOK?'됨':'안 됨'}${st.geoErr?' ('+st.geoErr+')':''}${st.askAt?' · 마지막으로 물은 때 '+new Date(st.askAt).toLocaleString('ko-KR'):''}`);
+      L.push(`여행: 앱 ${tripNow()?'여행 중':'아님'} · 서비스 ${st.tripSvc?'모으는 중':'꺼짐'} · 해외 다녀옴 ${y(st.tripAbroad)} · 쌓인 위치 ${Math.round((st.tripLog||0)/80)}점${st.tripLastT?' (마지막 '+new Date(st.tripLastT).toLocaleString('ko-KR')+')':''}`);
+      L.push(`이동 기록: 서비스 ${st.recOn?(st.recRunning?'기록 중':'일시정지'):'꺼짐'} · 앱 ${R.on?(R.running?'기록 중':'일시정지'):'꺼짐'} · 저장 대기 ${st.parked||0}개 · 만보기 ${y(st.stepsOK)}`);
+      L.push('');L.push('[최근 사건]');L.push((d.log||'').trim().split('\n').slice(-25).join('\n')||'없음');
+      if(d.crash){L.push('');L.push('[앱이 멈춘 기록]');L.push(d.crash.trim().slice(-3000))}
+    }else L.push('안드로이드 진단을 읽지 못했습니다.');
+  }else{
+    const t=tripNow();L.push(`여행: ${t?'여행 중 · '+t.title:'아님'} · 이동 기록 ${R.on?'중':'없음'}`);
+  }
+  let E=[];try{E=JSON.parse(localStorage.getItem(ERRK)||'[]')}catch(e){}
+  L.push('');L.push('[화면 오류]');L.push(E.length?E.slice(-15).join('\n'):'없음');
+  const text=L.join('\n');
+  sheet(`<h2 class="sh-title">진단 정보</h2>
+    <p class="hint" style="margin-top:-6px">문제가 있으면 ‘복사’를 눌러 Claude에게 붙여 넣어 주세요. 위치 좌표는 들어 있지 않습니다.</p>
+    <pre class="diag-pre">${esc(text)}</pre>
+    ${NAT?`<p class="hint">공항 알림이 제대로 뜨는지 미리 보려면 ‘공항 알림 시험’을 누르세요. 몇 초 뒤 알림창에 ‘${tripNow()?'여행을 마칠까요':'여행 기록을 시작할까요'}?’가 뜨면 정상입니다. (알림의 버튼을 누르면 실제로 ${tripNow()?'여행이 끝납니다':'여행이 시작됩니다'})</p>`:''}
+    <div class="btns end">${NAT?'<button class="btn" data-diagtest>공항 알림 시험</button>':''}<button class="btn" data-diagclr>지우기</button><button class="btn" data-act="close">닫기</button><button class="btn primary" data-diagcp>복사</button></div>`);
+  openDiag.text=text;
+}
+document.addEventListener('click',async e=>{
+  if(e.target.closest('[data-diag]')){openDiag();return}
+  if(e.target.closest('[data-diagcp]')){const t=openDiag.text||'';try{await navigator.clipboard.writeText(t);toast('복사했습니다. 대화창에 붙여 넣으세요.')}catch(err){if(NAT)NAT.call('share',{title:'진단 정보',text:t}).catch(()=>{});else prompt('아래 내용을 복사하세요.',t)}return}
+  if(e.target.closest('[data-diagtest]')){closeSheet();toast('5초 뒤 알림이 뜹니다. 홈 화면으로 나가서 확인해 보세요.');setTimeout(()=>NAT.call('testAsk',{on:!!tripNow()}).catch(()=>toast('알림을 보내지 못했습니다.')),5000);return}
+  if(e.target.closest('[data-diagclr]')){if(!confirm('진단 기록과 오류 기록을 지울까요?'))return;try{localStorage.removeItem(ERRK)}catch(err){}if(NAT)await NAT.call('diagClear').catch(()=>{});openDiag();return}
+});
 async function natInit(){
   NAT.on('changed',()=>{recDrain();if(Date.now()-nsAt>3000)natRecSync();if(Date.now()-tdAt>60000)tripDrain()});
   NAT.on('resume',()=>{natRecSync().then(()=>recDrain());tripDrain();natAction();if(sheetOpen&&natPermOpen&&$('.np-list'))openNatPerm();natTripSync(true)});
@@ -3658,8 +3702,8 @@ async function natInit(){
   natTripSync(true);
   await recNatRestore();
   await natRecSync();
+  natAction();                 // 알림·위젯 동작은 먼저 (여행 정리가 오래 걸려도 놓치지 않게)
   await tripDrain();
-  await natAction();
   NAT.call('perms').then(p=>{const v=$('#v-natperm');if(v)v.textContent=natPermSum(p);
     if(!S.settings.natOnboard){S.settings.natOnboard=1;save();setTimeout(()=>{if(!sheetOpen)openNatPerm()},1800)}}).catch(()=>{});
 }
