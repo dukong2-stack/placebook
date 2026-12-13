@@ -34,7 +34,7 @@ jobs:
       - name: Node 준비
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
 
       - name: Java 21 준비
         uses: actions/setup-java@v4
