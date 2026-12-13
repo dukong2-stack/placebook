@@ -42,9 +42,6 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: 안드로이드 SDK 준비
-        uses: android-actions/setup-android@v3
-
       - name: Capacitor 설치
         run: npm install --no-audit --no-fund
 
