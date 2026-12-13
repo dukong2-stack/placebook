@@ -3506,6 +3506,7 @@ function natRecSync(){
         }else{
           const tr=recFromLog(lines);
           if(tr&&await recSaveTrack(tr))toast(`${RTYPES[tr.type]||'기록'} ${fmtKm(tr.dist)}km 기록을 저장했습니다.`);
+          else if(tr)toast(`${RTYPES[tr.type]||'기록'} 기록은 이동 거리가 20m가 안 되어 저장하지 않았습니다.`);
         }
         await NAT.call('parkedDone',{name});
       }catch(e){}

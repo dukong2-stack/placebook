@@ -132,10 +132,16 @@ public class TrackService extends Service {
                     String type = sp.getString("recType", "walk");
                     float dist = sp.getFloat("recDist", 0);
                     int steps = sp.getInt("recSteps", 0);
-                    Store.append(this, Store.REC_LOG, "{\"k\":\"stop\",\"t\":" + now + ",\"steps\":" + steps + "}");
-                    Store.park(this, now);
+                    boolean tooShort = dist < 20;   // 앱과 같은 기준: 20m 미만은 저장하지 않음
+                    if (tooShort) {
+                        Store.clear(this, Store.REC_LOG);
+                    } else {
+                        Store.append(this, Store.REC_LOG, "{\"k\":\"stop\",\"t\":" + now + ",\"steps\":" + steps + "}");
+                        Store.park(this, now);
+                    }
                     ed.putBoolean("recOn", false).putBoolean("recRunning", false);
-                    doneNotice(type, dist, acc, steps);
+                    Diag.log(this, "위젯 종료: " + Store.typeName(type) + " " + Store.km(dist) + (tooShort ? " → 20m 미만이라 저장 안 함" : " → 앱을 열면 저장"));
+                    doneNotice(type, dist, acc, steps, tooShort);
                 }
                 break;
             case A_REC_STOP:
@@ -370,21 +376,24 @@ public class TrackService extends Service {
     }
 
     /** 위젯으로 끝냈을 때: 결과를 알림으로 잠깐 보여 줌 */
-    private void doneNotice(String type, float dist, long acc, int steps) {
+    private void doneNotice(String type, float dist, long acc, int steps, boolean tooShort) {
         try {
-            String body = Store.km(dist) + " · " + Store.dur(acc) + (steps > 0 ? " · " + String.format(Locale.US, "%,d", steps) + "걸음" : "") + "\n앱을 열면 기록 목록에 저장됩니다.";
+            String body = Store.km(dist) + " · " + Store.dur(acc) + (steps > 0 ? " · " + String.format(Locale.US, "%,d", steps) + "걸음" : "")
+                + (tooShort ? "\n이동 거리가 20m가 안 되어 저장하지 않았습니다." : "\n앱을 열면 기록 목록에 저장됩니다.");
             Notification n = new NotificationCompat.Builder(this, Store.CH_REC)
                 .setSmallIcon(R.drawable.ic_stat_pb)
                 .setColor(0xFF1F4D3A)
-                .setContentTitle(Store.typeName(type) + " 기록을 끝냈습니다")
-                .setContentText(Store.km(dist) + " · " + Store.dur(acc))
+                .setContentTitle(Store.typeName(type) + (tooShort ? " 기록을 끝냈습니다 (저장 안 함)" : " 기록을 끝냈습니다"))
+                .setContentText(tooShort ? "이동 거리가 20m가 안 되어 저장하지 않았습니다." : Store.km(dist) + " · " + Store.dur(acc) + " · 앱을 열면 저장")
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
                 .setAutoCancel(true)
                 .setTimeoutAfter(30 * 60_000L)
                 .setContentIntent(Store.openApp(this, "open:rec", 107))
                 .build();
             ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(Store.N_DONE, n);
-        } catch (Exception ignored) {}
+        } catch (Exception e) {
+            Diag.log(this, "끝냄 알림 실패: " + e.getMessage());
+        }
     }
 
     private void stopForegroundCompat() {
