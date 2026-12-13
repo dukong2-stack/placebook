@@ -288,6 +288,9 @@ label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
 .trip-th img{width:100%;height:100%;object-fit:cover}
 .trip-h{display:flex;align-items:center;gap:8px}
 .trip-days{margin:10px 0 6px}
+.trip-ct{margin:0 0 8px}
+.tnight .ti-ic{background:none;border-style:dashed}
+.tnight b{font-weight:500;opacity:.85}
 .trip-days small{font-size:11px;opacity:.7;margin-left:2px}
 .trip-tl .grp{margin:14px 2px 6px}
 .ti{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
@@ -587,7 +590,7 @@ button.ti-b{cursor:pointer}
             <h2 class="sgh">데이터</h2>
             <div class="sgrp">
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv">v49 (2026.12.13)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv">v50 (2026.12.13)</span></div>
             </div>
           </div>
 
@@ -1187,6 +1190,9 @@ async function backfillAreas(){
     const a=await fetchArea(p);
     if(a&&a[0]){p.area=a;ch=true}else p.area=areaParse(p);
     await new Promise(r=>setTimeout(r,a?250:1100));
+  }
+  for(const tr of (S.trips||[])){
+    for(const s of (tr.stops||[])){if(s.country||inKorea(s))continue;const a=await fetchArea(s);if(a&&a[0]){s.country=a[0];tr.countries=tr.countries||[];if(!tr.countries.includes(a[0]))tr.countries.push(a[0]);ch=true}await new Promise(r=>setTimeout(r,300))}
   }
   for(const t of (S.tracks||[])){
     if(t.area)continue;
@@ -2750,6 +2756,53 @@ function tripOnMe(m,acc){
     tripLastAsk=Date.now();tripAskEnd(t,airportAt(m));
   }
 }
+// 밤(새벽 6시 전은 전날 밤)의 날짜
+const nightKey=ms=>{const d=new Date(ms);if(d.getHours()<6)d.setDate(d.getDate()-1);return dayKey(d.getTime())};
+// 여행에서 지나간 나라 기록 (같은 곳 50km 안은 다시 묻지 않음)
+let tcLast=null;
+function tripCountryOf(t,pt){
+  if(!pt||inKorea(pt))return;
+  if(pt.id&&pt.country)return;
+  if(!pt.id&&tcLast&&tcLast.t===t.id&&dist(tcLast,pt)<50000)return;
+  if(!pt.id)tcLast={t:t.id,lat:pt.lat,lng:pt.lng};
+  fetchArea(pt).then(a=>{if(!a||!a[0])return;
+    if(pt.id)pt.country=a[0];
+    t.countries=t.countries||[];if(!t.countries.includes(a[0]))t.countries.push(a[0]);
+    save();renderTripPane()});
+}
+function tripCountries(t){
+  const s=new Set(t.countries||[]);
+  (t.stops||[]).forEach(x=>{if(x.country)s.add(x.country)});
+  tripPlaces(t).forEach(p=>{if(!inKorea(p)){const a=areaArr(p)[0];if(a&&a!=='해외')s.add(a)}});
+  return [...s];
+}
+// 밤마다 어느 숙소였는지: 확인된 밤은 그대로, 확인 안 된 밤은 직전 숙소에 계속 머문 것으로
+function tripNights(t){
+  const hs=[];
+  (t.stops||[]).filter(s=>s.kind==='hotel').forEach(s=>hs.push({key:'s:'+s.id,name:s.name,at:s.at,obs:new Set(s.nights&&s.nights.length?s.nights:[nightKey(s.at)])}));
+  tripPlaces(t).filter(p=>/숙소|호텔|숙박/.test(cat(p.cat).name)).forEach(p=>{if(!hs.some(h=>normN(h.name)===normN(p.name)))hs.push({key:'p:'+p.id,name:p.name,at:placeAt(p),obs:new Set([dayKey(placeAt(p))])})});
+  const map={}, runs={};if(!hs.length)return{map,runs};
+  const last=t.end?day0(t.end)-DAY:day0(Date.now());
+  let prev=null;
+  for(let d=day0(t.start);d<=last;d+=DAY){
+    const k=dayKey(d), o=hs.filter(h=>h.obs.has(k)).sort((a,b)=>b.at-a.at)[0];
+    const cur=o||prev;if(cur){map[k]=cur;(runs[cur.key]=runs[cur.key]||[]).push(k)}
+    prev=cur;
+  }
+  return{map,runs};
+}
+// '3박 (12.9~12.11)', 다시 돌아온 경우 '3박 (12.9~12.10, 12.12)'
+function nightsTxt(days){
+  if(!days||!days.length)return '';
+  const md2=k=>{const [y,m,d]=k.split('-');return (+m)+'.'+(+d)};
+  const parts=[];let a=days[0],b=days[0];
+  for(let i=1;i<=days.length;i++){
+    const k=days[i];
+    if(k&&new Date(k+'T12:00')-new Date(b+'T12:00')===DAY){b=k;continue}
+    parts.push(a===b?md2(a):md2(a)+'~'+md2(b));a=b=k;
+  }
+  return `${days.length}박 (${parts.join(', ')})`;
+}
 const tYM=t=>{const d=new Date(t.start);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')};
 // 앱을 연 곳: 너무 자주 찾지 않게 (8분 이상 지났거나 200m 넘게 움직였을 때, 최소 2분 간격)
 function tripTick(m){
@@ -2757,6 +2810,7 @@ function tripTick(m){
   if(tripBusy||now-tripLastAt<120000)return;
   if(tripLastPt&&now-tripLastAt<480000&&dist(tripLastPt,m)<200)return;
   tripLastAt=now;tripLastPt={...m};
+  const t=tripNow();if(t)tripCountryOf(t,m);
   tripCollect(m,'open',now);
 }
 // 걷기·조깅 기록 중 한곳에 15분 넘게 머물면 들른 곳으로
@@ -2806,9 +2860,13 @@ async function tripCollect(pt,src,at,t){
     if(!c)c=list.find(x=>x.d<=(x.kind==='hotel'?120:(src==='photo'?70:50)));
     if(!c)return null;
     const dup=t.stops.find(s=>(s.gid&&s.gid===c.gid)||(normN(s.name)===normN(c.name)&&dist(s,c)<200));
-    if(dup){if(night&&c.kind==='hotel'&&dup.kind!=='hotel'){dup.kind='hotel';save()}return null}
+    if(dup){
+      if(night&&c.kind==='hotel'){dup.nights=dup.nights||(dup.kind==='hotel'?[nightKey(dup.at)]:[]);dup.kind='hotel';const nk=nightKey(at);if(!dup.nights.includes(nk)){dup.nights.push(nk);save();renderTripPane()}}
+      return null}
     const firstHotel=c.kind==='hotel'&&!t.stops.some(s=>s.kind==='hotel');
     const s={id:uid(),gid:c.gid,name:c.name,kind:c.kind,lat:c.lat,lng:c.lng,at,src};
+    if(c.kind==='hotel')s.nights=[nightKey(at)];
+    tripCountryOf(t,s);
     t.stops.push(s);t.stops.sort((a,b)=>a.at-b.at);save();
     if(firstHotel&&t.titleAuto)tripTitleFromHotel(t);
     renderTripPane();
@@ -2888,29 +2946,35 @@ function renderTripPane(){
     return `<button class="row-item trip-c" data-trip="${esc(x.id)}">
       <span class="trip-th">${ph?`<img data-ph="${esc(ph)}" alt="">`:'🧳'}</span>
       <span class="ri"><span class="nm">${esc(x.title)}</span>
-      <span class="meta"><span>${md(x.start)} ~ ${x.end?md(x.end):'진행 중'} · ${st.days}일</span></span>
+      <span class="meta"><span>${(()=>{const c=tripCountries(x);return c.length?esc(c.join('·'))+' · ':'국내 · '})()}${md(x.start)} ~ ${x.end?md(x.end):'진행 중'} · ${st.days}일</span></span>
       <span class="meta"><span>장소 ${st.spots}곳</span>${st.eps?`<span>· 에피소드 ${st.eps}</span>`:''}${st.steps?`<span>· ${st.steps.toLocaleString()}걸음</span>`:''}</span></span></button>`};
-  const done=S.trips.filter(x=>x!==t).sort((a,b)=>b.start-a.start);
+  const all=S.trips.filter(x=>x!==t).sort((a,b)=>b.start-a.start);
+  const ctOf=x=>{const c=tripCountries(x);return c.length?c:['국내']};
+  const cc={};all.forEach(x=>ctOf(x).forEach(c=>cc[c]=(cc[c]||0)+1));
+  let tc=S.settings.tripCountry||'';if(tc&&!cc[tc])tc='';
+  const done=tc?all.filter(x=>ctOf(x).includes(tc)):all;
+  const chips=Object.keys(cc).length>1?`<div class="chips trip-ct"><button class="chip" data-tct="" aria-pressed="${!tc}">전체 ${all.length}</button>${Object.keys(cc).sort((a,b)=>cc[b]-cc[a]||a.localeCompare(b,'ko')).map(c=>`<button class="chip" data-tct="${esc(c)}" aria-pressed="${tc===c}">${esc(c)} ${cc[c]}</button>`).join('')}</div>`:'';
   $('#tripPane').innerHTML=(t?`<div class="trip-live"><div class="tl-top"><span class="tl-tag">여행 중 · Day ${dayNo(t,Date.now())}</span><button class="btn small" data-tact="open" data-id="${esc(t.id)}">열기</button></div>
       <b class="tl-title">${esc(t.title)}</b><span class="hint">장소 ${tripStats(t).spots}곳 모음 · 들른 곳에서 앱을 열면 자동으로 더 모입니다.</span>
       <div class="btns"><button class="btn primary" data-tact="epnew" data-id="${esc(t.id)}">에피소드 쓰기</button><button class="btn" data-tact="here" data-id="${esc(t.id)}">지금 여기 담기</button><button class="btn" data-tact="tend" data-id="${esc(t.id)}">여행 마치기</button></div></div>`
     :`<p class="hint">한국 공항이나 해외에서 앱을 열면 여행 기록을 시작할지 물어봅니다. 한국에 돌아오면 마칠지 물어봅니다.</p>
       <div class="btns"><button class="btn primary" data-tact="tstart">지금 여행 시작</button><button class="btn" data-tact="tpast">지난 여행 만들기</button></div>`)
-    +(done.length?`<h3 class="grp"><span class="gname">지난 여행</span><span>${done.length}개</span></h3><div class="list">${done.map(cardOf).join('')}</div>`:'');
+    +(all.length?`<h3 class="grp"><span class="gname">지난 여행</span><span>${done.length}개</span></h3>${chips}<div class="list">${done.map(cardOf).join('')}</div>`:'');
 }
-$('#tripPane').addEventListener('click',e=>{const c=e.target.closest('[data-trip]');if(c){openTrip(c.dataset.trip);return}tripAct(e)});
+$('#tripPane').addEventListener('click',e=>{const ct=e.target.closest('[data-tct]');if(ct){S.settings.tripCountry=ct.dataset.tct;save();renderTripPane();return}const c=e.target.closest('[data-trip]');if(c){openTrip(c.dataset.trip);return}tripAct(e)});
 $('#sheetBody').addEventListener('click',tripAct);
 
 /* 여행 상세 */
 let tripDay=0, curTrip=null;
 function openTrip(id,keepDay){
   const t=tripById(id);if(!t)return;curTrip=id;if(!keepDay)tripDay=0;
-  const st=tripStats(t), items=tripItems(t);
+  const st=tripStats(t), items=tripItems(t), NT=tripNights(t), cts=tripCountries(t);
   const days=Array.from({length:st.days},(_,i)=>i+1);
   const rowOf=i=>{
-    if(i.k==='stop'){const [ic,lb]=KIND[i.s.kind]||KIND.etc;return `<div class="ti"><span class="ti-ic">${ic}</span><span class="ti-b"><b>${esc(i.s.name)}</b><small>${hm(i.at)} · ${lb} · 자동 ${i.s.src==='photo'?'(사진)':i.s.src==='stay'?'(머문 곳)':''}</small></span>
+    if(i.k==='night'){return `<div class="ti tnight"><span class="ti-ic">🌙</span><span class="ti-b"><b>${esc(i.h.name)}</b><small>이 날 숙소 · ${i.n}박째</small></span></div>`}
+    if(i.k==='stop'){const [ic,lb]=KIND[i.s.kind]||KIND.etc, nt=i.s.kind==='hotel'?nightsTxt(NT.runs['s:'+i.s.id]):'';return `<div class="ti"><span class="ti-ic">${ic}</span><span class="ti-b"><b>${esc(i.s.name)}</b><small>${hm(i.at)} · ${lb}${nt?' · '+nt:''} · 자동${i.s.src==='photo'?' (사진)':i.s.src==='stay'?' (머문 곳)':''}</small></span>
       <span class="ti-a"><button class="btn small" data-tact="stop2place" data-id="${esc(i.s.id)}">내 장소로</button><button class="xbtn" data-tact="stopdel" data-id="${esc(i.s.id)}" aria-label="빼기">×</button></span></div>`}
-    if(i.k==='place'){const c=cat(i.p.cat);return `<div class="ti"><span class="ti-ic">${esc(c.emoji)}</span><button class="ti-b" data-tact="popen" data-id="${esc(i.p.id)}"><b>${esc(i.p.name)}</b><small>${i.p.visited&&dayKey(i.p.createdAt||0)!==i.p.visited?'':hm(i.at)+' · '}${esc(c.name)} · 내 장소</small></button>
+    if(i.k==='place'){const c=cat(i.p.cat);return `<div class="ti"><span class="ti-ic">${esc(c.emoji)}</span><button class="ti-b" data-tact="popen" data-id="${esc(i.p.id)}"><b>${esc(i.p.name)}</b><small>${i.p.visited&&dayKey(i.p.createdAt||0)!==i.p.visited?'':hm(i.at)+' · '}${esc(c.name)}${NT.runs['p:'+i.p.id]?' · '+nightsTxt(NT.runs['p:'+i.p.id]):''} · 내 장소</small></button>
       <span class="ti-a"><button class="xbtn" data-tact="hide" data-id="p:${esc(i.p.id)}" aria-label="이 여행에서 빼기">×</button></span></div>`}
     if(i.k==='track'){const x=i.x;return `<div class="ti"><span class="ti-ic">${{walk:'🚶',run:'🏃',trek:'🥾',bike:'🚴'}[x.type]||'📈'}</span><button class="ti-b" data-tact="topen" data-id="${esc(x.id)}"><b>${esc(RTYPES[x.type]||'기록')} ${fmtKm(x.dist)}km</b><small>${hm(i.at)} · ${durShort(x.dur)}${x.type!=='bike'?' · '+stepTxt(x)+'걸음':''}</small></button>
       <span class="ti-a"><button class="xbtn" data-tact="hide" data-id="t:${esc(x.id)}" aria-label="이 여행에서 빼기">×</button></span></div>`}
@@ -2920,8 +2984,15 @@ function openTrip(id,keepDay){
   };
   const shown=tripDay?items.filter(i=>dayNo(t,i.at)===tripDay):items;
   const byDay={};shown.forEach(i=>{const d=dayNo(t,i.at);(byDay[d]=byDay[d]||[]).push(i)});
+  // 그날 밤 숙소: 숙소 자체가 그날 목록에 없으면 '🌙 이 날 숙소' 줄을 끝에 붙임
+  Object.entries(NT.map).forEach(([k,hh])=>{
+    const d=dayNo(t,new Date(k+'T12:00').getTime());if(tripDay&&d!==tripDay)return;
+    const list=byDay[d]=byDay[d]||[];
+    const own=list.some(i=>(i.k==='stop'&&'s:'+i.s.id===hh.key)||(i.k==='place'&&'p:'+i.p.id===hh.key));
+    if(!own)list.push({k:'night',at:Infinity,h:hh,n:NT.runs[hh.key].indexOf(k)+1});
+  });
   sheet(`<h2 class="sh-title trip-h">${esc(t.title)}<button class="xbtn" data-tact="tedit" data-id="${esc(t.id)}" aria-label="제목·기간 고치기">✎</button></h2>
-    <p class="hint" style="margin-top:-6px">${new Date(t.start).getFullYear()}.${md(t.start)} ~ ${t.end?md(t.end):'진행 중'}</p>
+    <p class="hint" style="margin-top:-6px">${cts.length?esc(cts.join(' · '))+' · ':''}${new Date(t.start).getFullYear()}.${md(t.start)} ~ ${t.end?md(t.end):'진행 중'}</p>
     <div class="rec-sum four"><div><b>${st.days}</b><span>일</span></div><div><b>${st.spots}</b><span>장소</span></div><div><b>${fmtKm(st.km).replace(/\.\d+$/,m=>m.slice(0,2))}</b><span>걸은 km</span></div><div><b>${st.steps>=10000?Math.round(st.steps/1000)+'천':st.steps.toLocaleString()}</b><span>걸음</span></div></div>
     <div id="trkMap" class="trk-big"></div>
     <div class="chips trip-days"><button class="chip" data-tday="0" aria-pressed="${!tripDay}">전체</button>${days.map(d=>`<button class="chip" data-tday="${d}" aria-pressed="${tripDay===d}">Day ${d} <small>${md(t.start+(d-1)*DAY)}</small></button>`).join('')}</div>
