@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">내 장소 수첩</string>
+    <string name="title_activity_main">내 장소 수첩</string>
+    <string name="package_name">io.github.dukong2stack.placebook</string>
+    <string name="custom_url_scheme">io.github.dukong2stack.placebook</string>
+    <string name="sc_run">조깅 시작</string>
+    <string name="sc_run_long">조깅 기록 시작</string>
+    <string name="sc_walk">걷기 시작</string>
+    <string name="sc_walk_long">걷기 기록 시작</string>
+    <string name="sc_add">장소 추가</string>
+    <string name="sc_add_long">새 장소 추가</string>
+    <string name="sc_near">내 주변</string>
+    <string name="sc_near_long">내 주변 장소 보기</string>
+    <string name="widget_desc">걷기·조깅 기록을 바로 시작하고 멈춥니다</string>
+</resources>

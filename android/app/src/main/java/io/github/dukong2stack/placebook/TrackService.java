@@ -1,0 +1,355 @@
+package io.github.dukong2stack.placebook;
+
+import android.Manifest;
+import android.app.Notification;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.content.pm.ServiceInfo;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorManager;
+import android.location.Location;
+import android.os.Build;
+import android.os.IBinder;
+import android.os.Looper;
+import android.os.SystemClock;
+import androidx.core.app.NotificationCompat;
+import androidx.core.content.ContextCompat;
+import com.google.android.gms.location.FusedLocationProviderClient;
+import com.google.android.gms.location.LocationCallback;
+import com.google.android.gms.location.LocationRequest;
+import com.google.android.gms.location.LocationResult;
+import com.google.android.gms.location.LocationServices;
+import com.google.android.gms.location.Priority;
+import java.util.Locale;
+
+/**
+ * 화면이 꺼져도 위치를 받는 포그라운드 서비스.
+ *  - 이동 기록(rec): 1초 간격, 정확한 위치. 점은 rec.log 에 쌓이고 앱이 열리면 웹앱이 가져감.
+ *  - 여행 기록(trip): 2분 간격. 1분에 한 점까지 trip.log 에 쌓이고, 앱을 열면 웹앱의 머문 곳 판단(tripObserve)에 넣음.
+ *  - 만보기 센서(TYPE_STEP_COUNTER)로 실제 걸음 수.
+ */
+public class TrackService extends Service {
+
+    static final String A_REC_START = "pb.REC_START";
+    static final String A_REC_PAUSE = "pb.REC_PAUSE";
+    static final String A_REC_RESUME = "pb.REC_RESUME";
+    static final String A_REC_STOP = "pb.REC_STOP";
+    static final String A_TRIP_START = "pb.TRIP_START";
+    static final String A_TRIP_STOP = "pb.TRIP_STOP";
+    static final String A_SYNC = "pb.SYNC";
+
+    private FusedLocationProviderClient fused;
+    private LocationCallback cb;
+    private String mode = "";
+    private SensorManager sm;
+    private SensorEventListener stepL;
+    private float stepBase = -1;
+    private long lastNoti = 0;
+    private Location lastRec;
+
+    static void send(Context c, String action, String type, boolean fromJs) {
+        Intent i = new Intent(c, TrackService.class).setAction(action);
+        if (type != null) i.putExtra("type", type);
+        i.putExtra("fromJs", fromJs);
+        ContextCompat.startForegroundService(c, i);
+    }
+
+    static boolean hasFine(Context c) {
+        return ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    static boolean hasActivity(Context c) {
+        return Build.VERSION.SDK_INT < 29 ||
+            ContextCompat.checkSelfPermission(c, Manifest.permission.ACTIVITY_RECOGNITION) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+
+    @Override
+    public void onCreate() {
+        super.onCreate();
+        Store.channels(this);
+        fused = LocationServices.getFusedLocationProviderClient(this);
+        sm = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
+    }
+
+    @Override
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        String a = intent != null && intent.getAction() != null ? intent.getAction() : A_SYNC;
+        boolean fromJs = intent != null && intent.getBooleanExtra("fromJs", false);
+        SharedPreferences sp = Store.p(this);
+        SharedPreferences.Editor ed = sp.edit();
+        long now = System.currentTimeMillis();
+
+        switch (a) {
+            case A_REC_START: {
+                String type = intent.getStringExtra("type");
+                Store.clear(this, Store.REC_LOG);
+                ed.putBoolean("recOn", true).putBoolean("recRunning", true)
+                    .putString("recType", type == null ? "walk" : type)
+                    .putLong("recStart", now).putLong("recAcc", 0).putLong("recSeg", now)
+                    .putFloat("recDist", 0).putInt("recSteps", 0).putInt("recStepsAcc", 0);
+                lastRec = null;
+                stepBase = -1;
+                break;
+            }
+            case A_REC_PAUSE:
+                if (sp.getBoolean("recOn", false) && sp.getBoolean("recRunning", false)) {
+                    ed.putBoolean("recRunning", false)
+                        .putLong("recAcc", sp.getLong("recAcc", 0) + now - sp.getLong("recSeg", now))
+                        .putInt("recStepsAcc", sp.getInt("recSteps", 0));
+                    if (!fromJs) Store.append(this, Store.REC_LOG, "{\"k\":\"pause\",\"t\":" + now + "}");
+                    lastRec = null;
+                    stepBase = -1;
+                }
+                break;
+            case A_REC_RESUME:
+                if (sp.getBoolean("recOn", false) && !sp.getBoolean("recRunning", false)) {
+                    ed.putBoolean("recRunning", true).putLong("recSeg", now);
+                    if (!fromJs) Store.append(this, Store.REC_LOG, "{\"k\":\"resume\",\"t\":" + now + "}");
+                }
+                break;
+            case A_REC_STOP:
+                ed.putBoolean("recOn", false).putBoolean("recRunning", false);
+                Store.clear(this, Store.REC_LOG);
+                break;
+            case A_TRIP_START:
+                if (!sp.getBoolean("tripSvc", false)) Store.clear(this, Store.TRIP_LOG);
+                ed.putBoolean("tripSvc", true);
+                break;
+            case A_TRIP_STOP:
+                ed.putBoolean("tripSvc", false);
+                Store.clear(this, Store.TRIP_LOG);
+                break;
+            default:
+                break;
+        }
+        ed.commit();
+
+        String want = wantMode();
+        // startForegroundService 로 불렸으면 반드시 startForeground 를 먼저 불러야 함 (멈출 때도)
+        try {
+            Notification n = buildNotification();
+            if (Build.VERSION.SDK_INT >= 29) {
+                startForeground(Store.N_SERVICE, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION);
+            } else {
+                startForeground(Store.N_SERVICE, n);
+            }
+        } catch (Exception e) {
+            // 위치 권한이 없거나 백그라운드에서 시작이 막힌 경우
+            want = "";
+        }
+        if (want.isEmpty()) {
+            stopLocation();
+            stepSensor(false);
+            stopForegroundCompat();
+            stopSelf();
+            RecWidget.update(this);
+            PlacebookPlugin.ping("changed");
+            return START_NOT_STICKY;
+        }
+        applyMode(want);
+        stepSensor("rec".equals(want) && !"bike".equals(sp.getString("recType", "walk")) && hasActivity(this));
+        RecWidget.update(this);
+        PlacebookPlugin.ping("changed");
+        return START_STICKY;
+    }
+
+    /** rec: 기록 중 / paused: 기록 일시정지(위치 끔) / trip: 여행만 / "" : 할 일 없음 */
+    private String wantMode() {
+        SharedPreferences sp = Store.p(this);
+        boolean recOn = sp.getBoolean("recOn", false), running = sp.getBoolean("recRunning", false);
+        boolean trip = sp.getBoolean("tripSvc", false);
+        if (recOn && running) return "rec";
+        if (trip) return "trip";
+        if (recOn) return "paused";
+        return "";
+    }
+
+    private void applyMode(String want) {
+        if (want.equals(mode)) return;
+        stopLocation();
+        mode = want;
+        if (!hasFine(this)) return;
+        LocationRequest req;
+        if ("rec".equals(want)) {
+            req = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000)
+                .setMinUpdateIntervalMillis(1000)
+                .build();
+        } else if ("trip".equals(want)) {
+            req = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 120_000)
+                .setMinUpdateIntervalMillis(60_000)
+                .setMaxUpdateDelayMillis(600_000)
+                .build();
+        } else {
+            return;
+        }
+        cb = new LocationCallback() {
+            @Override
+            public void onLocationResult(LocationResult r) {
+                for (Location l : r.getLocations()) onLoc(l);
+            }
+        };
+        try {
+            fused.requestLocationUpdates(req, cb, Looper.getMainLooper());
+        } catch (SecurityException ignored) {}
+    }
+
+    private void stopLocation() {
+        if (cb != null) {
+            try {
+                fused.removeLocationUpdates(cb);
+            } catch (Exception ignored) {}
+            cb = null;
+        }
+        mode = "";
+    }
+
+    private void onLoc(Location l) {
+        SharedPreferences sp = Store.p(this);
+        long t = l.getTime();
+        double lat = l.getLatitude(), lng = l.getLongitude();
+        float acc = l.hasAccuracy() ? l.getAccuracy() : 999;
+        float spd = l.hasSpeed() ? l.getSpeed() : -1;
+
+        if (sp.getBoolean("recOn", false) && sp.getBoolean("recRunning", false)) {
+            Store.append(this, Store.REC_LOG,
+                String.format(Locale.US, "{\"k\":\"p\",\"a\":%.6f,\"o\":%.6f,\"c\":%.0f,\"t\":%d}", lat, lng, acc, t));
+            // 알림에 보여 줄 거리 (웹앱과 같은 거름: 정확도 35m, 4m 미만 무시, 튄 점 무시)
+            if (acc <= 35) {
+                if (lastRec != null) {
+                    float d = lastRec.distanceTo(l);
+                    long dt = Math.max(1, (t - lastRec.getTime()) / 1000);
+                    float cap = "bike".equals(sp.getString("recType", "walk")) ? 30 : 12;
+                    if (d >= 4 && d / dt <= cap) {
+                        sp.edit().putFloat("recDist", sp.getFloat("recDist", 0) + d).apply();
+                        lastRec = l;
+                    }
+                } else {
+                    lastRec = l;
+                }
+            }
+        }
+
+        if (sp.getBoolean("tripSvc", false) && acc <= 60 && t - sp.getLong("tripLastT", 0) >= 60_000) {
+            boolean veh = sp.getBoolean("veh", false) || spd > 7;
+            Store.append(this, Store.TRIP_LOG,
+                String.format(Locale.US, "{\"k\":\"p\",\"a\":%.6f,\"o\":%.6f,\"c\":%.0f,\"t\":%d,\"v\":%d}", lat, lng, acc, t, veh ? 1 : 0));
+            sp.edit().putLong("tripLastT", t).apply();
+        }
+
+        long now = SystemClock.elapsedRealtime();
+        if (now - lastNoti > 10_000) {
+            lastNoti = now;
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            try {
+                nm.notify(Store.N_SERVICE, buildNotification());
+            } catch (Exception ignored) {}
+            RecWidget.update(this);
+        }
+        PlacebookPlugin.ping("changed");
+    }
+
+    /* ---------- 만보기 센서 ---------- */
+
+    private void stepSensor(boolean on) {
+        if (sm == null) return;
+        if (on && stepL == null) {
+            Sensor s = sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER);
+            if (s == null) {
+                Store.p(this).edit().putBoolean("stepsOK", false).apply();
+                return;
+            }
+            Store.p(this).edit().putBoolean("stepsOK", true).apply();
+            stepBase = -1;
+            stepL = new SensorEventListener() {
+                @Override
+                public void onSensorChanged(SensorEvent e) {
+                    float v = e.values[0];
+                    if (stepBase < 0) stepBase = v;
+                    SharedPreferences sp = Store.p(TrackService.this);
+                    int steps = sp.getInt("recStepsAcc", 0) + Math.round(v - stepBase);
+                    sp.edit().putInt("recSteps", steps).apply();
+                }
+
+                @Override
+                public void onAccuracyChanged(Sensor sensor, int accuracy) {}
+            };
+            sm.registerListener(stepL, s, SensorManager.SENSOR_DELAY_NORMAL);
+        } else if (!on && stepL != null) {
+            sm.unregisterListener(stepL);
+            stepL = null;
+            stepBase = -1;
+        }
+    }
+
+    /* ---------- 알림 ---------- */
+
+    private PendingIntent svc(String action, int req) {
+        Intent i = new Intent(this, TrackService.class).setAction(action);
+        return PendingIntent.getService(this, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    private Notification buildNotification() {
+        SharedPreferences sp = Store.p(this);
+        boolean recOn = sp.getBoolean("recOn", false), running = sp.getBoolean("recRunning", false);
+        boolean trip = sp.getBoolean("tripSvc", false);
+        NotificationCompat.Builder b;
+        if (recOn) {
+            String name = Store.typeName(sp.getString("recType", "walk"));
+            long acc = sp.getLong("recAcc", 0), seg = sp.getLong("recSeg", System.currentTimeMillis());
+            long el = acc + (running ? System.currentTimeMillis() - seg : 0);
+            String dist = Store.km(sp.getFloat("recDist", 0));
+            int steps = sp.getInt("recSteps", 0);
+            String body = dist + (steps > 0 ? " · " + String.format(Locale.US, "%,d", steps) + "걸음" : "") + (trip ? " · 여행 기록도 함께" : "");
+            b = new NotificationCompat.Builder(this, Store.CH_REC)
+                .setContentTitle(name + (running ? " 기록 중" : " 일시정지 · " + Store.dur(el)))
+                .setContentText(body)
+                .setContentIntent(Store.openApp(this, "open:rec", 101));
+            if (running) {
+                b.setUsesChronometer(true).setWhen(System.currentTimeMillis() - el).setShowWhen(true);
+                b.addAction(0, "일시정지", svc(A_REC_PAUSE, 102));
+            } else {
+                b.setShowWhen(false);
+                b.addAction(0, "계속", svc(A_REC_RESUME, 103));
+            }
+            b.addAction(0, "종료·저장", Store.openApp(this, "rec:stop", 104));
+        } else {
+            b = new NotificationCompat.Builder(this, Store.CH_TRIP)
+                .setContentTitle("✈️ 여행 기록 중")
+                .setContentText("머문 곳을 모으고 있습니다. 앱을 열면 정리됩니다.")
+                .setShowWhen(false)
+                .setContentIntent(Store.openApp(this, "open:trip", 105))
+                .addAction(0, "여행 마치기", Store.openApp(this, "tripend", 106));
+        }
+        return b.setSmallIcon(R.drawable.ic_stat_pb)
+            .setColor(0xFF1F4D3A)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setCategory(NotificationCompat.CATEGORY_WORKOUT)
+            .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
+            .build();
+    }
+
+    private void stopForegroundCompat() {
+        if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE);
+    }
+
+    @Override
+    public void onDestroy() {
+        stopLocation();
+        stepSensor(false);
+        super.onDestroy();
+    }
+}

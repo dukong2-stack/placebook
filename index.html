@@ -179,6 +179,15 @@ label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
 .empty{color:var(--muted);text-align:center;padding:40px 12px;line-height:1.7}
 .empty .btn{margin-top:12px}
 .hint{font-size:13px;color:var(--muted);margin:6px 0 0;line-height:1.6}
+html:not(.native) .nat-only{display:none!important}
+.np-list{display:grid;gap:2px;margin:12px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.np-row{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line)}
+.np-row:last-child{border-bottom:0}
+.np-ic{font-size:16px;flex:none}
+.np-tx{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.np-tx b{font-size:14.5px;font-weight:600}
+.np-tx small{font-size:12.5px;color:var(--muted);line-height:1.45}
+.np-row .btn{flex:none}
 .hint.ok{color:var(--pine);font-weight:600}
 
 /* tabs & fab */
@@ -585,6 +594,10 @@ button.ti-b{cursor:pointer}
               <label class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 7h4M8 11h4M8 15h4M8 19h4"/></svg></span><span class="st">키 (보폭 계산용)</span><span class="sv" id="v-height"></span><span class="chev" aria-hidden="true">›</span>
                 <select class="ovsel" id="s-height" aria-label="키"></select></label>
             </div>
+            <h2 class="sgh nat-only">안드로이드 앱</h2>
+            <div class="sgrp nat-only">
+              <button class="srow" data-natperm><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg></span><span class="st">권한과 배터리<small>화면 꺼짐 기록·공항 알림·걸음 수·사진 위치</small></span><span class="sv" id="v-natperm"></span><span class="chev" aria-hidden="true">›</span></button>
+            </div>
             <h2 class="sgh">지도·검색 연결</h2>
             <div class="sgrp">
               <button class="srow" data-sp="keys"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span class="st">네이버 · 카카오 · 구글</span><span id="v-keys"></span><span class="chev" aria-hidden="true">›</span></button>
@@ -592,7 +605,7 @@ button.ti-b{cursor:pointer}
             <h2 class="sgh">데이터</h2>
             <div class="sgrp">
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv">v53 (2026.12.13)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v54 (2026.12.13)</span></div>
             </div>
           </div>
 
@@ -664,6 +677,11 @@ button.ti-b{cursor:pointer}
 <script>
 /* ---------- 기본 도구 ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+/* 안드로이드 앱(Capacitor)으로 감쌌을 때만 있음. 웹(크롬)에서는 null */
+const NAT=(()=>{try{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.nativePromise)return{call:(m,o)=>C.nativePromise('Placebook',m,o||{}),on:(e,f)=>C.addListener('Placebook',e,f),sys:(p,m,o)=>C.nativePromise(p,m,o||{})}}catch(e){}return null})();
+const APPN=NAT?'내 장소 수첩':'Chrome';
+if(NAT)document.documentElement.classList.add('native');
+const NT={live:false,geo:false};let natTripSent=null;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const KEY='placebook.v1';
@@ -715,6 +733,7 @@ function applyTheme(){
   if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);
   const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?'#0F1714':'#1F4D3A';
+  if(NAT)NAT.sys('SystemBars','setStyle',{style:dark?'DARK':'LIGHT'}).catch(()=>{});
   // 지도도 화면 모드에 맞춰 다시 그림 (어두운 지도)
   try{if(typeof map!=='undefined'&&map)map.base(baseKey());if(typeof nearMap!=='undefined'&&nearMap)nearMap.base(baseKey());if(typeof mm!=='undefined'&&mm)mm.base(baseKey())}catch(e){}
 }
@@ -747,9 +766,9 @@ async function locate(){
   let pos;
   try{pos=await geoOnce(true,10000)}
   catch(e){
-    if(e.code===1){locErr='위치 권한이 막혀 있습니다. 폰 설정 → 애플리케이션 → Chrome → 권한 → 위치를 ‘앱 사용 중에만 허용’으로 바꾸고, 크롬 주소창 왼쪽 아이콘에서도 위치를 허용하세요.';throw e}
+    if(e.code===1){locErr='위치 권한이 막혀 있습니다. '+(NAT?'폰 설정 → 애플리케이션 → 내 장소 수첩 → 권한 → 위치를 ‘앱 사용 중에만 허용’(또는 항상 허용)으로 바꾸세요.':'폰 설정 → 애플리케이션 → Chrome → 권한 → 위치를 ‘앱 사용 중에만 허용’으로 바꾸고, 크롬 주소창 왼쪽 아이콘에서도 위치를 허용하세요.');throw e}
     try{pos=await geoOnce(false,15000)}
-    catch(e2){locErr=e2.code===1?'위치 권한이 막혀 있습니다. 폰 설정에서 Chrome의 위치 권한을 허용하세요.':'위치를 잡지 못했습니다. 폰의 위치(GPS)가 켜져 있는지 확인하고, 실내라면 잠시 뒤 다시 시도하세요.';throw e2}
+    catch(e2){locErr=e2.code===1?'위치 권한이 막혀 있습니다. 폰 설정에서 '+APPN+'의 위치 권한을 허용하세요.':'위치를 잡지 못했습니다. 폰의 위치(GPS)가 켜져 있는지 확인하고, 실내라면 잠시 뒤 다시 시도하세요.';throw e2}
   }
   locErr='';
   me={lat:pos.coords.latitude,lng:pos.coords.longitude};
@@ -1559,7 +1578,7 @@ function stepsOf(type,dist,sSteps=0,sDist=0){
   return Math.round(sSteps+Math.max(0,dist-sDist)/strideOf(type,sSteps,sDist));
 }
 const recSteps=()=>stepsOf(R.type,R.dist,R.sSteps||0,R.sDist||0);
-const stepActive=()=>R.on&&R.running&&R.type!=='bike'&&S.settings.stepSensor!==false&&document.visibilityState==='visible';
+const stepActive=()=>!R.natSteps&&R.on&&R.running&&R.type!=='bike'&&S.settings.stepSensor!==false&&document.visibilityState==='visible';
 function onMotion(e){
   if(!stepActive())return;
   const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
@@ -1612,6 +1631,7 @@ function recBarUpd(){
 $('#recBar').onclick=()=>go(3);
 // 다른 앱으로 가면 폰 위 알림에 표시 (웹앱은 그동안 위치 기록이 멈춤)
 async function recNotify(show){
+  if(NAT)return;
   try{
     const reg=await navigator.serviceWorker?.getRegistration();if(!reg)return;
     if(show){
@@ -1632,19 +1652,21 @@ function recUpdateUI(){
   $('#recLiveType').textContent=RTYPES[R.type]+(R.running?' 기록 중':' 일시정지');
   recBarUpd();
 }
-async function keepAwake(){try{if('wakeLock' in navigator&&!R.lock){R.lock=await navigator.wakeLock.request('screen');R.lock.addEventListener('release',()=>{R.lock=null})}}catch(e){}}
+async function keepAwake(){if(NAT)return;try{if('wakeLock' in navigator&&!R.lock){R.lock=await navigator.wakeLock.request('screen');R.lock.addEventListener('release',()=>{R.lock=null})}}catch(e){}}
 document.addEventListener('visibilitychange',()=>{
-  if(!R.on)return;
+  if(!R.on||NAT)return;
   if(document.visibilityState==='hidden'){if(R.running){R.hiddenAt=Date.now();recNotify(true)}return}
   recNotify(false);
   if(R.running){keepAwake();if(R.hiddenAt&&Date.now()-R.hiddenAt>5000){const m=Math.round((Date.now()-R.hiddenAt)/60000);$('#rWarn').textContent=`다른 앱·꺼진 화면 동안(약 ${m||1}분)은 기록되지 않았습니다. 이어서 기록합니다.`;toast('기록을 이어서 합니다.')}R.hiddenAt=0}
 });
 
-function onRecPos(pos){
+function onRecPos(pos,at){
   const c=pos.coords, pt={lat:c.latitude,lng:c.longitude};
-  if(c.accuracy>35){$('#rWarn').textContent=`GPS 정확도가 낮습니다 (오차 ${Math.round(c.accuracy)}m). 하늘이 트인 곳에서 더 정확합니다.`;return}
-  $('#rWarn').textContent='화면을 켜 둔 채로 기록하세요.';
-  const seg=R.segs[R.segs.length-1], prev=seg&&seg[seg.length-1], t=Math.round(elapsed()/1000);
+  if(at!=null&&!R.running)return;
+  if(c.accuracy>35){if(!R.bulk)$('#rWarn').textContent=`GPS 정확도가 낮습니다 (오차 ${Math.round(c.accuracy)}m). 하늘이 트인 곳에서 더 정확합니다.`;return}
+  if(!R.bulk)$('#rWarn').textContent=NAT?'화면을 끄거나 다른 앱을 써도 계속 기록합니다.':'화면을 켜 둔 채로 기록하세요.';
+  const seg=R.segs[R.segs.length-1], prev=seg&&seg[seg.length-1], t=Math.round((at!=null?R.accMs+Math.max(0,at-R.segStart):elapsed())/1000);
+  if(!seg)return;
   if(prev){
     const d=dist({lat:prev[0],lng:prev[1]},pt), dt=Math.max(1,t-prev[2]);
     if(d<4)return;                       // 4m 안쪽 움직임은 무시 (제자리 흔들림)
@@ -1654,7 +1676,8 @@ function onRecPos(pos){
   }
   seg.push([+pt.lat.toFixed(6),+pt.lng.toFixed(6),t]);
   R.last=pt;
-  try{tripStay(pt)}catch(e){}
+  if(!NAT)try{tripStay(pt)}catch(e){}
+  if(R.bulk)return;
   if(recMap){
     const n=R.lines.length, s=seg.map(q=>[q[0],q[1]]);
     if(R.lines.length&&R.lines._seg===R.segs.length){R.lines[n-1].set(s)}else if(s.length>1){R.lines.push(recMap.line(s,recCol(),5));R.lines._seg=R.segs.length}
@@ -1664,17 +1687,19 @@ function onRecPos(pos){
   recUpdateUI();recPersist();
 }
 function recWatch(on){
-  if(on&&R.watch==null&&navigator.geolocation)R.watch=navigator.geolocation.watchPosition(onRecPos,err=>{$('#rWarn').textContent=err.code===1?'위치 권한이 막혀 있습니다. 폰 설정에서 Chrome의 위치 권한을 허용하세요.':'위치를 잡지 못하고 있습니다.'},{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+  if(NAT)return;          // 앱: 위치는 기록 서비스가 받음 (recDrain)
+  if(on&&R.watch==null&&navigator.geolocation)R.watch=navigator.geolocation.watchPosition(onRecPos,err=>{$('#rWarn').textContent=err.code===1?'위치 권한이 막혀 있습니다. 폰 설정에서 '+APPN+'의 위치 권한을 허용하세요.':'위치를 잡지 못하고 있습니다.'},{enableHighAccuracy:true,maximumAge:0,timeout:20000});
   if(!on&&R.watch!=null){navigator.geolocation.clearWatch(R.watch);R.watch=null}
 }
 // 기록 중인 내용을 수시로 저장 (앱이 꺼져도 이어서 할 수 있게)
 function recPersist(force){
   const now=Date.now();if(!force&&now-R.saveT<4000)return;R.saveT=now;
-  try{localStorage.setItem('placebook.rec',JSON.stringify({type:R.type,segs:R.segs,dist:R.dist,accMs:elapsed(),startAt:R.startAt,sSteps:R.sSteps||0,sDist:R.sDist||0}))}catch(e){}
+  try{localStorage.setItem('placebook.rec',JSON.stringify(NAT?{n:1,type:R.type,segs:R.segs,dist:R.dist,accMs:R.accMs,segStart:R.segStart,running:R.running,startAt:R.startAt,sSteps:R.sSteps||0,sDist:R.sDist||0,nOff:R.nOff||0,nStepAdd:R.nStepAdd||0,natSteps:!!R.natSteps,savedAt:now}:{type:R.type,segs:R.segs,dist:R.dist,accMs:elapsed(),startAt:R.startAt,sSteps:R.sSteps||0,sDist:R.sDist||0}))}catch(e){}
 }
 function recStart(){
   try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
-  Object.assign(R,{on:true,running:true,segs:[[]],dist:0,accMs:0,segStart:Date.now(),startAt:Date.now(),last:me||null,sSteps:0,sDist:0,motionAt:0});
+  Object.assign(R,{on:true,running:true,segs:[[]],dist:0,accMs:0,segStart:Date.now(),startAt:Date.now(),last:me||null,sSteps:0,sDist:0,motionAt:0,nOff:0,nStepAdd:0,natSteps:false});
+  if(NAT)natRecBegin(R.type);
   try{if(R.type!=='bike'&&S.settings.stepSensor!==false&&window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{})}catch(e){}
   stepSensor(true);
   R.lines=[];R.meH=null;
@@ -1682,12 +1707,16 @@ function recStart(){
   clearInterval(R.tick);R.tick=setInterval(()=>{if(R.on)recUpdateUI()},1000);
   recPersist(true);
 }
-function recPause(){
+async function recPause(){
+  if(NAT)await recDrain();
+  const wasRun=R.running;
   if(R.running){R.accMs+=Date.now()-R.segStart;R.running=false;recWatch(false);try{R.lock&&R.lock.release()}catch(e){}}
   else{R.running=true;R.segStart=Date.now();R.segs.push([]);R.lines._seg=-1;keepAwake();recWatch(true);clearInterval(R.tick);R.tick=setInterval(()=>{if(R.on)recUpdateUI()},1000)}
   recUpdateUI();recPersist(true);
+  if(NAT){if(wasRun)NAT.call('recPause').catch(()=>{});else natRecResume()}
 }
 async function recStop(){
+  if(NAT)await recDrain();
   if(R.running){R.accMs+=Date.now()-R.segStart;R.running=false}
   recWatch(false);try{R.lock&&R.lock.release()}catch(e){}
   clearInterval(R.tick);
@@ -1702,6 +1731,7 @@ async function recStop(){
     toast(`${RTYPES[R.type]} ${fmtKm(R.dist)}km 기록을 저장했습니다.`);drawMapTracks();
   }
   try{localStorage.removeItem('placebook.rec')}catch(e){}
+  if(NAT)NAT.call('recStop').catch(()=>{});
   stepSensor(false);R.on=false;recBarUpd();document.body.classList.remove('recLive');recNotify(false);R.segs=[];R.dist=0;R.accMs=0;R.lines.forEach(l=>l.remove());R.lines=[];if(R.meH){R.meH.remove();R.meH=null}
   recShow();
 }
@@ -1804,7 +1834,10 @@ async function openAllTracks(){
 // 앱이 꺼졌다 다시 열렸을 때, 기록 중이던 것을 일시정지 상태로 되살림
 (function recRestore(){
   try{const d=JSON.parse(localStorage.getItem('placebook.rec')||'null');
-    if(d&&d.segs){Object.assign(R,{on:true,running:false,type:d.type,segs:d.segs,dist:d.dist,accMs:d.accMs,startAt:d.startAt,sSteps:d.sSteps||0,sDist:d.sDist||0});stepSensor(true);
+    if(d&&d.segs&&d.n&&NAT){Object.assign(R,{on:true,running:!!d.running,type:d.type,segs:d.segs,dist:d.dist,accMs:d.accMs,segStart:d.segStart||Date.now(),startAt:d.startAt,sSteps:d.sSteps||0,sDist:d.sDist||0,nOff:d.nOff||0,nStepAdd:d.nStepAdd||0,natSteps:!!d.natSteps,savedAt:d.savedAt||Date.now()});
+      const s=d.segs.flat();if(s.length){const q=s[s.length-1];R.last={lat:q[0],lng:q[1]}}
+      R.restoring=true;stepSensor(true);
+    }else if(d&&d.segs){Object.assign(R,{on:true,running:false,type:d.type,segs:d.segs,dist:d.dist,accMs:d.accMs,startAt:d.startAt,sSteps:d.sSteps||0,sDist:d.sDist||0});stepSensor(true);
       const s=d.segs.flat();if(s.length){const q=s[s.length-1];R.last={lat:q[0],lng:q[1]}}
       setTimeout(()=>toast('하던 기록이 있어 일시정지 상태로 되살렸습니다. 기록 탭에서 ‘계속’ 또는 ‘종료’를 누르세요.'),1500)}
   }catch(e){}
@@ -1855,6 +1888,7 @@ function closeSheet(){
   if(trkMap){trkMap.destroy();trkMap=null}
   if(phAdded.length){phAdded.forEach(id=>PDB.del(id).catch(()=>{}));phAdded=[]}
   $('#sheetWrap').hidden=true;$('#sheetBody').innerHTML='';draft=null;
+  natPermOpen=false;
 }
 /* 뒤로 버튼: 창 닫기 → 이전 화면 → (지도 화면에서) 한 번 더 누르면 종료 */
 let armed=false;
@@ -1913,6 +1947,7 @@ async function sharePlace(p,withMemo){
   const url=p.region==='해외'?`https://www.google.com/maps/search/?api=1&query=${q}`:`https://map.naver.com/p/search/${q}`;
   const fl=fameList(p).map(x=>x.t).join(', ');
   const text=[`📍 ${p.name}`,p.address||'',fl?`(${fl})`:'',p.rating?'내 별점 '+'★'.repeat(p.rating):'',withMemo&&p.memo?p.memo:''].filter(Boolean).join('\n');
+  if(NAT){NAT.call('share',{title:p.name,text,url}).catch(()=>{});return}
   if(navigator.share){try{await navigator.share({title:p.name,text,url})}catch(e){}return}
   try{await navigator.clipboard.writeText(text+'\n'+url);toast('복사했습니다. 카톡 등에 붙여 넣으세요.')}
   catch(e){prompt('아래 내용을 복사해서 보내세요.',text+' '+url)}
@@ -2553,7 +2588,7 @@ $('#s-phq').addEventListener('change',e=>{S.settings.photoOrig=e.target.value===
 $('#s-rectype').addEventListener('change',e=>{S.settings.recType=e.target.value;R.type=e.target.value;save();renderSettings()});
 $('#s-bkrem').addEventListener('change',e=>{S.settings.backupRemind=e.target.checked;save()});
 $('#s-stepsens').addEventListener('change',e=>{S.settings.stepSensor=e.target.checked;save()});
-$('#s-tripask').addEventListener('change',e=>{S.settings.tripAsk=e.target.checked;save()});
+$('#s-tripask').addEventListener('change',e=>{S.settings.tripAsk=e.target.checked;save();natTripSync()});
 $('#s-height').addEventListener('change',e=>{S.settings.height=+e.target.value;save();renderSettings()});
 /* 이모지 고르기: 분류 이름에 맞는 추천 + 종류별 목록 */
 const EMOJI_GROUPS=[
@@ -2687,6 +2722,17 @@ async function pageAction(act,el){
     for(const t of (S.trips||[]))for(const ep of (t.eps||[]))for(const id of (ep.photos||[])){const b=await PDB.get(id).catch(()=>null);if(b)photos[id]=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)})}
     const tracks=[];for(const t of S.tracks){const r=await TDB.get(t.id).catch(()=>null);if(r)tracks.push({sum:t,rec:r})}
     const data=JSON.stringify({app:'placebook',version:3,exportedAt:new Date().toISOString(),places:S.places,cats:S.cats,photos,tracks,trips:S.trips||[]},null,1);
+    if(NAT){                                   // 앱: 다운로드 › 내장소수첩 폴더에 저장
+      const name=`내장소수첩-${new Date().toISOString().slice(0,10)}.json`;
+      try{
+        await NAT.call('fileBegin',{name,mime:'application/json'});
+        for(let i=0;i<data.length;){let e=Math.min(data.length,i+512*1024);const cc=data.charCodeAt(e-1);if(e<data.length&&cc>=0xD800&&cc<=0xDBFF)e--;await NAT.call('fileAppend',{data:data.slice(i,e)});i=e}
+        const r=await NAT.call('fileEnd');
+        S.settings.lastBackup=Date.now();save();setTimeout(renderSettings,300);
+        toast(`백업 파일을 저장했습니다: ${r.where||name}`);
+      }catch(err){toast('백업 파일을 저장하지 못했습니다. '+(err&&err.message||''))}
+      return;
+    }
     const a=document.createElement('a');
     a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));
     a.download=`내장소수첩-${new Date().toISOString().slice(0,10)}.json`;
@@ -2752,8 +2798,8 @@ function tripOnMe(m,acc){
     return;
   }
   if(!inKorea(m)){
-    if(!t.abroad){t.abroad=true;save();if(t.titleAuto&&!t.stops.some(s=>s.kind==='hotel'))fetchArea(m).then(a=>{if(a&&a[0]&&t.titleAuto&&!t.stops.some(s=>s.kind==='hotel')){t.title=`${a[0]} 여행 ${tYM(t)}`;save();renderTripPane()}})}
-    if(acc==null||acc<60)tripObserve(m,Date.now());
+    if(!t.abroad){t.abroad=true;save();natTripSync();if(t.titleAuto&&!t.stops.some(s=>s.kind==='hotel'))fetchArea(m).then(a=>{if(a&&a[0]&&t.titleAuto&&!t.stops.some(s=>s.kind==='hotel')){t.title=`${a[0]} 여행 ${tYM(t)}`;save();renderTripPane()}})}
+    if((acc==null||acc<60)&&!(NAT&&NT.live))tripObserve(m,Date.now());
   }else if(t.abroad&&!sheetOpen&&Date.now()-(S.settings.tripEndAskAt||0)>3*3600000&&Date.now()-tripLastAsk>60000){
     tripLastAsk=Date.now();tripAskEnd(t,airportAt(m));
   }
@@ -2844,8 +2890,8 @@ const vpArea=vp=>vp?(vp.n-vp.s)*(vp.e-vp.w):Infinity;
 const ctrOf=c=>{const n=c.pts.length;return{lat:c.pts.reduce((a,p)=>a+p[0],0)/n,lng:c.pts.reduce((a,p)=>a+p[1],0)/n}};
 const spreadOf=c=>{const m=ctrOf(c);return Math.max(0,...c.pts.map(p=>dist(m,{lat:p[0],lng:p[1]})))};
 // 구글 호출 (자동이면 하루 상한 적용)
-async function tripLook(t,m,r,auto){
-  const k=dayKey(Date.now());t.calls=t.calls||{};
+async function tripLook(t,m,r,auto,at){
+  const k=dayKey(at||Date.now());t.calls=t.calls||{};
   if(auto&&(t.calls[k]||0)>=DAILY_CAP)return null;
   t.calls[k]=(t.calls[k]||0)+1;
   for(const d of Object.keys(t.calls))if(d<dayKey(Date.now()-7*DAY))delete t.calls[d];
@@ -2853,32 +2899,35 @@ async function tripLook(t,m,r,auto){
   return await tripNearby(m,r);
 }
 let tObsAt=0;
+// (앱에서는 기록 서비스가 모은 위치를 시간 순서대로 넣으므로, 판단이 끝날 때까지 기다릴 수 있게 Promise를 돌려줌)
 function tripObserve(pt,now){
-  const t=tripNow();if(!t||inKorea(pt))return;
-  if(now-tObsAt<60000)return;tObsAt=now;      // 1분에 한 번만 봄
+  const t=tripNow();if(!t||inKorea(pt))return Promise.resolve();
+  if(now-tObsAt<60000)return Promise.resolve();tObsAt=now;      // 1분에 한 번만 봄
   tripCountryOf(t,pt);
+  const ps=[], done=()=>Promise.all(ps).catch(()=>{});
   const hr=new Date(now).getHours();
-  if(hr>=21||hr<6)tripNightHotel(t,pt,now);
+  if(hr>=21||hr<6)ps.push(tripNightHotel(t,pt,now));
   const near=t.stops.find(s=>dist(s,pt)<100);
   let c=t.cand;
-  if(near){if(c)tripFinal(t,c);t.cand=null;save();return}
-  if(!c){t.cand={lat:pt.lat,lng:pt.lng,at:now,last:now,pts:[[pt.lat,pt.lng,now]]};save();return}
+  if(near){if(c)ps.push(tripFinal(t,c));t.cand=null;save();return done()}
+  if(!c){t.cand={lat:pt.lat,lng:pt.lng,at:now,last:now,pts:[[pt.lat,pt.lng,now]]};save();return done()}
   const inside=dist(c,pt)<=300||(c.res||[]).some(x=>x.kind==='sight'&&inVp(x.vp,pt,100));
   if(inside){
     c.pts.push([pt.lat,pt.lng,now]);c.last=now;
     if(c.pts.length>40)c.pts=c.pts.filter((p,i)=>i===0||i%2===1||i===c.pts.length-1);
-    save();tripEval(t,c,false);return;
+    save();ps.push(tripEval(t,c,false));return done();
   }
-  tripFinal(t,c);
+  ps.push(tripFinal(t,c));
   t.cand={lat:pt.lat,lng:pt.lng,at:now,last:now,pts:[[pt.lat,pt.lng,now]]};save();
+  return done();
 }
-function tripFinal(t,c){if(!c.done)tripEval(t,c,true)}
+function tripFinal(t,c){return c.done?Promise.resolve():tripEval(t,c,true)}
 async function tripEval(t,c,final){
   const mins=(c.last-c.at)/60000;
   if(c.done||mins<NEED.sight)return;          // 가장 짧은 기준(관광지 20분) 전에는 묻지 않음
   if(!c.res){
     if(c.asking)return;c.asking=true;
-    try{const list=await tripLook(t,ctrOf(c),Math.min(500,Math.max(150,spreadOf(c)+80)),true);if(list==null)return;c.res=list}
+    try{const list=await tripLook(t,ctrOf(c),Math.min(500,Math.max(150,spreadOf(c)+80)),true,c.last);if(list==null)return;c.res=list}
     finally{c.asking=false}
     save();
   }
@@ -2909,7 +2958,7 @@ async function tripNightHotel(t,pt,now){
     if(!h.nights.includes(nk))h.nights.push(nk);nt.found=true;save();renderTripPane();return;
   }
   nt.pts.push({lat:pt.lat,lng:pt.lng});save();
-  const list=await tripLook(t,pt,150,true);if(!list)return;
+  const list=await tripLook(t,pt,150,true,now);if(!list)return;
   const h=list.find(x=>x.kind==='hotel'&&x.d<=150);
   if(h){nt.found=true;save();tripAdd(t,h,now,'night')}
 }
@@ -3002,6 +3051,7 @@ function tripStart(opt={}){
   save();
   if(!t.end&&me&&!inKorea(me)){tripOnMe(me)}
   if(t.titleAuto&&t.end)tripTitleFromPlaces(t);
+  natTripSync();
   return t;
 }
 // 지난 여행: 그 기간에 등록한 내 장소(숙소 분류 우선)로 제목
@@ -3011,7 +3061,7 @@ async function tripTitleFromPlaces(t){
   const a=await fetchArea(h);if(!a)return;
   t.title=`${a[2]||a[1]||a[0]} 여행 ${tYM(t)}`;save();renderTripPane();
 }
-function tripEnd(t){t.end=Date.now();if(S.tripOn===t.id)S.tripOn=null;save();renderTripPane();toast(`‘${t.title}’ 여행 기록을 마쳤습니다.`)}
+function tripEnd(t){t.end=Date.now();if(S.tripOn===t.id)S.tripOn=null;save();natTripSync();renderTripPane();toast(`‘${t.title}’ 여행 기록을 마쳤습니다.`)}
 
 /* 여행에 담기는 것들 */
 function placeAt(p){
@@ -3040,6 +3090,7 @@ function tripStats(t){
 /* 기록 탭 > 여행 */
 $('#recMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.settings.recMode=b.dataset.v;save();renderTripPane()};
 function renderTripPane(){
+  natTripSync();
   const mode=S.settings.recMode||'trk', t=tripNow();
   setSeg('#recMode',mode);
   $('#tripOnBadge').hidden=!t;
@@ -3192,6 +3243,22 @@ $('#tripPhIn').addEventListener('change',async e=>{
   toast(`사진 ${fs.length}장의 위치를 읽는 중…`);
   const geo=[];let noLoc=0,outside=0;
   for(const f of fs){const g=await exifGeo(f);if(!g||g.lat==null||!isFinite(g.lat)||(g.lat===0&&g.lng===0)){noLoc++;continue}if(!inTrip(t,g.at)){outside++;continue}geo.push(g)}
+  await tripPhotoGeo(t,geo,fs.length,noLoc,outside);
+});
+// 앱: 여행 기간에 찍은 폰 사진을 직접 찾아 위치를 읽음 (사진을 고를 필요 없음)
+async function natPhotoFind(t){
+  let p=await NAT.call('perms').catch(()=>({}));
+  if(!p.photos||!p.mediaLocation)p=await NAT.call('askPerm',{which:'photos'}).catch(()=>p);
+  if(!p.photos){toast('사진 권한이 없어 사진을 직접 고르는 화면을 엽니다.');curTrip=t.id;$('#tripPhIn').click();return}
+  toast('여행 기간에 찍은 사진의 위치를 읽는 중…');
+  try{
+    const r=await NAT.call('photos',{from:t.start,to:tEnd(t)});
+    const geo=(r.list||[]).filter(g=>isFinite(g.lat)&&inTrip(t,g.at));
+    if(!r.total){toast('여행 기간에 찍은 사진이 없습니다.'+(p.photosAll===false?' (사진 일부만 허용된 상태입니다. 설정에서 ‘모두 허용’으로 바꿀 수 있습니다.)':''));return}
+    await tripPhotoGeo(t,geo,r.total,r.noLoc||0,0);
+  }catch(err){toast('사진을 읽지 못했습니다.')}
+}
+async function tripPhotoGeo(t,geo,total,noLoc,outside){
   geo.sort((a,b)=>a.at-b.at);
   // 가까운 곳(100m)·가까운 시간(2시간)의 사진은 한 곳으로
   const grp=[];geo.forEach(g=>{const l=grp[grp.length-1];if(l&&dist(l,g)<100&&g.at-l.at<2*3600000)return;grp.push(g)});
@@ -3200,9 +3267,9 @@ $('#tripPhIn').addEventListener('change',async e=>{
   const msg=[`장소 ${added}곳을 담았습니다.`];
   if(noLoc)msg.push(`위치 정보가 없는 사진 ${noLoc}장`);
   if(outside)msg.push(`여행 기간 밖 사진 ${outside}장`);
-  toast(msg.join(' · ')+(noLoc===fs.length?' — 폰이 사진의 위치 정보를 빼고 넘겨준 것 같습니다.':''));
+  toast(msg.join(' · ')+(noLoc===total?' — 사진에 위치 정보가 없습니다(카메라의 위치 태그 설정을 확인하세요).':''));
   if(sheetOpen&&curTrip===t.id)openTrip(t.id,true);
-});
+}
 
 /* 여행 제목·기간 고치기, 지난 여행 만들기 */
 function openTripEdit(t){
@@ -3273,12 +3340,210 @@ async function tripAct(e){
     save();renderTripPane();epAdded=[];epClose(true);
   }
   else if(a==='epdel'&&epDraft){const tt=tripById(epDraft._tid);if(tt&&confirm('이 에피소드를 지울까요?')){const old=(tt.eps||[]).find(x=>x.id===epDraft.id);(old?old.photos:[]).concat(epAdded).forEach(p=>PDB.del(p).catch(()=>{}));tt.eps=tt.eps.filter(x=>x.id!==epDraft.id);save();renderTripPane();epAdded=[];epClose(true)}}
-  else if(a==='phfind'&&t){curTrip=t.id;$('#tripPhIn').click()}
+  else if(a==='phfind'&&t){curTrip=t.id;if(NAT)natPhotoFind(t);else $('#tripPhIn').click()}
 }
 renderTripPane();
 // 앱으로 돌아올 때(5분 넘게 지났으면) 위치를 다시 확인해서 여행 시작·종료·수집
 let tripVisAt=Date.now();
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-tripVisAt>300000){tripVisAt=Date.now();if(!R.on)locate().catch(()=>{})}});
+
+/* ---------- 안드로이드 앱 연결 ----------
+   - 이동 기록: 위치는 기록 서비스(화면 꺼져도 계속)가 받아 파일에 쌓고, 앱이 보일 때 recDrain()으로 가져와 그림
+   - 여행 기록: 서비스가 1분에 한 점까지 쌓고, 앱을 열면 tripDrain()이 시간 순서대로 tripObserve()에 넣어 머문 곳을 판단
+   - 공항 지오펜스: 한국 공항에 3분 넘게 있으면 알림으로 여행 시작·종료를 물어봄
+   - 알림·위젯·바로가기 버튼은 takeAction()으로 받아 runAct()/natDo()로 처리 */
+async function natRecBegin(type){
+  try{
+    let p=await NAT.call('perms');
+    if(!p.location)p=await NAT.call('askPerm',{which:'location'});
+    if(!p.location){toast('위치 권한이 없어 기록할 수 없습니다. 설정 → 안드로이드 앱 → 권한에서 허용하세요.');R.on&&recAbort();return}
+    if(!p.notifications&&!S.settings.natNotiAsked){S.settings.natNotiAsked=1;save();p=await NAT.call('askPerm',{which:'notifications'})}
+    if(type!=='bike'&&S.settings.stepSensor!==false&&!p.activity&&!S.settings.natActAsked){S.settings.natActAsked=1;save();p=await NAT.call('askPerm',{which:'activity'})}
+    R.nOff=0;
+    await NAT.call('recStart',{type});
+    recPersist(true);
+  }catch(e){toast('기록 서비스를 시작하지 못했습니다.');R.on&&recAbort()}
+}
+function recAbort(){
+  clearInterval(R.tick);try{localStorage.removeItem('placebook.rec')}catch(e){}
+  stepSensor(false);R.on=false;R.running=false;R.segs=[];R.dist=0;R.accMs=0;R.lines.forEach(l=>l.remove());R.lines=[];if(R.meH){R.meH.remove();R.meH=null}
+  recBarUpd();document.body.classList.remove('recLive');recShow();
+}
+// '계속': 서비스가 살아 있으면 이어서, 폰 재시작 등으로 멈췄으면 새로 시작(걸음 수는 이어서 더함)
+async function natRecResume(){
+  try{
+    const st=await NAT.call('recState');
+    if(st.on){await NAT.call('recResume');return}
+    R.nStepAdd=R.sSteps||0;R.nOff=0;
+    await NAT.call('recStart',{type:R.type});recPersist(true);
+  }catch(e){}
+}
+function recApply(o){
+  if(o.k==='p'){onRecPos({coords:{latitude:o.a,longitude:o.o,accuracy:o.c}},o.t);return}
+  if(o.k==='pause'&&R.running){R.accMs+=Math.max(0,o.t-R.segStart);R.running=false;clearInterval(R.tick)}
+  else if(o.k==='resume'&&!R.running){R.running=true;R.segStart=o.t;R.segs.push([]);R.lines._seg=-1;clearInterval(R.tick);R.tick=setInterval(()=>{if(R.on)recUpdateUI()},1000)}
+}
+let rdBusy=null;
+function recDrain(){
+  if(!NAT||!R.on)return Promise.resolve();
+  if(rdBusy)return rdBusy;
+  rdBusy=(async()=>{
+    let n=0;
+    try{
+      for(let i=0;i<60;i++){
+        const r=await NAT.call('recDrain',{from:R.nOff||0});
+        const L=(r.lines||'').split('\n').filter(Boolean);
+        if(L.length>5)R.bulk=true;
+        for(const ln of L){try{recApply(JSON.parse(ln));n++}catch(e){}}
+        const moved=r.next!==(R.nOff||0);R.nOff=r.next;
+        if(!moved||r.next>=r.size)break;
+      }
+      const st=await NAT.call('recState');
+      if(st.stepsOK&&R.type!=='bike'&&S.settings.stepSensor!==false){R.natSteps=true;R.sSteps=(R.nStepAdd||0)+st.steps;R.sDist=R.dist}
+    }catch(e){}
+    if(R.bulk){R.bulk=false;if(recMap)recDraw()}
+    if(R.on){recUpdateUI();if(n)recPersist(true)}
+  })().finally(()=>{rdBusy=null});
+  return rdBusy;
+}
+// 앱을 다시 열었을 때: 서비스가 계속 기록 중이었으면 그대로 이어서, 멈춰 있었으면 일시정지로
+async function recNatRestore(){
+  if(!R.restoring)return;R.restoring=false;
+  let st=null;try{st=await NAT.call('recState')}catch(e){}
+  if(st&&st.on){
+    await recDrain();
+    if(R.running){clearInterval(R.tick);R.tick=setInterval(()=>{if(R.on)recUpdateUI()},1000)}
+    if(tab===3)recShow();recUpdateUI();
+    toast(R.running?'화면이 꺼진 동안에도 기록했습니다. 이어서 기록 중입니다.':'일시정지 상태입니다. ‘계속’ 또는 ‘종료’를 누르세요.');
+  }else{
+    if(R.running){R.accMs+=Math.max(0,(R.savedAt||Date.now())-R.segStart);R.running=false}
+    recUpdateUI();
+    setTimeout(()=>toast('하던 기록이 있어 일시정지 상태로 되살렸습니다. 기록 탭에서 ‘계속’ 또는 ‘종료’를 누르세요.'),1500);
+  }
+}
+
+/* 여행: 서비스 켜고 끄기 + 공항 지오펜스 */
+function natTripSync(force){
+  if(!NAT)return;
+  try{
+    const t=tripNow(), ask=S.settings.tripAsk!==false;
+    const key=JSON.stringify([t&&t.id,!!(t&&t.abroad),ask]);
+    if(!force&&key===natTripSent)return;natTripSent=key;
+    NAT.call('setAirports',{list:AIRPORTS,ask,tripOn:!!t,abroad:!!(t&&t.abroad)}).then(r=>{NT.geo=!!(r&&r.geofence)}).catch(()=>{});
+    if(t)NAT.call('tripStart').then(()=>{NT.live=true;tripDrain()}).catch(()=>{NT.live=false});
+    else{NT.live=false;NAT.call('tripStop').catch(()=>{})}
+  }catch(e){}
+}
+let tdBusy=null, tdAt=0;
+const u8len=s=>{let n=0;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);n+=c<0x80?1:c<0x800?2:(c>=0xD800&&c<=0xDBFF)?(i++,4):3}return n};
+function tripDrain(){
+  const t=tripNow();if(!NAT||!t||!NT.live)return Promise.resolve();
+  if(tdBusy)return tdBusy;
+  tdAt=Date.now();
+  tdBusy=(async()=>{
+    let nt=S.settings.natTrip;
+    if(!nt||nt.id!==t.id)nt=S.settings.natTrip={id:t.id,off:0,last:0};
+    let fed=0;
+    try{
+      for(let i=0;i<60;i++){
+        const r=await NAT.call('tripDrain',{from:nt.off});
+        if(r.next<nt.off){nt.off=0;nt.last=0;continue}          // 기록 파일이 새로 시작됨
+        const L=(r.lines||'').split('\n');L.pop();
+        for(const ln of L){
+          nt.off+=u8len(ln)+1;
+          let o;try{o=JSON.parse(ln)}catch(e){continue}
+          if(o.k!=='p'||o.t<=nt.last||o.t<t.start)continue;
+          nt.last=o.t;
+          if(o.v)continue;            // 차로 이동 중에 받은 위치는 머문 시간에 넣지 않음 (신호·정체·휴게소)
+          await tripFeed(t,{lat:o.a,lng:o.o},o.t);fed++;
+          if(fed%20===0)save();
+        }
+        save();
+        if(!L.length||nt.off>=r.size)break;
+      }
+    }catch(e){}
+    if(fed){save();renderTripPane()}
+  })().finally(()=>{tdBusy=null});
+  return tdBusy;
+}
+async function tripFeed(t,pt,at){
+  if(inKorea(pt))return;
+  if(!t.abroad){t.abroad=true;save();natTripSync()}
+  await tripObserve(pt,at);
+}
+
+/* 알림·위젯·바로가기에서 누른 동작 */
+async function natAction(){
+  if(!NAT)return;
+  let a='';try{a=(await NAT.call('takeAction')).action||''}catch(e){}
+  if(a)natDo(a);
+}
+async function natDo(a){
+  if(a.startsWith('rec:')){
+    const k=a.slice(4);
+    if(k==='stop'){go(3);if(R.on){await recDrain();if(R.on)recStop()}else toast('기록 중이 아닙니다.');return}
+    runAct('rec',k);return;
+  }
+  if(a==='add'||a==='near'){runAct(a);return}
+  if(a==='open:rec'||a==='open:trip'){go(3);return}
+  if(a==='tripstart'){
+    go(3);if(tripNow()){toast('이미 여행 기록 중입니다.');return}
+    const n=tripStart();S.settings.recMode='trip';save();renderTripPane();toast(`‘${n.title}’ 여행 기록을 시작했습니다.`);return;
+  }
+  if(a==='tripend'){
+    const t=tripNow();go(3);if(!t){toast('진행 중인 여행이 없습니다.');return}
+    await tripDrain();tripEnd(t);S.settings.recMode='trip';save();renderTripPane();return;
+  }
+}
+
+/* 권한 안내 (설정 → 안드로이드 앱) */
+let natPermOpen=false;const natAsked={};
+async function openNatPerm(){
+  let p=null;try{p=await NAT.call('perms')}catch(e){}
+  if(!p){toast('권한 상태를 읽지 못했습니다.');return}
+  const row=(ok,k,title,desc,btn)=>`<div class="np-row"><span class="np-ic">${ok?'✅':'⬜'}</span><span class="np-tx"><b>${title}</b><small>${desc}</small></span>${ok?'':`<button class="btn small${k==='location'?' primary':''}" data-np="${natAsked[k]?'appset':k}">${natAsked[k]?'앱 설정 열기':btn}</button>`}</div>`;
+  sheet(`<h2 class="sh-title">앱 권한과 배터리</h2>
+    <p class="hint" style="margin-top:-6px">허용한 만큼 기능이 켜집니다. 언제든 여기서 다시 바꿀 수 있습니다.</p>
+    <div class="np-list">
+    ${row(p.location,'location','위치 (앱 사용 중)','지도·내 주변·이동 기록에 꼭 필요합니다.','허용')}
+    ${row(p.notifications,'notifications','알림','기록 중 표시와 일시정지·종료 버튼, 공항 도착 알림','허용')}
+    ${row(p.background,'background','위치 ‘항상 허용’','앱을 열지 않아도 한국 공항 도착을 알려 주고, 폰을 다시 켜도 기록을 이어 갑니다. 열리는 화면에서 ‘항상 허용’을 고르세요.','설정 열기')}
+    ${row(p.activity,'activity','신체 활동','진짜 걸음 수(만보기 센서), 차로 이동 중인지 구분','허용')}
+    ${row(p.photos&&p.mediaLocation,'photos','사진과 사진 위치','여행 기간에 찍은 사진으로 들른 곳 찾기','허용')}
+    ${row(p.battery,'battery','배터리 ‘제한 없음’','삼성폰은 쓰지 않는 앱을 재워 기록이 끊길 수 있습니다. 앱 정보 → 배터리 → ‘제한 없음’을 고르세요.','설정 열기')}
+    </div>
+    ${p.location&&!p.background?'<p class="hint">‘항상 허용’이 없어도 걷기·조깅 기록과 여행 중 머문 곳 모으기는 됩니다(앱에서 시작하면 화면이 꺼져도 계속). 공항 도착 알림만 앱을 열었을 때 묻는 방식으로 바뀝니다.</p>':''}
+    ${p.location&&p.background&&!NT.geo?'<p class="hint">공항 알림을 다시 설정하는 중입니다.</p>':''}
+    <div class="btns end"><button class="btn" data-act="close">닫기</button></div>`);
+  natPermOpen=true;
+  const v=$('#v-natperm');if(v)v.textContent=natPermSum(p);
+}
+const natPermSum=p=>{const n=[p.location,p.notifications,p.background,p.activity,p.photos&&p.mediaLocation,p.battery].filter(Boolean).length;return n+'/6 허용'};
+document.addEventListener('click',async e=>{
+  const o=e.target.closest('[data-natperm]');if(o&&NAT){openNatPerm();return}
+  const b=e.target.closest('[data-np]');if(!b||!NAT)return;
+  const k=b.dataset.np;
+  try{
+    if(k==='appset'||k==='battery'){await NAT.call('openSettings');return}
+    if(k==='background'){const p0=await NAT.call('perms');if(!p0.location){await NAT.call('askPerm',{which:'location'})}}
+    const p=await NAT.call('askPerm',{which:k});
+    const ok=k==='photos'?p.photos&&p.mediaLocation:p[k];
+    if(!ok)natAsked[k]=1;
+    if(k==='background'||k==='location')natTripSync(true);
+  }catch(err){}
+  if(sheetOpen&&natPermOpen)openNatPerm();
+});
+async function natInit(){
+  NAT.on('changed',()=>{recDrain();if(Date.now()-tdAt>60000)tripDrain()});
+  NAT.on('resume',()=>{recDrain();tripDrain();natAction();if(sheetOpen&&natPermOpen&&$('.np-list'))openNatPerm();natTripSync(true)});
+  NAT.on('action',()=>natAction());
+  natTripSync(true);
+  await recNatRestore();
+  await tripDrain();
+  await natAction();
+  NAT.call('perms').then(p=>{const v=$('#v-natperm');if(v)v.textContent=natPermSum(p);
+    if(!S.settings.natOnboard){S.settings.natOnboard=1;save();setTimeout(()=>{if(!sheetOpen)openNatPerm()},1800)}}).catch(()=>{});
+}
 
 /* ---------- 시작 ---------- */
 go(0);
@@ -3299,19 +3564,23 @@ renderChips();renderList();renderNear();
   runShortcut();
   setTimeout(backfillAreas,4000);
 })();
+if(NAT)natInit();
 // 앱 아이콘 길게 누르기 바로가기: ?a=rec&t=run / ?a=add / ?a=near
 function runShortcut(){
   const q=new URLSearchParams(location.search), a=q.get('a');if(!a)return;
   try{history.replaceState(history.state,'',location.pathname)}catch(e){}
-  if(a==='rec'){
-    const t=q.get('t');if(RTYPES[t]&&!R.on){R.type=t;S.settings.recType=t;save()}
+  runAct(a,q.get('t'));
+}
+function runAct(a,t){
+  if(a==='rec'){if(RTYPES[t]&&!R.on){R.type=t;S.settings.recType=t;save()}
     go(3);
     if(!R.on)setTimeout(()=>{recStart();toast(`${RTYPES[R.type]} 기록을 시작했습니다.`)},400);
     else toast('이미 기록 중입니다.');
   }else if(a==='add'){setTimeout(()=>openForm(null),300)}
   else if(a==='near'){go(2)}
 }
-if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+if(!NAT&&'serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+else if(NAT&&navigator.serviceWorker)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>r.unregister())).catch(()=>{});
 // 백업 알림: 장소가 있고, 마지막 백업(또는 첫 사용) 뒤 30일이 지나면 하루 한 번 알려 줌
 (function(){
   const st=S.settings;if(st.backupRemind===false||!S.places.length)return;

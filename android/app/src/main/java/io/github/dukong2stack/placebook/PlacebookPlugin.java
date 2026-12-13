@@ -1,0 +1,440 @@
+package io.github.dukong2stack.placebook;
+
+import android.Manifest;
+import android.content.ActivityNotFoundException;
+import android.content.ContentResolver;
+import android.content.ContentUris;
+import android.content.ContentValues;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.database.Cursor;
+import android.media.ExifInterface;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.os.PowerManager;
+import android.provider.MediaStore;
+import android.provider.Settings;
+import androidx.core.app.NotificationManagerCompat;
+import androidx.core.content.ContextCompat;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.lang.ref.WeakReference;
+import java.nio.charset.StandardCharsets;
+
+/** 웹앱(index.html)에서 Capacitor.nativePromise('Placebook', ...)로 부르는 안드로이드 기능 */
+@CapacitorPlugin(
+    name = "Placebook",
+    permissions = {
+        @Permission(alias = "location", strings = { Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION }),
+        @Permission(alias = "background", strings = { Manifest.permission.ACCESS_BACKGROUND_LOCATION }),
+        @Permission(alias = "notifications", strings = { Manifest.permission.POST_NOTIFICATIONS }),
+        @Permission(alias = "activity", strings = { Manifest.permission.ACTIVITY_RECOGNITION }),
+        @Permission(alias = "photos", strings = { Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.ACCESS_MEDIA_LOCATION }),
+        @Permission(alias = "photosOld", strings = { Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.ACCESS_MEDIA_LOCATION })
+    }
+)
+public class PlacebookPlugin extends Plugin {
+
+    private static WeakReference<PlacebookPlugin> inst = new WeakReference<>(null);
+    private static long lastPing = 0;
+
+    @Override
+    public void load() {
+        inst = new WeakReference<>(this);
+    }
+
+    /** 서비스·알림 쪽에서 웹앱에 "새 내용 있음"을 알림 (0.8초에 한 번까지) */
+    static void ping(String what) {
+        PlacebookPlugin p = inst.get();
+        if (p == null) return;
+        long now = System.currentTimeMillis();
+        if ("changed".equals(what) && now - lastPing < 800) return;
+        lastPing = now;
+        try {
+            JSObject o = new JSObject();
+            o.put("what", what);
+            p.notifyListeners(what, o);
+        } catch (Exception ignored) {}
+    }
+
+    @Override
+    protected void handleOnResume() {
+        super.handleOnResume();
+        ping("resume");
+    }
+
+    /** JS 숫자는 크기에 따라 Integer·Long·Double 로 오므로 모두 받음 */
+    private static long num(PluginCall call, String name, long def) {
+        Object v = call.getData().opt(name);
+        return v instanceof Number ? ((Number) v).longValue() : def;
+    }
+
+    /* ---------- 권한 ---------- */
+
+    private boolean granted(String perm) {
+        return ContextCompat.checkSelfPermission(getContext(), perm) == PackageManager.PERMISSION_GRANTED;
+    }
+
+    private JSObject permState() {
+        Context c = getContext();
+        JSObject o = new JSObject();
+        boolean fine = granted(Manifest.permission.ACCESS_FINE_LOCATION);
+        o.put("location", fine);
+        o.put("coarseOnly", !fine && granted(Manifest.permission.ACCESS_COARSE_LOCATION));
+        o.put("background", Build.VERSION.SDK_INT < 29 ? fine : granted(Manifest.permission.ACCESS_BACKGROUND_LOCATION));
+        o.put("notifications", NotificationManagerCompat.from(c).areNotificationsEnabled());
+        o.put("activity", Build.VERSION.SDK_INT < 29 || granted(Manifest.permission.ACTIVITY_RECOGNITION));
+        boolean photos = Build.VERSION.SDK_INT >= 33
+            ? (granted(Manifest.permission.READ_MEDIA_IMAGES) || (Build.VERSION.SDK_INT >= 34 && granted("android.permission.READ_MEDIA_VISUAL_USER_SELECTED")))
+            : granted(Manifest.permission.READ_EXTERNAL_STORAGE);
+        o.put("photos", photos);
+        o.put("photosAll", Build.VERSION.SDK_INT >= 33 ? granted(Manifest.permission.READ_MEDIA_IMAGES) : photos);
+        o.put("mediaLocation", Build.VERSION.SDK_INT < 29 || granted(Manifest.permission.ACCESS_MEDIA_LOCATION));
+        PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
+        o.put("battery", pm != null && pm.isIgnoringBatteryOptimizations(c.getPackageName()));
+        o.put("sdk", Build.VERSION.SDK_INT);
+        o.put("maker", Build.MANUFACTURER);
+        return o;
+    }
+
+    @PluginMethod
+    public void perms(PluginCall call) {
+        call.resolve(permState());
+    }
+
+    @PluginMethod
+    public void askPerm(PluginCall call) {
+        String w = call.getString("which", "location");
+        String alias = w;
+        if ("background".equals(w)) {
+            if (Build.VERSION.SDK_INT < 29 || !granted(Manifest.permission.ACCESS_FINE_LOCATION)) {
+                call.resolve(permState());
+                return;
+            }
+        } else if ("notifications".equals(w)) {
+            if (Build.VERSION.SDK_INT < 33) {
+                openAppSettings();
+                call.resolve(permState());
+                return;
+            }
+        } else if ("activity".equals(w)) {
+            if (Build.VERSION.SDK_INT < 29) {
+                call.resolve(permState());
+                return;
+            }
+        } else if ("photos".equals(w)) {
+            if (Build.VERSION.SDK_INT < 33) alias = "photosOld";
+        }
+        requestPermissionForAlias(alias, call, "permCb");
+    }
+
+    @PermissionCallback
+    private void permCb(PluginCall call) {
+        call.resolve(permState());
+    }
+
+    private void openAppSettings() {
+        Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getContext().getPackageName()));
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(i);
+    }
+
+    @PluginMethod
+    public void openSettings(PluginCall call) {
+        try {
+            openAppSettings();
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("설정 화면을 열지 못했습니다.");
+        }
+    }
+
+    /* ---------- 이동 기록 ---------- */
+
+    @PluginMethod
+    public void recStart(PluginCall call) {
+        if (!TrackService.hasFine(getContext())) {
+            call.reject("위치 권한이 없습니다.", "perm");
+            return;
+        }
+        TrackService.send(getContext(), TrackService.A_REC_START, call.getString("type", "walk"), true);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void recPause(PluginCall call) {
+        if (TrackService.hasFine(getContext())) TrackService.send(getContext(), TrackService.A_REC_PAUSE, null, true);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void recResume(PluginCall call) {
+        if (TrackService.hasFine(getContext())) TrackService.send(getContext(), TrackService.A_REC_RESUME, null, true);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void recStop(PluginCall call) {
+        SharedPreferences sp = Store.p(getContext());
+        if (TrackService.hasFine(getContext())) TrackService.send(getContext(), TrackService.A_REC_STOP, null, true);
+        else sp.edit().putBoolean("recOn", false).putBoolean("recRunning", false).apply();
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void recState(PluginCall call) {
+        SharedPreferences sp = Store.p(getContext());
+        JSObject o = new JSObject();
+        o.put("on", sp.getBoolean("recOn", false));
+        o.put("running", sp.getBoolean("recRunning", false));
+        o.put("type", sp.getString("recType", "walk"));
+        o.put("start", sp.getLong("recStart", 0));
+        o.put("steps", sp.getInt("recSteps", 0));
+        o.put("stepsOK", sp.getBoolean("stepsOK", false) && TrackService.hasActivity(getContext()));
+        o.put("trip", sp.getBoolean("tripSvc", false));
+        o.put("size", Store.size(getContext(), Store.REC_LOG));
+        call.resolve(o);
+    }
+
+    /** 쌓인 점 가져가기: from(바이트 위치)부터 줄 단위 JSON 문자열 */
+    @PluginMethod
+    public void recDrain(PluginCall call) {
+        drain(call, Store.REC_LOG);
+    }
+
+    @PluginMethod
+    public void tripDrain(PluginCall call) {
+        drain(call, Store.TRIP_LOG);
+    }
+
+    private void drain(PluginCall call, String name) {
+        long from = num(call, "from", 0L);
+        Object[] r = Store.read(getContext(), name, from, 400_000);
+        JSObject o = new JSObject();
+        o.put("next", (long) r[0]);
+        o.put("lines", (String) r[1]);
+        o.put("size", Store.size(getContext(), name));
+        call.resolve(o);
+    }
+
+    /* ---------- 여행 기록 ---------- */
+
+    @PluginMethod
+    public void tripStart(PluginCall call) {
+        Store.p(getContext()).edit().putBoolean("tripOn", true).apply();
+        if (!TrackService.hasFine(getContext())) {
+            call.reject("위치 권한이 없습니다.", "perm");
+            return;
+        }
+        TrackService.send(getContext(), TrackService.A_TRIP_START, null, true);
+        Geo.activity(getContext(), true);
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void tripStop(PluginCall call) {
+        Store.p(getContext()).edit().putBoolean("tripOn", false).putBoolean("tripAbroad", false).apply();
+        if (Store.p(getContext()).getBoolean("tripSvc", false) && TrackService.hasFine(getContext())) {
+            TrackService.send(getContext(), TrackService.A_TRIP_STOP, null, true);
+        } else {
+            Store.p(getContext()).edit().putBoolean("tripSvc", false).apply();
+            Store.clear(getContext(), Store.TRIP_LOG);
+        }
+        Geo.activity(getContext(), false);
+        call.resolve();
+    }
+
+    /** 공항 목록·여행 상태를 알려 주고 지오펜스를 다시 걸기 */
+    @PluginMethod
+    public void setAirports(PluginCall call) {
+        JSArray list = call.getArray("list", new JSArray());
+        SharedPreferences.Editor ed = Store.p(getContext()).edit();
+        ed.putString("airports", list.toString());
+        ed.putBoolean("tripAsk", call.getBoolean("ask", true));
+        ed.putBoolean("tripOn", call.getBoolean("tripOn", false));
+        ed.putBoolean("tripAbroad", call.getBoolean("abroad", false));
+        ed.apply();
+        boolean ok = Geo.register(getContext());
+        JSObject o = new JSObject();
+        o.put("geofence", ok);
+        call.resolve(o);
+    }
+
+    @PluginMethod
+    public void takeAction(PluginCall call) {
+        JSObject o = new JSObject();
+        o.put("action", Store.takeAction(getContext()));
+        call.resolve(o);
+    }
+
+    /* ---------- 공유·파일 저장 ---------- */
+
+    @PluginMethod
+    public void share(PluginCall call) {
+        String title = call.getString("title", "");
+        String text = call.getString("text", "");
+        String url = call.getString("url", "");
+        Intent s = new Intent(Intent.ACTION_SEND);
+        s.setType("text/plain");
+        s.putExtra(Intent.EXTRA_SUBJECT, title);
+        s.putExtra(Intent.EXTRA_TEXT, url.isEmpty() ? text : text + "\n" + url);
+        Intent ch = Intent.createChooser(s, title.isEmpty() ? "공유" : title);
+        ch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        getContext().startActivity(ch);
+        call.resolve();
+    }
+
+    private OutputStream fileOut;
+    private String fileWhere = "";
+
+    @PluginMethod
+    public void fileBegin(PluginCall call) {
+        String name = call.getString("name", "placebook.json");
+        String mime = call.getString("mime", "application/json");
+        try {
+            if (fileOut != null) fileOut.close();
+        } catch (Exception ignored) {}
+        fileOut = null;
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.Downloads.DISPLAY_NAME, name);
+                v.put(MediaStore.Downloads.MIME_TYPE, mime);
+                v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/내장소수첩");
+                ContentResolver cr = getContext().getContentResolver();
+                Uri u = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (u == null) throw new Exception("insert");
+                fileOut = cr.openOutputStream(u);
+                fileWhere = "다운로드 › 내장소수첩 › " + name;
+            } else {
+                File dir = new File(getContext().getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "");
+                dir.mkdirs();
+                File f = new File(dir, name);
+                fileOut = new FileOutputStream(f);
+                fileWhere = f.getAbsolutePath();
+            }
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("파일을 만들지 못했습니다: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void fileAppend(PluginCall call) {
+        try {
+            if (fileOut == null) throw new Exception("not open");
+            fileOut.write(call.getString("data", "").getBytes(StandardCharsets.UTF_8));
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("파일에 쓰지 못했습니다: " + e.getMessage());
+        }
+    }
+
+    @PluginMethod
+    public void fileEnd(PluginCall call) {
+        try {
+            if (fileOut != null) fileOut.close();
+            fileOut = null;
+            JSObject o = new JSObject();
+            o.put("where", fileWhere);
+            call.resolve(o);
+        } catch (Exception e) {
+            call.reject("파일을 마치지 못했습니다: " + e.getMessage());
+        }
+    }
+
+    /* ---------- 사진 위치 (여행 기간에 찍은 폰 사진) ---------- */
+
+    @PluginMethod
+    public void photos(PluginCall call) {
+        final long from = num(call, "from", 0L);
+        final long to = num(call, "to", System.currentTimeMillis());
+        execute(() -> {
+            JSArray out = new JSArray();
+            int total = 0, noLoc = 0;
+            try {
+                ContentResolver cr = getContext().getContentResolver();
+                Uri base = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
+                String[] proj = { MediaStore.Images.Media._ID, MediaStore.Images.Media.DATE_TAKEN, MediaStore.Images.Media.DATE_ADDED };
+                String sel = "(" + MediaStore.Images.Media.DATE_TAKEN + " BETWEEN ? AND ?) OR (" +
+                    MediaStore.Images.Media.DATE_TAKEN + " IS NULL AND " + MediaStore.Images.Media.DATE_ADDED + " BETWEEN ? AND ?)";
+                String[] args = { String.valueOf(from), String.valueOf(to), String.valueOf(from / 1000), String.valueOf(to / 1000) };
+                boolean mediaLoc = Build.VERSION.SDK_INT >= 29 && granted(Manifest.permission.ACCESS_MEDIA_LOCATION);
+                try (Cursor cur = cr.query(base, proj, sel, args, MediaStore.Images.Media.DATE_TAKEN + " ASC")) {
+                    if (cur != null) {
+                        while (cur.moveToNext() && total < 3000) {
+                            total++;
+                            long id = cur.getLong(0);
+                            long at = cur.isNull(1) ? cur.getLong(2) * 1000 : cur.getLong(1);
+                            Uri u = ContentUris.withAppendedId(base, id);
+                            if (mediaLoc) u = MediaStore.setRequireOriginal(u);
+                            float[] ll = new float[2];
+                            boolean has = false;
+                            try (InputStream in = cr.openInputStream(u)) {
+                                if (in != null) {
+                                    ExifInterface ex = new ExifInterface(in);
+                                    has = ex.getLatLong(ll);
+                                }
+                            } catch (Exception ignored) {}
+                            if (!has || (ll[0] == 0 && ll[1] == 0)) {
+                                noLoc++;
+                                continue;
+                            }
+                            JSObject g = new JSObject();
+                            g.put("lat", (double) ll[0]);
+                            g.put("lng", (double) ll[1]);
+                            g.put("at", at);
+                            out.put(g);
+                        }
+                    }
+                }
+                JSObject o = new JSObject();
+                o.put("list", out);
+                o.put("total", total);
+                o.put("noLoc", noLoc);
+                o.put("mediaLocation", mediaLoc || Build.VERSION.SDK_INT < 29);
+                call.resolve(o);
+            } catch (Exception e) {
+                call.reject("사진을 읽지 못했습니다: " + e.getMessage());
+            }
+        });
+    }
+
+    /* ---------- 티맵·네이버 지도 앱이 없으면 플레이스토어로 ---------- */
+
+    @Override
+    public Boolean shouldOverrideLoad(Uri url) {
+        String s = url.getScheme();
+        if (s == null) return null;
+        String pkg = null;
+        if (s.equals("tmap")) pkg = "com.skt.tmap.ku";
+        else if (s.equals("nmap")) pkg = "com.nhn.android.nmap";
+        else if (s.equals("kakaomap")) pkg = "net.daum.android.map";
+        if (pkg == null) return null;
+        try {
+            Intent i = new Intent(Intent.ACTION_VIEW, url);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(i);
+        } catch (ActivityNotFoundException e) {
+            try {
+                Intent m = new Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=" + pkg));
+                m.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                getContext().startActivity(m);
+            } catch (Exception ignored) {}
+        }
+        return true;
+    }
+}
