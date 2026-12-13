@@ -49,6 +49,14 @@ jobs:
         run: |
           node scripts/copy-web.js
           npx cap sync android
+          
+      - name: 코르도바 설정 보정 (쓰지 않는 모듈의 변수 오류 방지)
+        run: |
+          D=android/capacitor-cordova-android-plugins
+          ls -la "$D"
+          printf '%s\n' '// 빌드 때 다시 씀' 'ext {' '  cdvMinSdkVersion = 24' '  cdvPluginPostBuildExtras = []' '  cordovaConfig = [:]' '}' > "$D/cordova.variables.gradle"
+          sed -i 's/for (def func : cdvPluginPostBuildExtras)/for (def func : (project.findProperty("cdvPluginPostBuildExtras") ?: []))/' "$D/build.gradle"
+          tail -6 "$D/build.gradle"
 
       - name: 서명 키 준비 (GitHub 비밀값)
         env:
