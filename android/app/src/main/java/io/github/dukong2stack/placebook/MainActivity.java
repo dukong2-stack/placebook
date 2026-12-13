@@ -12,10 +12,10 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         registerPlugin(PlacebookPlugin.class);
-        // 다시 만들어진 화면(앱이 잠시 꺼졌다 켜짐, 최근 앱에서 열기)은 처음 열 때 받은 동작을 되풀이하지 않음
-        boolean fromHistory = (getIntent().getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
-        if (savedInstanceState == null && !fromHistory) Store.stashAction(this, getIntent());
-        else getIntent().removeExtra("pb_action");
+        // 동작(걷기 시작·장소 추가 등)은 ActionActivity만 받음. 이 화면의 시작 정보에 남은 것은 무시하고 지움
+        // (앱 아이콘으로 그냥 열면 남아 있던 동작도 버림)
+        Store.forgetIfLauncher(this, getIntent());
+        getIntent().removeExtra("pb_action");
         super.onCreate(savedInstanceState);
         Store.channels(this);
 
@@ -37,7 +37,8 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onNewIntent(Intent intent) {
-        Store.stashAction(this, intent);
+        Store.forgetIfLauncher(this, intent);
+        intent.removeExtra("pb_action");
         super.onNewIntent(intent);
         PlacebookPlugin.ping("action");
     }

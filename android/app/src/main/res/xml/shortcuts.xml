@@ -4,7 +4,7 @@
         android:shortcutShortLabel="@string/sc_run" android:shortcutLongLabel="@string/sc_run_long">
         <intent android:action="android.intent.action.VIEW"
             android:targetPackage="io.github.dukong2stack.placebook"
-            android:targetClass="io.github.dukong2stack.placebook.MainActivity">
+            android:targetClass="io.github.dukong2stack.placebook.ActionActivity">
             <extra android:name="pb_action" android:value="rec:run" />
         </intent>
     </shortcut>
@@ -12,7 +12,7 @@
         android:shortcutShortLabel="@string/sc_walk" android:shortcutLongLabel="@string/sc_walk_long">
         <intent android:action="android.intent.action.VIEW"
             android:targetPackage="io.github.dukong2stack.placebook"
-            android:targetClass="io.github.dukong2stack.placebook.MainActivity">
+            android:targetClass="io.github.dukong2stack.placebook.ActionActivity">
             <extra android:name="pb_action" android:value="rec:walk" />
         </intent>
     </shortcut>
@@ -20,7 +20,7 @@
         android:shortcutShortLabel="@string/sc_add" android:shortcutLongLabel="@string/sc_add_long">
         <intent android:action="android.intent.action.VIEW"
             android:targetPackage="io.github.dukong2stack.placebook"
-            android:targetClass="io.github.dukong2stack.placebook.MainActivity">
+            android:targetClass="io.github.dukong2stack.placebook.ActionActivity">
             <extra android:name="pb_action" android:value="add" />
         </intent>
     </shortcut>
@@ -28,7 +28,7 @@
         android:shortcutShortLabel="@string/sc_near" android:shortcutLongLabel="@string/sc_near_long">
         <intent android:action="android.intent.action.VIEW"
             android:targetPackage="io.github.dukong2stack.placebook"
-            android:targetClass="io.github.dukong2stack.placebook.MainActivity">
+            android:targetClass="io.github.dukong2stack.placebook.ActionActivity">
             <extra android:name="pb_action" android:value="near" />
         </intent>
     </shortcut>

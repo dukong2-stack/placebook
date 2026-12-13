@@ -25,6 +25,15 @@
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
 
+        <!-- 위젯·알림·바로가기 버튼이 거쳐 가는 보이지 않는 화면 -->
+        <activity
+            android:name=".ActionActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar" />
+
         <!-- 화면이 꺼져도 위치를 받는 기록 서비스 -->
         <service
             android:name=".TrackService"

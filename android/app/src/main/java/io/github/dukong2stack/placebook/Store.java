@@ -83,6 +83,10 @@ final class Store {
         i.removeExtra("pb_action");
     }
 
+    static void forgetIfLauncher(Context c, Intent i) {
+        if (i != null && Intent.ACTION_MAIN.equals(i.getAction())) p(c).edit().remove("action").remove("actionAt").apply();
+    }
+
     static String takeAction(Context c) {
         SharedPreferences sp = p(c);
         String a = sp.getString("action", "");
@@ -93,8 +97,8 @@ final class Store {
     }
 
     static PendingIntent openApp(Context c, String action, int req) {
-        Intent i = new Intent(c, MainActivity.class);
-        i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        Intent i = new Intent(c, ActionActivity.class);
+        i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
         if (action != null) i.putExtra("pb_action", action);
         return PendingIntent.getActivity(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
