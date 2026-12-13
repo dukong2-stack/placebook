@@ -289,6 +289,8 @@ label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
 .trip-h{display:flex;align-items:center;gap:8px}
 .trip-days{margin:10px 0 6px}
 .trip-ct{margin:0 0 8px}
+.tpend{opacity:.75}
+.tpend .ti-ic{border-style:dashed}
 .tnight .ti-ic{background:none;border-style:dashed}
 .tnight b{font-weight:500;opacity:.85}
 .trip-days small{font-size:11px;opacity:.7;margin-left:2px}
@@ -590,7 +592,7 @@ button.ti-b{cursor:pointer}
             <h2 class="sgh">데이터</h2>
             <div class="sgrp">
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv">v52 (2026.12.13)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv">v53 (2026.12.13)</span></div>
             </div>
           </div>
 
@@ -2751,7 +2753,7 @@ function tripOnMe(m,acc){
   }
   if(!inKorea(m)){
     if(!t.abroad){t.abroad=true;save();if(t.titleAuto&&!t.stops.some(s=>s.kind==='hotel'))fetchArea(m).then(a=>{if(a&&a[0]&&t.titleAuto&&!t.stops.some(s=>s.kind==='hotel')){t.title=`${a[0]} 여행 ${tYM(t)}`;save();renderTripPane()}})}
-    if(acc==null||acc<60)tripTick(m);
+    if(acc==null||acc<60)tripObserve(m,Date.now());
   }else if(t.abroad&&!sheetOpen&&Date.now()-(S.settings.tripEndAskAt||0)>3*3600000&&Date.now()-tripLastAsk>60000){
     tripLastAsk=Date.now();tripAskEnd(t,airportAt(m));
   }
@@ -2830,25 +2832,92 @@ function nightsTxt(days){
   return `${days.length}박 (${parts.join(', ')})`;
 }
 const tYM=t=>{const d=new Date(t.start);return d.getFullYear()+'.'+String(d.getMonth()+1).padStart(2,'0')};
-// 앱을 연 곳: 너무 자주 찾지 않게 (8분 이상 지났거나 200m 넘게 움직였을 때, 최소 2분 간격)
-function tripTick(m){
-  const now=Date.now();
-  if(tripBusy||now-tripLastAt<120000)return;
-  if(tripLastPt&&now-tripLastAt<480000&&dist(tripLastPt,m)<200)return;
-  tripLastAt=now;tripLastPt={...m};
-  const t=tripNow();if(t)tripCountryOf(t,m);
-  tripCollect(m,'open',now);
+/* 머문 곳 판단 (자동 수집)
+   앱을 열 때·기록 중 위치를 '후보'로 쌓아 두고, 같은 구역(300m, 큰 관광지는 그 영역)에 머문 시간이
+   관광지 20분 · 식당 30분 · 카페 30분을 넘었을 때만 구글에 한 번 물어봄.
+   밤(21~6시)에는 숙소를 따로 확인(하룻밤에 숙소가 잡히면 더 묻지 않음).
+   이미 담긴 곳 100m 안은 묻지 않고, 자동 호출은 하루 15회까지. 휴게소·주유소 근처는 '확인 필요'로 담음. */
+const NEED={sight:20,food:30,cafe:30,hotel:30};   // 분
+const DAILY_CAP=15;
+const inVp=(vp,p,pad=0)=>{if(!vp)return false;const dl=pad/111320, dg=pad/(111320*Math.cos(p.lat*Math.PI/180));return p.lat>=vp.s-dl&&p.lat<=vp.n+dl&&p.lng>=vp.w-dg&&p.lng<=vp.e+dg};
+const vpArea=vp=>vp?(vp.n-vp.s)*(vp.e-vp.w):Infinity;
+const ctrOf=c=>{const n=c.pts.length;return{lat:c.pts.reduce((a,p)=>a+p[0],0)/n,lng:c.pts.reduce((a,p)=>a+p[1],0)/n}};
+const spreadOf=c=>{const m=ctrOf(c);return Math.max(0,...c.pts.map(p=>dist(m,{lat:p[0],lng:p[1]})))};
+// 구글 호출 (자동이면 하루 상한 적용)
+async function tripLook(t,m,r,auto){
+  const k=dayKey(Date.now());t.calls=t.calls||{};
+  if(auto&&(t.calls[k]||0)>=DAILY_CAP)return null;
+  t.calls[k]=(t.calls[k]||0)+1;
+  for(const d of Object.keys(t.calls))if(d<dayKey(Date.now()-7*DAY))delete t.calls[d];
+  save();
+  return await tripNearby(m,r);
 }
-// 걷기·조깅 기록 중 한곳에 15분 넘게 머물면 들른 곳으로
-let tStay=null;
-function tripStay(pt){
+let tObsAt=0;
+function tripObserve(pt,now){
   const t=tripNow();if(!t||inKorea(pt))return;
-  const now=Date.now();
-  if(!tStay||dist(tStay,pt)>45){tStay={lat:pt.lat,lng:pt.lng,t0:now,done:false};return}
-  if(!tStay.done&&now-tStay.t0>15*60000){tStay.done=true;tripCollect(tStay,'stay',tStay.t0)}
+  if(now-tObsAt<60000)return;tObsAt=now;      // 1분에 한 번만 봄
+  tripCountryOf(t,pt);
+  const hr=new Date(now).getHours();
+  if(hr>=21||hr<6)tripNightHotel(t,pt,now);
+  const near=t.stops.find(s=>dist(s,pt)<100);
+  let c=t.cand;
+  if(near){if(c)tripFinal(t,c);t.cand=null;save();return}
+  if(!c){t.cand={lat:pt.lat,lng:pt.lng,at:now,last:now,pts:[[pt.lat,pt.lng,now]]};save();return}
+  const inside=dist(c,pt)<=300||(c.res||[]).some(x=>x.kind==='sight'&&inVp(x.vp,pt,100));
+  if(inside){
+    c.pts.push([pt.lat,pt.lng,now]);c.last=now;
+    if(c.pts.length>40)c.pts=c.pts.filter((p,i)=>i===0||i%2===1||i===c.pts.length-1);
+    save();tripEval(t,c,false);return;
+  }
+  tripFinal(t,c);
+  t.cand={lat:pt.lat,lng:pt.lng,at:now,last:now,pts:[[pt.lat,pt.lng,now]]};save();
 }
+function tripFinal(t,c){if(!c.done)tripEval(t,c,true)}
+async function tripEval(t,c,final){
+  const mins=(c.last-c.at)/60000;
+  if(c.done||mins<NEED.sight)return;          // 가장 짧은 기준(관광지 20분) 전에는 묻지 않음
+  if(!c.res){
+    if(c.asking)return;c.asking=true;
+    try{const list=await tripLook(t,ctrOf(c),Math.min(500,Math.max(150,spreadOf(c)+80)),true);if(list==null)return;c.res=list}
+    finally{c.asking=false}
+    save();
+  }
+  const m=ctrOf(c), spr=spreadOf(c), P=c.pts.map(p=>({lat:p[0],lng:p[1]}));
+  const rest=c.res.some(x=>x.kind==='rest'&&dist(x,m)<=150);
+  let pick=null;
+  // 관광지: 머문 자리의 80% 이상을 품는 영역 중 가장 작은 곳, 없으면 150m 안 가장 가까운 곳
+  const sg=c.res.filter(x=>x.kind==='sight');
+  const cover=sg.filter(x=>P.filter(p=>inVp(x.vp,p,50)).length>=P.length*0.8).sort((a,b)=>vpArea(a.vp)-vpArea(b.vp));
+  const sight=cover[0]||sg.filter(x=>dist(x,m)<=150).sort((a,b)=>dist(a,m)-dist(b,m))[0];
+  if(sight)pick=sight;
+  else if(spr<=100){
+    const fc=c.res.filter(x=>(x.kind==='food'||x.kind==='cafe'||x.kind==='hotel')&&dist(x,m)<=60).sort((a,b)=>dist(a,m)-dist(b,m))[0];
+    if(fc&&mins>=NEED[fc.kind])pick=fc;
+    else if(fc&&!final)return;                 // 아직 30분이 안 됨 → 다음에 다시 판단(구글은 다시 안 부름)
+  }
+  c.done=true;save();
+  if(pick)tripAdd(t,pick,c.at,'stay',{pending:rest});
+}
+// 밤 숙소 확인: 하룻밤에 숙소가 잡히면 끝, 못 잡았으면 300m 넘게 옮긴 곳에서만 다시
+async function tripNightHotel(t,pt,now){
+  const nk=nightKey(now);
+  if(!t.nightTry||t.nightTry.nk!==nk)t.nightTry={nk,found:false,pts:[]};
+  const nt=t.nightTry;
+  if(nt.found||nt.pts.some(p=>dist(p,pt)<300))return;
+  if(t.stops.some(s=>s.kind==='hotel'&&dist(s,pt)<150)){        // 이미 아는 숙소에 있음 → 묻지 않고 밤만 기록
+    const h=t.stops.find(s=>s.kind==='hotel'&&dist(s,pt)<150);h.nights=h.nights||[nightKey(h.at)];
+    if(!h.nights.includes(nk))h.nights.push(nk);nt.found=true;save();renderTripPane();return;
+  }
+  nt.pts.push({lat:pt.lat,lng:pt.lng});save();
+  const list=await tripLook(t,pt,150,true);if(!list)return;
+  const h=list.find(x=>x.kind==='hotel'&&x.d<=150);
+  if(h){nt.found=true;save();tripAdd(t,h,now,'night')}
+}
+// 걷기·조깅 기록 중 위치도 같은 방식으로 판단
+function tripStay(pt){tripObserve(pt,Date.now())}
 function kindOf(types){
   const s=(types||[]).join(' ');
+  if(/gas_station|rest_stop|fuel|services|rest_area/.test(s))return 'rest';
   if(/lodging|hotel|motel|hostel|guest_house|resort|apartment|chalet/.test(s))return 'hotel';
   if(/cafe|bakery|coffee|ice_cream|dessert/.test(s))return 'cafe';
   if(/restaurant|food|bar\b|pub|biergarten|meal/.test(s))return 'food';
@@ -2861,43 +2930,51 @@ async function tripNearby(m,r){
     try{
       await loadGoogle();
       const lib=await google.maps.importLibrary('places');
-      const req={fields:['id','displayName','location','types'],locationRestriction:{center:{lat:m.lat,lng:m.lng},radius:r},
-        includedTypes:['lodging','restaurant','cafe','bakery','bar','tourist_attraction','museum','park','art_gallery','shopping_mall','zoo','aquarium','amusement_park'],
+      const req={fields:['id','displayName','location','types','viewport'],locationRestriction:{center:{lat:m.lat,lng:m.lng},radius:r},
+        includedTypes:['lodging','restaurant','cafe','bakery','bar','tourist_attraction','museum','park','art_gallery','shopping_mall','zoo','aquarium','amusement_park','gas_station'],
         maxResultCount:10,language:'ko'};
       if(lib.SearchNearbyRankPreference)req.rankPreference=lib.SearchNearbyRankPreference.DISTANCE;
       const {places}=await lib.Place.searchNearby(req);
-      return (places||[]).map(x=>{const lat=x.location.lat(),lng=x.location.lng();return{gid:x.id,name:x.displayName||'',lat,lng,kind:kindOf(x.types),d:dist(m,{lat,lng})}}).filter(x=>x.name&&x.kind).sort((a,b)=>a.d-b.d);
+      return (places||[]).map(x=>{const lat=x.location.lat(),lng=x.location.lng(),v=x.viewport;let vp=null;try{if(v){const sw=v.getSouthWest(),ne=v.getNorthEast();vp={s:sw.lat(),w:sw.lng(),n:ne.lat(),e:ne.lng()}}}catch(err){}return{gid:x.id,name:x.displayName||'',lat,lng,vp,kind:kindOf(x.types),d:dist(m,{lat,lng})}}).filter(x=>x.name&&x.kind).sort((a,b)=>a.d-b.d);
     }catch(e){}
   }
   try{
     const j=await (await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&accept-language=ko&lat=${m.lat}&lon=${m.lng}`)).json();
     const k=kindOf([j.type,j.category]);
-    if(j.name&&k){const lat=+j.lat,lng=+j.lon;return [{gid:'osm'+j.osm_id,name:j.name,lat,lng,kind:k,d:dist(m,{lat,lng})}]}
+    if(j.name&&k){const lat=+j.lat,lng=+j.lon,b=(j.boundingbox||[]).map(Number);return [{gid:'osm'+j.osm_id,name:j.name,lat,lng,vp:b.length===4?{s:b[0],n:b[1],w:b[2],e:b[3]}:null,kind:k,d:dist(m,{lat,lng})}]}
   }catch(e){}
   return [];
 }
+// '지금 여기 담기'와 사진에서 찾기: 머문 시간 기준 없이 바로 찾음
 async function tripCollect(pt,src,at,t){
   t=t||tripNow();if(!t)return null;
   tripBusy=true;
   try{
     const hr=new Date(at).getHours(), night=hr>=21||hr<6;
-    const list=await tripNearby(pt,night?150:80);
+    const list=(await tripLook(t,pt,night?150:80,false))||[];
     let c=night?list.find(x=>x.kind==='hotel'&&x.d<=150):null;
-    if(!c)c=list.find(x=>x.d<=(x.kind==='hotel'?120:(src==='photo'?70:50)));
+    if(!c)c=list.find(x=>x.kind!=='rest'&&x.d<=(x.kind==='hotel'?120:(src==='photo'?70:50)));
     if(!c)return null;
+    return tripAdd(t,c,at,src,{pending:src!=='open'&&list.some(x=>x.kind==='rest'&&x.d<=150)});
+  }finally{tripBusy=false}
+}
+function tripAdd(t,c,at,src,opt={}){
+  {
+    const hr=new Date(at).getHours(), night=hr>=21||hr<6;
     const dup=t.stops.find(s=>(s.gid&&s.gid===c.gid)||(normN(s.name)===normN(c.name)&&dist(s,c)<200));
     if(dup){
       if(night&&c.kind==='hotel'){dup.nights=dup.nights||(dup.kind==='hotel'?[nightKey(dup.at)]:[]);dup.kind='hotel';const nk=nightKey(at);if(!dup.nights.includes(nk)){dup.nights.push(nk);save();renderTripPane()}}
       return null}
     const firstHotel=c.kind==='hotel'&&!t.stops.some(s=>s.kind==='hotel');
     const s={id:uid(),gid:c.gid,name:c.name,kind:c.kind,lat:c.lat,lng:c.lng,at,src};
+    if(opt.pending)s.pending=true;
     if(c.kind==='hotel')s.nights=[nightKey(at)];
     tripCountryOf(t,s);
     t.stops.push(s);t.stops.sort((a,b)=>a.at-b.at);save();
     if(firstHotel&&t.titleAuto)tripTitleFromHotel(t);
     renderTripPane();
     return s;
-  }finally{tripBusy=false}
+  }
 }
 // 제목: 첫 번째 숙소가 있는 도시
 async function tripTitleFromHotel(t){
@@ -2956,7 +3033,7 @@ function tripItems(t){
 }
 function tripStats(t){
   const it=tripItems(t), trk=tripTracks(t).filter(x=>x.type!=='bike');
-  return{days:tDays(t),spots:it.filter(i=>i.k==='stop'||i.k==='place').length,eps:(t.eps||[]).length,
+  return{days:tDays(t),spots:it.filter(i=>(i.k==='stop'&&!i.s.pending)||i.k==='place').length,eps:(t.eps||[]).length,
     km:trk.reduce((a,x)=>a+x.dist,0),steps:trk.reduce((a,x)=>a+(x.steps!=null?x.steps:stepsOf(x.type,x.dist)||0),0)};
 }
 
@@ -2998,6 +3075,8 @@ function openTrip(id,keepDay){
   const days=Array.from({length:st.days},(_,i)=>i+1);
   const rowOf=i=>{
     if(i.k==='night'){return `<div class="ti tnight"><span class="ti-ic">🌙</span><span class="ti-b"><b>${esc(i.h.name)}</b><small>이 날 숙소 · ${i.n}박째</small></span></div>`}
+    if(i.k==='stop'&&i.s.pending){const [ic,lb]=KIND[i.s.kind]||KIND.etc;return `<div class="ti tpend"><span class="ti-ic">${ic}</span><span class="ti-b"><b>${esc(i.s.name)}</b><small>${hm(i.at)} · ${lb} · 휴게소·주유소 근처 · 들르셨나요?</small></span>
+      <span class="ti-a"><button class="btn small" data-tact="stopok" data-id="${esc(i.s.id)}">담기</button><button class="btn small" data-tact="stopdel" data-id="${esc(i.s.id)}">빼기</button></span></div>`}
     if(i.k==='stop'){const [ic,lb]=KIND[i.s.kind]||KIND.etc, nt=i.s.kind==='hotel'?nightsTxt(NT.runs['s:'+i.s.id]):'';return `<div class="ti"><span class="ti-ic">${ic}</span><span class="ti-b"><b>${esc(i.s.name)}</b><small>${hm(i.at)} · ${lb}${nt?' · '+nt:''} · 자동${i.s.src==='photo'?' (사진)':i.s.src==='stay'?' (머문 곳)':''}</small></span>
       <span class="ti-a"><button class="btn small" data-tact="stop2place" data-id="${esc(i.s.id)}">내 장소로</button><button class="xbtn" data-tact="stopdel" data-id="${esc(i.s.id)}" aria-label="빼기">×</button></span></div>`}
     if(i.k==='place'){const c=cat(i.p.cat);return `<div class="ti"><span class="ti-ic">${esc(c.emoji)}</span><button class="ti-b" data-tact="popen" data-id="${esc(i.p.id)}"><b>${esc(i.p.name)}</b><small>${i.p.visited&&dayKey(i.p.createdAt||0)!==i.p.visited?'':hm(i.at)+' · '}${esc(c.name)}${NT.runs['p:'+i.p.id]?' · '+nightsTxt(NT.runs['p:'+i.p.id]):''} · 내 장소</small></button>
@@ -3168,6 +3247,7 @@ async function tripAct(e){
     save();renderTripPane();tripDay=0;openTrip(t.id);
   }
   else if(a==='tdel'&&t){if(confirm(`‘${t.title}’ 여행을 삭제할까요? 에피소드와 사진도 지워집니다. 내 장소와 이동 기록은 그대로 남습니다.`)){(t.eps||[]).forEach(ep=>(ep.photos||[]).forEach(p=>PDB.del(p).catch(()=>{})));S.trips=S.trips.filter(x=>x!==t);if(S.tripOn===t.id)S.tripOn=null;save();closeSheet();renderTripPane()}}
+  else if(a==='stopok'&&t){const s=t.stops.find(x=>x.id===id);if(s){delete s.pending;save();openTrip(t.id,true)}}
   else if(a==='stopdel'&&t){t.stops=t.stops.filter(s=>s.id!==id);save();openTrip(t.id,true)}
   else if(a==='hide'&&t){t.hide=t.hide||[];t.hide.push(id);save();openTrip(t.id,true)}
   else if(a==='stop2place'&&t){const s=t.stops.find(x=>x.id===id);if(!s)return;
