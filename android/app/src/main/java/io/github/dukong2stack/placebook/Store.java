@@ -26,6 +26,7 @@ final class Store {
     static final int N_SERVICE = 7;
     static final int N_ASK = 8;
     static final int N_RESTART = 9;
+    static final int N_DONE = 10;
 
     private Store() {}
 
@@ -44,6 +45,25 @@ final class Store {
     static synchronized void clear(Context c, String name) {
         File f = new File(c.getFilesDir(), name);
         if (f.exists()) f.delete();
+    }
+
+    /** 위젯에서 끝낸 기록: rec.log → recp-시각.log (앱을 열면 웹앱이 저장하고 지움) */
+    static synchronized String park(Context c, long now) {
+        File f = new File(c.getFilesDir(), REC_LOG);
+        if (!f.exists()) return null;
+        String name = "recp-" + now + ".log";
+        return f.renameTo(new File(c.getFilesDir(), name)) ? name : null;
+    }
+
+    static synchronized String[] parked(Context c) {
+        String[] n = c.getFilesDir().list((d, x) -> x.matches("recp-\\d+\\.log"));
+        if (n == null) return new String[0];
+        java.util.Arrays.sort(n);
+        return n;
+    }
+
+    static boolean isParked(String name) {
+        return name != null && name.matches("recp-\\d+\\.log");
     }
 
     static synchronized long size(Context c, String name) {

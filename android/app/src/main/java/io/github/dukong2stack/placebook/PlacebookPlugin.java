@@ -73,6 +73,7 @@ public class PlacebookPlugin extends Plugin {
     @Override
     protected void handleOnResume() {
         super.handleOnResume();
+        RecWidget.update(getContext());   // 권한이 바뀌었을 수 있으므로 위젯 버튼도 새로
         ping("resume");
     }
 
@@ -212,7 +213,25 @@ public class PlacebookPlugin extends Plugin {
     /** 쌓인 점 가져가기: from(바이트 위치)부터 줄 단위 JSON 문자열 */
     @PluginMethod
     public void recDrain(PluginCall call) {
-        drain(call, Store.REC_LOG);
+        String name = call.getString("name", "");
+        drain(call, Store.isParked(name) ? name : Store.REC_LOG);
+    }
+
+    /** 위젯으로 끝낸(아직 저장 안 된) 기록 파일 목록 */
+    @PluginMethod
+    public void parked(PluginCall call) {
+        JSArray a = new JSArray();
+        for (String n : Store.parked(getContext())) a.put(n);
+        JSObject o = new JSObject();
+        o.put("list", a);
+        call.resolve(o);
+    }
+
+    @PluginMethod
+    public void parkedDone(PluginCall call) {
+        String name = call.getString("name", "");
+        if (Store.isParked(name)) Store.clear(getContext(), name);
+        call.resolve();
     }
 
     @PluginMethod

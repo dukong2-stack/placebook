@@ -610,7 +610,7 @@ button.ti-b{cursor:pointer}
             <h2 class="sgh">데이터</h2>
             <div class="sgrp">
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v57 (2026.12.14)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v58 (2026.12.14)</span></div>
             </div>
           </div>
 
@@ -1699,11 +1699,11 @@ function recWatch(on){
 // 기록 중인 내용을 수시로 저장 (앱이 꺼져도 이어서 할 수 있게)
 function recPersist(force){
   const now=Date.now();if(!force&&now-R.saveT<4000)return;R.saveT=now;
-  try{localStorage.setItem('placebook.rec',JSON.stringify(NAT?{n:1,type:R.type,segs:R.segs,dist:R.dist,accMs:R.accMs,segStart:R.segStart,running:R.running,startAt:R.startAt,sSteps:R.sSteps||0,sDist:R.sDist||0,nOff:R.nOff||0,nStepAdd:R.nStepAdd||0,natSteps:!!R.natSteps,savedAt:now}:{type:R.type,segs:R.segs,dist:R.dist,accMs:elapsed(),startAt:R.startAt,sSteps:R.sSteps||0,sDist:R.sDist||0}))}catch(e){}
+  try{localStorage.setItem('placebook.rec',JSON.stringify(NAT?{n:1,type:R.type,segs:R.segs,dist:R.dist,accMs:R.accMs,segStart:R.segStart,running:R.running,startAt:R.startAt,sSteps:R.sSteps||0,sDist:R.sDist||0,nOff:R.nOff||0,nName:R.nName||'',nStart:R.nStart||0,nStepAdd:R.nStepAdd||0,natSteps:!!R.natSteps,savedAt:now}:{type:R.type,segs:R.segs,dist:R.dist,accMs:elapsed(),startAt:R.startAt,sSteps:R.sSteps||0,sDist:R.sDist||0}))}catch(e){}
 }
 function recStart(){
   try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission()}catch(e){}
-  Object.assign(R,{on:true,running:true,segs:[[]],dist:0,accMs:0,segStart:Date.now(),startAt:Date.now(),last:me||null,sSteps:0,sDist:0,motionAt:0,nOff:0,nStepAdd:0,natSteps:false});
+  Object.assign(R,{on:true,running:true,segs:[[]],dist:0,accMs:0,segStart:Date.now(),startAt:Date.now(),last:me||null,sSteps:0,sDist:0,motionAt:0,nOff:0,nName:'',nStart:0,nStepAdd:0,natSteps:false});
   if(NAT)natRecBegin(R.type);
   try{if(R.type!=='bike'&&S.settings.stepSensor!==false&&window.DeviceMotionEvent&&DeviceMotionEvent.requestPermission)DeviceMotionEvent.requestPermission().catch(()=>{})}catch(e){}
   stepSensor(true);
@@ -1720,14 +1720,14 @@ async function recPause(){
   recUpdateUI();recPersist(true);
   if(NAT){if(wasRun)NAT.call('recPause').catch(()=>{});else natRecResume()}
 }
-async function recStop(){
-  if(NAT)await recDrain();
+async function recStop(auto){
+  if(NAT&&!auto)await recDrain();
   if(R.running){R.accMs+=Date.now()-R.segStart;R.running=false}
   recWatch(false);try{R.lock&&R.lock.release()}catch(e){}
   clearInterval(R.tick);
   const pts=R.segs.reduce((a,s)=>a+s.length,0);
   if(pts<2||R.dist<20){
-    if(!confirm('기록된 거리가 너무 짧습니다. 저장하지 않고 끝낼까요?')){R.running=true;R.segStart=Date.now();R.segs.push([]);recWatch(true);keepAwake();R.tick=setInterval(()=>{if(R.on)recUpdateUI()},1000);return}
+    if(!auto&&!confirm('기록된 거리가 너무 짧습니다. 저장하지 않고 끝낼까요?')){R.running=true;R.segStart=Date.now();R.segs.push([]);recWatch(true);keepAwake();R.tick=setInterval(()=>{if(R.on)recUpdateUI()},1000);return}
   }else{
     const steps=recSteps(), id='t'+uid(), rec={id,type:R.type,start:R.startAt,dur:R.accMs,dist:Math.round(R.dist),segs:R.segs,steps,sSteps:R.sSteps||0};
     try{await TDB.put(id,rec)}catch(e){toast('기록을 저장하지 못했습니다.');return}
@@ -1736,7 +1736,8 @@ async function recStop(){
     toast(`${RTYPES[R.type]} ${fmtKm(R.dist)}km 기록을 저장했습니다.`);drawMapTracks();
   }
   try{localStorage.removeItem('placebook.rec')}catch(e){}
-  if(NAT)NAT.call('recStop').catch(()=>{});
+  if(NAT&&!auto)NAT.call('recStop').catch(()=>{});
+  R.lastStart=R.nStart||-1;R.stopAt=Date.now();R.nName='';R.nStart=0;
   stepSensor(false);R.on=false;recBarUpd();document.body.classList.remove('recLive');recNotify(false);R.segs=[];R.dist=0;R.accMs=0;R.lines.forEach(l=>l.remove());R.lines=[];if(R.meH){R.meH.remove();R.meH=null}
   recShow();
 }
@@ -1855,7 +1856,7 @@ async function openAllTracks(){
 // 앱이 꺼졌다 다시 열렸을 때, 기록 중이던 것을 일시정지 상태로 되살림
 (function recRestore(){
   try{const d=JSON.parse(localStorage.getItem('placebook.rec')||'null');
-    if(d&&d.segs&&d.n&&NAT){Object.assign(R,{on:true,running:!!d.running,type:d.type,segs:d.segs,dist:d.dist,accMs:d.accMs,segStart:d.segStart||Date.now(),startAt:d.startAt,sSteps:d.sSteps||0,sDist:d.sDist||0,nOff:d.nOff||0,nStepAdd:d.nStepAdd||0,natSteps:!!d.natSteps,savedAt:d.savedAt||Date.now()});
+    if(d&&d.segs&&d.n&&NAT){Object.assign(R,{on:true,running:!!d.running,type:d.type,segs:d.segs,dist:d.dist,accMs:d.accMs,segStart:d.segStart||Date.now(),startAt:d.startAt,sSteps:d.sSteps||0,sDist:d.sDist||0,nOff:d.nOff||0,nName:d.nName||'',nStart:d.nStart||0,nStepAdd:d.nStepAdd||0,natSteps:!!d.natSteps,savedAt:d.savedAt||Date.now()});
       const s=d.segs.flat();if(s.length){const q=s[s.length-1];R.last={lat:q[0],lng:q[1]}}
       R.restoring=true;stepSensor(true);
     }else if(d&&d.segs){Object.assign(R,{on:true,running:false,type:d.type,segs:d.segs,dist:d.dist,accMs:d.accMs,startAt:d.startAt,sSteps:d.sSteps||0,sDist:d.sDist||0});stepSensor(true);
@@ -3425,6 +3426,9 @@ async function natRecResume(){
 }
 function recApply(o){
   if(o.k==='p'){onRecPos({coords:{latitude:o.a,longitude:o.o,accuracy:o.c}},o.t);return}
+  if(o.k==='start'){R.nStart=o.t;return}
+  if(o.k==='stop'){if(R.running){R.accMs+=Math.max(0,o.t-R.segStart);R.running=false;clearInterval(R.tick)}
+    if(o.steps&&R.type!=='bike'&&S.settings.stepSensor!==false){R.natSteps=true;R.sSteps=(R.nStepAdd||0)+o.steps;R.sDist=R.dist}return}
   if(o.k==='pause'&&R.running){R.accMs+=Math.max(0,o.t-R.segStart);R.running=false;clearInterval(R.tick)}
   else if(o.k==='resume'&&!R.running){R.running=true;R.segStart=o.t;R.segs.push([]);R.lines._seg=-1;clearInterval(R.tick);R.tick=setInterval(()=>{if(R.on)recUpdateUI()},1000)}
 }
@@ -3435,16 +3439,21 @@ function recDrain(){
   rdBusy=(async()=>{
     let n=0;
     try{
+      let st=null;
+      if(!R.nName){
+        st=await NAT.call('recState');
+        // 서비스의 기록이 이 기록이 아니면(위젯으로 끝냄·새로 시작) 여기서 읽지 않고 정리 쪽으로
+        if(!st.on||(R.nStart&&st.start!==R.nStart)){setTimeout(natRecSync,0);return}
+      }
       for(let i=0;i<60;i++){
-        const r=await NAT.call('recDrain',{from:R.nOff||0});
+        const r=await NAT.call('recDrain',{from:R.nOff||0,name:R.nName||''});
         const L=(r.lines||'').split('\n').filter(Boolean);
         if(L.length>5)R.bulk=true;
         for(const ln of L){try{recApply(JSON.parse(ln));n++}catch(e){}}
         const moved=r.next!==(R.nOff||0);R.nOff=r.next;
         if(!moved||r.next>=r.size)break;
       }
-      const st=await NAT.call('recState');
-      if(st.stepsOK&&R.type!=='bike'&&S.settings.stepSensor!==false){R.natSteps=true;R.sSteps=(R.nStepAdd||0)+st.steps;R.sDist=R.dist}
+      if(st&&st.stepsOK&&R.type!=='bike'&&S.settings.stepSensor!==false){st=await NAT.call('recState');R.natSteps=true;R.sSteps=(R.nStepAdd||0)+st.steps;R.sDist=R.dist}
     }catch(e){}
     if(R.bulk){R.bulk=false;if(recMap)recDraw()}
     if(R.on){recUpdateUI();if(n)recPersist(true)}
@@ -3465,6 +3474,70 @@ async function recNatRestore(){
     recUpdateUI();
     setTimeout(()=>toast('하던 기록이 있어 일시정지 상태로 되살렸습니다. 기록 탭에서 ‘계속’ 또는 ‘종료’를 누르세요.'),1500);
   }
+}
+
+/* 위젯으로 시작·종료한 기록 맞추기
+   - 위젯 [종료]: 서비스가 기록 파일을 recp-시각.log 로 옮겨 둠 → 앱을 열면 여기서 저장하고 지움
+   - 위젯 [걷기]·[조깅]: 앱이 모르는 기록이 진행 중이면 받아서 화면에 이어 보여 줌 */
+let nsBusy=null, nsAt=0;
+function natRecSync(){
+  if(!NAT)return Promise.resolve();
+  if(nsBusy)return nsBusy;
+  nsAt=Date.now();
+  nsBusy=(async()=>{
+    let L=[];try{L=(await NAT.call('parked')).list||[]}catch(e){}
+    for(const name of L){
+      try{
+        const lines=[];let off=0;
+        for(let i=0;i<60;i++){const r=await NAT.call('recDrain',{from:off,name});(r.lines||'').split('\n').forEach(x=>{if(x)try{lines.push(JSON.parse(x))}catch(e){}});if(r.next===off||r.next>=r.size)break;off=r.next}
+        const meta=lines.find(o=>o.k==='start');
+        const mine=R.on&&!R.nName&&meta&&(R.nStart?meta.t===R.nStart:Math.abs(meta.t-R.startAt)<180000);
+        if(mine){                                  // 지금 화면에 있는 기록을 위젯으로 끝낸 경우
+          R.nName=name;await recDrain();await recStop(true);
+        }else{
+          const tr=recFromLog(lines);
+          if(tr&&await recSaveTrack(tr))toast(`${RTYPES[tr.type]||'기록'} ${fmtKm(tr.dist)}km 기록을 저장했습니다.`);
+        }
+        await NAT.call('parkedDone',{name});
+      }catch(e){}
+    }
+    let st=null;try{st=await NAT.call('recState')}catch(e){}
+    if(st&&st.on&&!R.on&&st.start!==R.lastStart&&Date.now()-(R.stopAt||0)>8000){   // 위젯으로 시작한 기록 받아오기
+      Object.assign(R,{on:true,running:true,type:st.type||'walk',segs:[[]],dist:0,accMs:0,segStart:st.start,startAt:st.start,last:null,sSteps:0,sDist:0,motionAt:0,nOff:0,nName:'',nStart:0,nStepAdd:0,natSteps:false,lines:[],meH:null});
+      stepSensor(true);clearInterval(R.tick);
+      await recDrain();
+      if(R.running)R.tick=setInterval(()=>{if(R.on)recUpdateUI()},1000);
+      recPersist(true);recBarUpd();if(tab===3)recShow();recUpdateUI();
+    }
+  })().finally(()=>{nsBusy=null});
+  return nsBusy;
+}
+// 기록 파일(이벤트 줄들)을 경로·거리·시간으로 — onRecPos와 같은 거름
+function recFromLog(L){
+  let meta=null,segs=[[]],m=0,acc=0,run=true,s0=0,steps=0;
+  for(const o of L){
+    if(o.k==='start'){meta=o;s0=o.t;continue}
+    if(!meta)continue;
+    if(o.k==='p'){
+      if(!run||o.c>35)continue;
+      const seg=segs[segs.length-1],prev=seg[seg.length-1],t=Math.round((acc+Math.max(0,o.t-s0))/1000),pt={lat:o.a,lng:o.o};
+      if(prev){const d=dist({lat:prev[0],lng:prev[1]},pt),dt=Math.max(1,t-prev[2]);if(d<4||d/dt>(meta.type==='bike'?30:12))continue;m+=d}
+      seg.push([+o.a.toFixed(6),+o.o.toFixed(6),t]);
+    }else if(o.k==='pause'&&run){acc+=o.t-s0;run=false}
+    else if(o.k==='resume'&&!run){run=true;s0=o.t;segs.push([])}
+    else if(o.k==='stop'){if(run){acc+=o.t-s0;run=false}steps=o.steps||0}
+  }
+  if(!meta)return null;
+  return{type:meta.type||'walk',start:meta.t,dur:acc,dist:m,segs:segs.filter(x=>x.length),steps};
+}
+async function recSaveTrack(tr){
+  if(tr.segs.reduce((a,x)=>a+x.length,0)<2||tr.dist<20)return false;
+  const steps=tr.type==='bike'?null:(tr.steps>0&&S.settings.stepSensor!==false?tr.steps:stepsOf(tr.type,tr.dist)), id='t'+uid();
+  try{await TDB.put(id,{id,type:tr.type,start:tr.start,dur:tr.dur,dist:Math.round(tr.dist),segs:tr.segs,steps,sSteps:tr.steps||0})}catch(e){return false}
+  const sm={id,type:tr.type,start:tr.start,dur:tr.dur,dist:Math.round(tr.dist),prev:simplify(tr.segs,40),steps};
+  S.tracks.push(sm);S.tracks.sort((a,b)=>b.start-a.start);save();
+  trackArea(sm).then(()=>{save();if(tab===3)renderRecList()});drawMapTracks();if(tab===3&&!R.on)renderRecList();
+  return true;
 }
 
 /* 여행: 서비스 켜고 끄기 + 공항 지오펜스 */
@@ -3579,11 +3652,12 @@ document.addEventListener('click',async e=>{
   if(sheetOpen&&natPermOpen)openNatPerm();
 });
 async function natInit(){
-  NAT.on('changed',()=>{recDrain();if(Date.now()-tdAt>60000)tripDrain()});
-  NAT.on('resume',()=>{recDrain();tripDrain();natAction();if(sheetOpen&&natPermOpen&&$('.np-list'))openNatPerm();natTripSync(true)});
+  NAT.on('changed',()=>{recDrain();if(Date.now()-nsAt>3000)natRecSync();if(Date.now()-tdAt>60000)tripDrain()});
+  NAT.on('resume',()=>{natRecSync().then(()=>recDrain());tripDrain();natAction();if(sheetOpen&&natPermOpen&&$('.np-list'))openNatPerm();natTripSync(true)});
   NAT.on('action',()=>natAction());
   natTripSync(true);
   await recNatRestore();
+  await natRecSync();
   await tripDrain();
   await natAction();
   NAT.call('perms').then(p=>{const v=$('#v-natperm');if(v)v.textContent=natPermSum(p);

@@ -44,6 +44,8 @@ public class TrackService extends Service {
     static final String A_TRIP_START = "pb.TRIP_START";
     static final String A_TRIP_STOP = "pb.TRIP_STOP";
     static final String A_SYNC = "pb.SYNC";
+    static final String A_W_START = "pb.W_START";   // 위젯: 앱을 열지 않고 바로 시작
+    static final String A_W_STOP = "pb.W_STOP";     // 위젯: 앱을 열지 않고 끝냄 (앱을 열면 저장)
 
     private FusedLocationProviderClient fused;
     private LocationCallback cb;
@@ -92,9 +94,13 @@ public class TrackService extends Service {
         long now = System.currentTimeMillis();
 
         switch (a) {
+            case A_W_START:
+                if (sp.getBoolean("recOn", false)) break;   // 이미 기록 중이면 그대로
+                // fall through
             case A_REC_START: {
                 String type = intent.getStringExtra("type");
                 Store.clear(this, Store.REC_LOG);
+                Store.append(this, Store.REC_LOG, "{\"k\":\"start\",\"t\":" + now + ",\"type\":\"" + (type == null ? "walk" : type) + "\",\"w\":" + (A_W_START.equals(a) ? 1 : 0) + "}");
                 ed.putBoolean("recOn", true).putBoolean("recRunning", true)
                     .putString("recType", type == null ? "walk" : type)
                     .putLong("recStart", now).putLong("recAcc", 0).putLong("recSeg", now)
@@ -117,6 +123,18 @@ public class TrackService extends Service {
                 if (sp.getBoolean("recOn", false) && !sp.getBoolean("recRunning", false)) {
                     ed.putBoolean("recRunning", true).putLong("recSeg", now);
                     if (!fromJs) Store.append(this, Store.REC_LOG, "{\"k\":\"resume\",\"t\":" + now + "}");
+                }
+                break;
+            case A_W_STOP:
+                if (sp.getBoolean("recOn", false)) {
+                    long acc = sp.getLong("recAcc", 0) + (sp.getBoolean("recRunning", false) ? now - sp.getLong("recSeg", now) : 0);
+                    String type = sp.getString("recType", "walk");
+                    float dist = sp.getFloat("recDist", 0);
+                    int steps = sp.getInt("recSteps", 0);
+                    Store.append(this, Store.REC_LOG, "{\"k\":\"stop\",\"t\":" + now + ",\"steps\":" + steps + "}");
+                    Store.park(this, now);
+                    ed.putBoolean("recOn", false).putBoolean("recRunning", false);
+                    doneNotice(type, dist, acc, steps);
                 }
                 break;
             case A_REC_STOP:
@@ -340,6 +358,24 @@ public class TrackService extends Service {
             .setCategory(NotificationCompat.CATEGORY_WORKOUT)
             .setForegroundServiceBehavior(NotificationCompat.FOREGROUND_SERVICE_IMMEDIATE)
             .build();
+    }
+
+    /** 위젯으로 끝냈을 때: 결과를 알림으로 잠깐 보여 줌 */
+    private void doneNotice(String type, float dist, long acc, int steps) {
+        try {
+            String body = Store.km(dist) + " · " + Store.dur(acc) + (steps > 0 ? " · " + String.format(Locale.US, "%,d", steps) + "걸음" : "") + "\n앱을 열면 기록 목록에 저장됩니다.";
+            Notification n = new NotificationCompat.Builder(this, Store.CH_REC)
+                .setSmallIcon(R.drawable.ic_stat_pb)
+                .setColor(0xFF1F4D3A)
+                .setContentTitle(Store.typeName(type) + " 기록을 끝냈습니다")
+                .setContentText(Store.km(dist) + " · " + Store.dur(acc))
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
+                .setAutoCancel(true)
+                .setTimeoutAfter(30 * 60_000L)
+                .setContentIntent(Store.openApp(this, "open:rec", 107))
+                .build();
+            ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(Store.N_DONE, n);
+        } catch (Exception ignored) {}
     }
 
     private void stopForegroundCompat() {
