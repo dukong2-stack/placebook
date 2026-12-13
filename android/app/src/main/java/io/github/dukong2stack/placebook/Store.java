@@ -74,7 +74,11 @@ final class Store {
     static void stashAction(Context c, Intent i) {
         if (i == null) return;
         String a = i.getStringExtra("pb_action");
-        if (a == null || a.isEmpty()) return;
+        if (a == null || a.isEmpty()) {
+            // 앱 아이콘으로 그냥 열었으면 남아 있던 동작은 버림
+            if (Intent.ACTION_MAIN.equals(i.getAction())) p(c).edit().remove("action").remove("actionAt").apply();
+            return;
+        }
         p(c).edit().putString("action", a).putLong("actionAt", System.currentTimeMillis()).apply();
         i.removeExtra("pb_action");
     }

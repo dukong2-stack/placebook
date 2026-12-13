@@ -605,7 +605,7 @@ button.ti-b{cursor:pointer}
             <h2 class="sgh">데이터</h2>
             <div class="sgrp">
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v54 (2026.12.13)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v55 (2026.12.14)</span></div>
             </div>
           </div>
 
@@ -1893,16 +1893,25 @@ function closeSheet(){
 /* 뒤로 버튼: 창 닫기 → 이전 화면 → (지도 화면에서) 한 번 더 누르면 종료 */
 let armed=false;
 function arm(){if(!armed){history.pushState({pb:1},'');armed=true}}
+// 한 단계 뒤로: 처리했으면 true, 더 갈 곳이 없으면 false
+let backAt=0;
+function backStep(){
+  if(sheetOpen){closeSheet();return true}
+  const lm=$('#layerMenu');if(lm&&!lm.hidden){lm.hidden=true;return true}
+  if(tab===4&&curSub){showSub(null);return true}
+  while(navStack.length&&navStack[navStack.length-1]===tab)navStack.pop();
+  if(navStack.length){go(navStack.pop(),true);return true}
+  if(tab!==0){go(0,true);return true}
+  if(Date.now()-backAt>2000){backAt=Date.now();toast(NAT?'뒤로 버튼을 한 번 더 누르면 앱이 닫힙니다. (기록은 계속됩니다)':'뒤로 버튼을 한 번 더 누르면 앱이 닫힙니다.');return 'root'}
+  return false;
+}
+// 안드로이드 앱: 폰의 뒤로 버튼이 이 함수를 직접 부름 (웹뷰의 history 뒤로는 쓰지 않음)
+window.pbBack=()=>backStep();
 window.addEventListener('popstate',()=>{
   armed=false;
-  if(sheetOpen){closeSheet();arm();return}
-  const lm=$('#layerMenu');if(lm&&!lm.hidden){lm.hidden=true;arm();return}
-  if(tab===4&&curSub){showSub(null);arm();return}
-  while(navStack.length&&navStack[navStack.length-1]===tab)navStack.pop();
-  if(navStack.length){go(navStack.pop(),true);arm();return}
-  if(tab!==0){go(0,true);arm();return}
-  toast('뒤로 버튼을 한 번 더 누르면 앱이 닫힙니다.');
-  setTimeout(()=>arm(),2000);
+  if(NAT)return;
+  const r=backStep();
+  if(r==='root')setTimeout(()=>arm(),2000);else if(r)arm();
 });
 try{history.replaceState({pbBase:1},'');arm()}catch(e){}
 
