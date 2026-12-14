@@ -619,7 +619,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v62 (2026.12.14)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v63 (2026.12.14)</span></div>
             </div>
           </div>
 
@@ -1613,6 +1613,13 @@ function stepSensor(on){
   if(!on&&R.motionOn){window.removeEventListener('devicemotion',onMotion);R.motionOn=false}
 }
 function recCol(){return getComputedStyle(document.documentElement).getPropertyValue('--pine').trim()||'#7CC7A0'}
+// 지도를 그리면 네이버 지도가 창을 지도 쪽으로 밀어 내려서, 위쪽 제목·삭제 버튼이 안 보이고
+// 지도가 손가락을 받아 다시 올릴 수도 없던 문제 방지: 사용자가 손대기 전까지는 창을 맨 위에 고정
+function keepSheetTop(box){
+  const sh=box||$('.sheet');if(!sh)return;let touched=false;const on=()=>{touched=true};
+  sh.addEventListener('pointerdown',on,{once:true});sh.addEventListener('wheel',on,{once:true});
+  [0,100,300,700,1200,2000].forEach(ms=>setTimeout(()=>{if(!touched&&sh.scrollTop)sh.scrollTop=0},ms));
+}
 function makeAnyMap(el,o){if(naverOK&&inKorea(o))return naverMap(el,o);if(googleOK)return googleMap(el,o);return leafletMap(el,o)}
 
 function recShow(){
@@ -1814,10 +1821,10 @@ async function openTrack(id){
     ${sm.area?`<p class="trk-where"><b>${esc(locTxt(sm))}</b><span>${esc([sm.area.s[0],sm.area.s[1]].filter(Boolean).join(' '))}</span></p>`:''}
     <div class="rec-sum${t.type!=='bike'?' four':''}"><div><b>${fmtKm(t.dist)}</b><span>km</span></div><div><b>${fmtDur(t.dur)}</b><span>시간</span></div><div><b>${t.type==='bike'?(t.dist/1000/(t.dur/3600000||1)).toFixed(1):fmtPace(t.dur,t.dist)}</b><span>${t.type==='bike'?'평균 km/h':'평균 /km'}</span></div>${t.type!=='bike'?`<div><b>${stepTxt(sm)}</b><span>걸음</span></div>`:''}</div>
     <div id="trkMap" class="trk-big trk-sheet"></div>
-    <div class="btns end"><button class="btn" data-act="close">닫기</button></div>`);
+    <div class="btns end"><button class="btn danger" data-act="trkdel" data-id="${esc(id)}">삭제</button><button class="btn" data-act="close">닫기</button></div>`);
   setTimeout(()=>{
     const all=t.segs.flat();if(!all.length)return;
-    trkMap=makeAnyMap($('#trkMap'),{lat:all[0][0],lng:all[0][1],z:15});
+    trkMap=makeAnyMap($('#trkMap'),{lat:all[0][0],lng:all[0][1],z:15});keepSheetTop();
     trkMap.base(baseKey());
     t.segs.forEach(s=>{if(s.length>1)trkMap.line(s.map(q=>[q[0],q[1]]),recCol(),5)});
     trkMap.pin(all[0][0],all[0][1],'<div class="trk-pt st">출발</div>',{size:[44,24],anchor:[22,12]});
@@ -3254,7 +3261,7 @@ async function drawTripMap(t,items,tok){
   trks.forEach(r=>r.segs.forEach(s=>s.forEach(q=>pts.push([q[0],q[1]]))));
   if(!$('#trkMap')||curTrip!==t.id||tok!==tmTok)return;
   const c=pts[0]?{lat:pts[0][0],lng:pts[0][1]}:(me||{lat:37.5665,lng:126.978});
-  trkMap=makeAnyMap($('#trkMap'),{lat:c.lat,lng:c.lng,z:13});trkMap.base(baseKey());
+  trkMap=makeAnyMap($('#trkMap'),{lat:c.lat,lng:c.lng,z:13});trkMap.base(baseKey());keepSheetTop();
   trks.forEach(r=>r.segs.forEach(s=>{if(s.length>1)trkMap.line(thin(s,300).map(q=>[q[0],q[1]]),TCOL[r.type]||'#7CC7A0',4)}));
   items.forEach(i=>{
     if(i.k==='stop')trkMap.pin(i.s.lat,i.s.lng,`<div class="tpin">${(KIND[i.s.kind]||KIND.etc)[0]}</div>`,{size:[28,28],anchor:[14,14],z:500,title:i.s.name});
@@ -3784,7 +3791,7 @@ async function openShared(code){
         <div class="btns">${and?`<a class="btn primary" href="${APP_LINKS.android}">안드로이드 앱 받기 (시험판)</a>`:''}<button class="btn${and?'':' primary'}" data-sv="close">웹에서 바로 써 보기</button></div>
         ${and?'<span class="hint">설치할 때 ‘출처를 알 수 없는 앱’ 허용이 필요합니다. 플레이스토어 출시 후에는 스토어로 연결됩니다.</span>':'<span class="hint">이 화면을 닫으면 바로 쓸 수 있습니다. 홈 화면에 추가하면 앱처럼 쓸 수 있습니다.</span>'}`}});
   setTimeout(()=>{try{const pts=d.i.filter(x=>x[0]==='s'||x[0]==='p').map(x=>[x[3],x[4]]);const c=pts[0]||[37.5665,126.978];
-    const mp=makeAnyMap($('#svMap'),{lat:c[0],lng:c[1],z:13});mp.base(baseKey());
+    const mp=makeAnyMap($('#svMap'),{lat:c[0],lng:c[1],z:13});mp.base(baseKey());keepSheetTop($('#shareView'));
     d.i.filter(x=>x[0]==='s'||x[0]==='p').forEach(x=>mp.pin(x[3],x[4],`<div class="tpin${x[0]==='p'?' mine':''}">${esc(x[0]==='s'?(KI[x[5]]||'📍'):x[5])}</div>`,{size:[28,28],anchor:[14,14],z:500,title:x[2]}));
     if(pts.length>1)mp.fit(pts,16,30);else if(pts.length)mp.setView(pts[0][0],pts[0][1],15)}catch(e){}},80);
 }
