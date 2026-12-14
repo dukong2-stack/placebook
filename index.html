@@ -105,7 +105,10 @@ h3{font-size:14px;color:var(--muted);font-weight:600;margin:20px 0 8px}
 .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 13px;font-size:14px;cursor:pointer;white-space:nowrap}
-.chip[aria-pressed="true"]{background:var(--pine);color:var(--on-pine);border-color:var(--pine)}
+.chip[aria-pressed="true"]{background:color-mix(in srgb,var(--pine) 12%,var(--card));color:var(--pine);border:1.5px solid var(--pine);font-weight:700}
+html[data-theme="dark"] .chip[aria-pressed="true"]{background:rgba(124,199,160,.14);color:#cfeedd;border-color:#7CC7A0}
+.btn.soft{background:color-mix(in srgb,var(--pine) 10%,var(--card));color:var(--pine);border:1.5px solid var(--pine);font-weight:700}
+html[data-theme="dark"] .btn.soft{background:rgba(124,199,160,.12);color:#cfeedd;border-color:#7CC7A0}
 .seg{display:inline-flex;background:var(--line);border-radius:10px;padding:3px;gap:2px}
 .seg button{border:0;background:none;border-radius:8px;padding:6px 12px;font-size:14px;cursor:pointer;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
@@ -323,7 +326,9 @@ html[data-theme="dark"] #recMode button[aria-pressed="true"] .sgi{color:#7CC7A0}
 #recType{border:1.5px solid var(--line);border-radius:14px;padding:4px}
 html[data-theme="dark"] #recType{background:#0b120f;border-color:#2f4a3e}
 #recType button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;font-size:13.5px;border-radius:10px}
-#recType button[aria-pressed="true"]{background:var(--pine);color:var(--on-pine);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#recType button{border:1.5px solid transparent}
+#recType button[aria-pressed="true"]{background:color-mix(in srgb,var(--pine) 12%,var(--card));color:var(--pine);font-weight:700;border-color:var(--pine);box-shadow:none}
+html[data-theme="dark"] #recType button[aria-pressed="true"]{background:rgba(124,199,160,.14);color:#cfeedd;border-color:#7CC7A0}
 #recType .sgi{width:21px;height:21px}
 .tab-app{width:25px;height:25px;border-radius:7px;opacity:.6;filter:saturate(.55)}
 #tabs button[aria-current="page"] .tab-app{opacity:1;filter:none;box-shadow:0 0 0 2px var(--pine)}
@@ -575,7 +580,7 @@ button.ti-b{cursor:pointer}
         <div class="rec-idle scroll-y" id="recIdle">
           <div class="inner">
             <header class="ph"><h1>기록</h1><span class="count" id="recCount"></span><span class="trip-on" id="tripOnBadge" hidden>✈️ 여행 중</span></header>
-            <div class="seg full" id="recMode"><button data-v="trk"><svg class="sgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.3" r="1.7"/><path d="M11.5 7.6 10 14l2.6 2.6.9 4.6M10 14l-2 7M11.4 8.6l3.1 2.4M8.6 8.4 7.4 12.4l2.3.8M16.6 10.2 18 21"/></svg>트레킹 기록</button><button data-v="trip"><svg class="sgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c.8 0 1.4.7 1.4 1.5V9.8l7.4 4.5v1.9l-7.4-2.2v4.7l2 1.5v1.5L12 20.8l-3.4 .9v-1.5l2-1.5v-4.7l-7.4 2.2v-1.9l7.4-4.5V4.3c0-.8.6-1.5 1.4-1.5Z"/></svg>여행 기록</button></div>
+            <div class="seg full" id="recMode"><button data-v="trip"><svg class="sgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c.8 0 1.4.7 1.4 1.5V9.8l7.4 4.5v1.9l-7.4-2.2v4.7l2 1.5v1.5L12 20.8l-3.4 .9v-1.5l2-1.5v-4.7l-7.4 2.2v-1.9l7.4-4.5V4.3c0-.8.6-1.5 1.4-1.5Z"/></svg>여행 기록</button><button data-v="trk"><svg class="sgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.3" r="1.7"/><path d="M11.5 7.6 10 14l2.6 2.6.9 4.6M10 14l-2 7M11.4 8.6l3.1 2.4M8.6 8.4 7.4 12.4l2.3.8M16.6 10.2 18 21"/></svg>트레킹 기록</button></div>
             <div id="tripPane" hidden></div>
             <input type="file" id="tripPhIn" accept="image/*" multiple hidden><input type="file" id="epPhIn" accept="image/*" multiple hidden>
             <div id="trkPane">
@@ -651,7 +656,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v70 (2026.12.14)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v71 (2026.12.14)</span></div>
             </div>
           </div>
 
@@ -3251,7 +3256,7 @@ function tripStats(t){
 $('#recMode').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.settings.recMode=b.dataset.v;save();renderTripPane()};
 function renderTripPane(){
   natTripSync();
-  const mode=S.settings.recMode||'trk', t=tripNow();
+  const mode=S.settings.recMode||'trip', t=tripNow();
   setSeg('#recMode',mode);
   $('#tripOnBadge').hidden=!t;
   $('#tripPane').hidden=mode!=='trip';$('#trkPane').hidden=mode==='trip';
@@ -3270,7 +3275,7 @@ function renderTripPane(){
   const chips=all.length?`<div class="chips trip-ct"><button class="chip" data-tct="" aria-pressed="${!tc}">전체 ${all.length}</button>${Object.keys(cc).sort((a,b)=>cc[b]-cc[a]||a.localeCompare(b,'ko')).map(c=>`<button class="chip" data-tct="${esc(c)}" aria-pressed="${tc===c}">${esc(c)} ${cc[c]}</button>`).join('')}</div>`:'';
   $('#tripPane').innerHTML=(t?`<div class="trip-live"><div class="tl-top"><span class="tl-tag">여행 중 · Day ${dayNo(t,Date.now())}</span><button class="btn small" data-tact="open" data-id="${esc(t.id)}">열기</button></div>
       <b class="tl-title">${esc(t.title)}</b><span class="hint">장소 ${tripStats(t).spots}곳 모음 · 들른 곳에서 앱을 열면 자동으로 더 모입니다.</span>
-      <div class="btns"><button class="btn primary" data-tact="epnew" data-id="${esc(t.id)}">에피소드 쓰기</button><button class="btn" data-tact="here" data-id="${esc(t.id)}">지금 여기 담기</button><button class="btn" data-tact="tend" data-id="${esc(t.id)}">여행 마치기</button></div></div>`
+      <div class="btns"><button class="btn soft" data-tact="epnew" data-id="${esc(t.id)}">에피소드 쓰기</button><button class="btn" data-tact="here" data-id="${esc(t.id)}">지금 여기 담기</button><button class="btn" data-tact="tend" data-id="${esc(t.id)}">여행 마치기</button></div></div>`
     :`<p class="hint">${NAT?'한국 공항에 3분 넘게 있으면 알림으로 여행 기록을 시작할지 물어봅니다. 돌아와서 한국 공항에 내리면 마칠지 물어봅니다.':'한국 공항이나 해외에서 앱을 열면 여행 기록을 시작할지 물어봅니다. 한국에 돌아오면 마칠지 물어봅니다.'}</p>
       <div class="btns"><button class="btn primary" data-tact="tstart">지금 여행 시작</button><button class="btn" data-tact="tpast">지난 여행 만들기</button></div>`)
     +(all.length?`<h3 class="grp"><span class="gname">지난 여행</span><span>${done.length}개</span></h3>${chips}<div class="list">${done.map(cardOf).join('')}</div><p class="hint" style="text-align:center;margin-top:10px">여행을 길게 누르면 삭제할 수 있습니다.</p>`:'');
@@ -3325,7 +3330,7 @@ function openTrip(id,keepDay){
     <div class="rec-sum four"><div><b>${st.days}</b><span>일</span></div><div><b>${st.spots}</b><span>장소</span></div><div><b>${fmtKm(st.km).replace(/\.\d+$/,m=>m.slice(0,2))}</b><span>걸은 km</span></div><div><b>${st.steps>=10000?Math.round(st.steps/1000)+'천':st.steps.toLocaleString()}</b><span>걸음</span></div></div>
     <div id="trkMap" class="trk-big trk-sheet"></div>
     <div class="chips trip-days"><button class="chip" data-tday="0" aria-pressed="${!tripDay}">전체</button>${days.map(d=>`<button class="chip" data-tday="${d}" aria-pressed="${tripDay===d}">Day ${d} <small>${md(t.start+(d-1)*DAY)}</small></button>`).join('')}</div>
-    <div class="btns"><button class="btn primary" data-tact="epnew" data-id="${esc(t.id)}">+ 에피소드</button><button class="btn" data-tact="phfind" data-id="${esc(t.id)}">사진에서 장소 찾기</button></div>
+    <div class="btns"><button class="btn soft" data-tact="epnew" data-id="${esc(t.id)}">+ 에피소드</button><button class="btn" data-tact="phfind" data-id="${esc(t.id)}">사진에서 장소 찾기</button></div>
     ${bookRow(tripCity(t))}
     <div class="trip-tl">${Object.keys(byDay).length?Object.keys(byDay).sort((a,b)=>a-b).map(d=>`<h3 class="grp"><span class="gname">Day ${d}</span><span>${md(t.start+(d-1)*DAY)}</span></h3>${byDay[d].map(rowOf).join('')}`).join(''):'<p class="hint">이 날짜에는 아직 담긴 것이 없습니다.</p>'}</div>
     <div class="btns end">${!t.end?`<button class="btn" data-tact="tend" data-id="${esc(t.id)}">여행 마치기</button>`:''}<button class="btn danger" data-tact="tdel" data-id="${esc(t.id)}">삭제</button><button class="btn" data-act="close">닫기</button></div>`);
