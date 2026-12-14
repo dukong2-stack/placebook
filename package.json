@@ -2,7 +2,7 @@
   "name": "placebook",
   "version": "1.0.54",
   "private": true,
-  "description": "내 장소 수첩 - 안드로이드 앱 빌드용 (웹앱 파일은 그대로 GitHub Pages로 배포)",
+  "description": "마이트립로그 - 안드로이드 앱 빌드용 (웹앱 파일은 그대로 GitHub Pages로 배포)",
   "scripts": {
     "web": "node scripts/copy-web.js",
     "sync": "node scripts/copy-web.js && npx cap sync android"

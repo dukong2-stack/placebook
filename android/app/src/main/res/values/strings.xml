@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">내 장소 수첩</string>
-    <string name="title_activity_main">내 장소 수첩</string>
+    <string name="app_name">마이트립로그</string>
+    <string name="title_activity_main">마이트립로그</string>
     <string name="package_name">io.github.dukong2stack.placebook</string>
     <string name="custom_url_scheme">io.github.dukong2stack.placebook</string>
     <string name="sc_run">조깅 시작</string>

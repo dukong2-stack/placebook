@@ -1,6 +1,6 @@
 {
   "appId": "io.github.dukong2stack.placebook",
-  "appName": "내 장소 수첩",
+  "appName": "마이트립로그",
   "webDir": "www",
   "server": {
     "hostname": "dukong2-stack.github.io",

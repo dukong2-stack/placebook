@@ -378,12 +378,12 @@ public class PlacebookPlugin extends Plugin {
                 ContentValues v = new ContentValues();
                 v.put(MediaStore.Downloads.DISPLAY_NAME, name);
                 v.put(MediaStore.Downloads.MIME_TYPE, mime);
-                v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/내장소수첩");
+                v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/마이트립로그");
                 ContentResolver cr = getContext().getContentResolver();
                 Uri u = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                 if (u == null) throw new Exception("insert");
                 fileOut = cr.openOutputStream(u);
-                fileWhere = "다운로드 › 내장소수첩 › " + name;
+                fileWhere = "다운로드 › 마이트립로그 › " + name;
             } else {
                 File dir = new File(getContext().getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "");
                 dir.mkdirs();
