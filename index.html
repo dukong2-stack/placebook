@@ -314,23 +314,21 @@ html[data-theme="dark"] .shi{color:#7CC7A0}
 .scroll-y{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px 110px}
 .rec-idle[hidden],.rec-live[hidden]{display:none}
 #recType{margin-bottom:14px}
-/* 트레킹 기록 / 여행 기록: 밑줄 탭 */
-#recMode{display:flex;background:none;border-radius:0;padding:0;gap:0;border-bottom:1px solid var(--line)}
-#recMode button{display:flex;align-items:center;justify-content:center;gap:6px;font-size:16.5px;padding:11px 0 10px;border-radius:0;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;box-shadow:none}
-#recMode button[aria-pressed="true"]{background:none;color:var(--ink);font-weight:700;border-bottom-color:var(--pine);box-shadow:none}
-html[data-theme="dark"] #recMode button[aria-pressed="true"]{color:#fff;border-bottom-color:#7CC7A0}
+/* 여행 기록 / 트레킹 기록: 꽉 찬 버튼 */
+#recMode{display:flex;border:1.5px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+html[data-theme="dark"] #recMode{background:#0b120f;border-color:#2f4a3e}
+#recMode button{display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;padding:10px 0;border-radius:10px;color:var(--muted)}
+#recMode button[aria-pressed="true"]{background:var(--pine);color:var(--on-pine);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.3)}
 #recMode .sgi{width:20px;height:20px}
-#recMode button[aria-pressed="true"] .sgi{color:var(--pine)}
-html[data-theme="dark"] #recMode button[aria-pressed="true"] .sgi{color:#7CC7A0}
 /* 트레킹·걷기·조깅·자전거: 꽉 찬 버튼 */
 #recType{border:1.5px solid var(--line);border-radius:14px;padding:4px}
 html[data-theme="dark"] #recType{background:#0b120f;border-color:#2f4a3e}
-#recType button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 7px;font-size:13.5px;border-radius:10px}
+#recType button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;padding:7px 0;font-size:13.5px;border-radius:10px}
 #recType button{border:1.5px solid transparent}
 #recType button[aria-pressed="true"]{background:color-mix(in srgb,var(--pine) 12%,var(--card));color:var(--pine);font-weight:700;border-color:var(--pine);box-shadow:none}
 html[data-theme="dark"] #recType button[aria-pressed="true"]{background:rgba(124,199,160,.14);color:#cfeedd;border-color:#7CC7A0}
-#recType .sgi{width:21px;height:21px}
-.tab-app{width:25px;height:25px;border-radius:7px;opacity:.6;filter:saturate(.55)}
+#recType .sgi{width:18px;height:18px;flex:none}
+.tab-app{width:25px;height:25px;border-radius:7px;opacity:.92}
 #tabs button[aria-current="page"] .tab-app{opacity:1;filter:none;box-shadow:0 0 0 2px var(--pine)}
 .rec-start{display:grid;place-items:center;width:150px;height:150px;margin:18px auto 10px;border-radius:50%;border:0;background:var(--pine);color:var(--on-pine);font-size:26px;font-weight:700;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.3),0 0 0 10px color-mix(in srgb,var(--pine) 18%,transparent)}
 .rec-start:active{transform:scale(.97)}
@@ -656,7 +654,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v71 (2026.12.14)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v74 (2026.12.14)</span></div>
             </div>
           </div>
 
@@ -1192,6 +1190,8 @@ let navStack=[];
 function go(i,fromBack){
   i=Math.max(0,Math.min(4,i));
   if(!fromBack&&i!==tab){navStack.push(tab);if(navStack.length>20)navStack.shift()}
+  // 기록 탭에 들어올 때는 늘 여행 기록부터 (걷기·조깅 등을 기록 중이면 트레킹 기록)
+  if(i===3&&tab!==3){try{const m=(typeof R!=='undefined'&&R.on)?'trk':'trip';if(S.settings.recMode!==m){S.settings.recMode=m;save()}}catch(e){}}
   tab=i;
   $('#track').style.transform=`translateX(${-100*tab}%)`;
   $$('#tabs button').forEach((b,j)=>b.setAttribute('aria-current',j===tab?'page':'false'));
