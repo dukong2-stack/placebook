@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>마이트립로그</title>
+<meta name="description" content="나만의 장소와 여행이 자동으로 기록되는 여행 수첩">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="마이트립로그">
+<meta property="og:title" content="마이트립로그 · 공유받은 기록 보기">
+<meta property="og:description" content="눌러서 여행 일정·트레킹 기록·장소를 확인하세요. 나만의 장소와 여행이 자동으로 기록되는 여행 수첩">
+<meta property="og:image" content="https://dukong2-stack.github.io/placebook/icon-512.png">
+<meta property="og:image:width" content="512">
+<meta property="og:image:height" content="512">
 <meta name="theme-color" content="#1F4D3A">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
@@ -626,7 +634,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v68 (2026.12.14)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v69 (2026.12.14)</span></div>
             </div>
           </div>
 
@@ -3788,19 +3796,19 @@ async function unzipStr(s){
   return await new Response(ds).text();
 }
 async function tripShare(t){
-  const NT=tripNights(t), r5=x=>Math.round(x*1e5)/1e5, m=x=>Math.round((x-t.start)/60000);
+  const NT=tripNights(t), r5=x=>Math.round(x*1e4)/1e4, m=x=>Math.round((x-t.start)/60000);
   const I=[];
   tripItems(t).forEach(i=>{
     if(i.k==='stop'&&!i.s.pending)I.push(['s',m(i.at),i.s.name,r5(i.s.lat),r5(i.s.lng),i.s.kind,i.s.kind==='hotel'?nightsTxt(NT.runs['s:'+i.s.id]):'']);
     else if(i.k==='place')I.push(['p',m(i.at),i.p.name,r5(i.p.lat),r5(i.p.lng),cat(i.p.cat).emoji||'📍',NT.runs['p:'+i.p.id]?nightsTxt(NT.runs['p:'+i.p.id]):'']);
     else if(i.k==='track')I.push(['w',m(i.at),i.x.type,Math.round(i.x.dist),i.x.dur||0]);
-    else if(i.k==='ep'&&i.e.text)I.push(['e',m(i.at),String(i.e.text).slice(0,400)]);
+    else if(i.k==='ep'&&i.e.text)I.push(['e',m(i.at),String(i.e.text).length>80?String(i.e.text).slice(0,79)+'…':String(i.e.text)]);
   });
   const d={v:1,n:t.title,s:t.start,e:t.end||0,c:tripCountries(t),r:tripCity(t),i:I};
   let url;
   try{url=APP_LINKS.web+'#trip='+await zipStr(JSON.stringify(d))}catch(e){toast('공유 링크를 만들지 못했습니다.');return}
   const st=tripStats(t);
-  const text=`‘${t.title}’ 여행 일정 (${md(t.start)}~${t.end?md(t.end):'진행 중'}, 장소 ${st.spots}곳)\n마이트립로그로 기록했어요.`;
+  const text=`‘${t.title}’ 여행 일정 (${md(t.start)}~${t.end?md(t.end):'진행 중'}, ${st.spots}곳)`;
   if(NAT){NAT.call('share',{title:t.title,text,url}).catch(()=>{});return}
   if(navigator.share){try{await navigator.share({title:t.title,text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(text+'\n'+url);toast('공유 링크를 복사했습니다. 카톡 등에 붙여 넣으세요.')}catch(e){prompt('아래 링크를 복사하세요.',url)}
@@ -3846,15 +3854,27 @@ document.addEventListener('click',async e=>{
   else if(k==='place'){const p=S.places.find(x=>x.id===id);if(p)sharePlace(p,!!p.memo&&confirm('메모도 함께 보낼까요?\n(취소를 누르면 장소만 보냅니다)'))}
 },true);
 // 트레킹 기록 공유: 경로(최대 300점)·거리·시간·걸음을 링크에 넣음
+function simplifyPts(P,maxN){
+  if(P.length<=maxN)return P;
+  const dp=(eps)=>{const keep=new Uint8Array(P.length);keep[0]=keep[P.length-1]=1;const st=[[0,P.length-1]];
+    while(st.length){const [a,b]=st.pop();let md=0,mi=-1;const [ax,ay]=P[a],[bx,by]=P[b],dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy||1e-12;
+      for(let i=a+1;i<b;i++){const t=Math.max(0,Math.min(1,((P[i][0]-ax)*dx+(P[i][1]-ay)*dy)/L)),ex=ax+t*dx-P[i][0],ey=ay+t*dy-P[i][1],d=ex*ex+ey*ey;if(d>md){md=d;mi=i}}
+      if(mi>0&&md>eps*eps){keep[mi]=1;st.push([a,mi],[mi,b])}}
+    return P.filter((_,i)=>keep[i])};
+  let lo=0,hi=0.01,r=dp(hi);
+  for(let k=0;k<24;k++){const mid=(lo+hi)/2,x=dp(mid);if(x.length>maxN)lo=mid;else{hi=mid;r=x}}
+  return r;
+}
 async function trackShare(id){
   const t=await TDB.get(id).catch(()=>null), sm=S.tracks.find(x=>x.id===id);
   if(!t||!sm){toast('기록을 불러오지 못했습니다.');return}
-  const pts=thin(t.segs.flat(),300);let la=0,lo=0;
-  const p=pts.map(q=>{const a=Math.round(q[0]*1e5),o=Math.round(q[1]*1e5),r=[a-la,o-lo];la=a;lo=o;return r});
-  const d={v:1,k:t.type,s:t.start,u:t.dur,m:Math.round(t.dist),st:sm.steps!=null?sm.steps:null,a:sm.area?locTxt(sm):'',p};
+  // 카톡은 긴 메시지를 접어서 링크가 바로 안 눌리므로, 경로 모양을 살리며 점을 70개 이하로 줄이고 좌표는 약 10m 단위로
+  const pts=simplifyPts(t.segs.flat().map(q=>[q[0],q[1]]),70);let la=0,lo=0;
+  const p=pts.map(q=>{const a=Math.round(q[0]*1e4),o=Math.round(q[1]*1e4),r=[a-la,o-lo];la=a;lo=o;return r}).filter((r,i)=>i===0||r[0]||r[1]);
+  const d={v:2,k:t.type,s:t.start,u:t.dur,m:Math.round(t.dist),st:sm.steps!=null?sm.steps:null,a:sm.area?locTxt(sm):'',p};
   let url;try{url=APP_LINKS.web+'#trk='+await zipStr(JSON.stringify(d))}catch(e){toast('공유 링크를 만들지 못했습니다.');return}
   const dt=new Date(t.start), name=`${RTYPES[t.type]||'기록'} ${fmtKm(t.dist)}km`;
-  const text=`${name}${d.a?' · '+d.a:''} (${dt.getMonth()+1}.${dt.getDate()}, ${durShort(t.dur)})\n마이트립로그로 기록했어요.`;
+  const text=`${name}${d.a?' · '+d.a:''} (${dt.getMonth()+1}.${dt.getDate()})`;
   if(NAT){NAT.call('share',{title:name,text,url}).catch(()=>{});return}
   if(navigator.share){try{await navigator.share({title:name,text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(text+'\n'+url);toast('공유 링크를 복사했습니다. 카톡 등에 붙여 넣으세요.')}catch(e){prompt('아래 링크를 복사하세요.',url)}
@@ -3894,7 +3914,7 @@ async function openSharedTrack(code){
   let d=null;try{d=JSON.parse(await unzipStr(code))}catch(e){}
   if(!d||!d.p){toast('공유된 기록을 열지 못했습니다. 링크가 잘렸을 수 있습니다.');return}
   VIEWER=true;
-  let la=0,lo=0;const pts=d.p.map(r=>{la+=r[0];lo+=r[1];return[la/1e5,lo/1e5]});
+  let la=0,lo=0;const sc=d.v>=2?1e4:1e5;const pts=d.p.map(r=>{la+=r[0];lo+=r[1];return[la/sc,lo/sc]});
   const dt=new Date(d.s), bike=d.k==='bike';
   const el=document.createElement('div');el.id='shareView';
   el.innerHTML=`<div class="sv-in">
