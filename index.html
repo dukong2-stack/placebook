@@ -626,7 +626,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v66 (2026.12.14)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v67 (2026.12.14)</span></div>
             </div>
           </div>
 
@@ -2015,17 +2015,21 @@ function appLinks(p){
 }
 function reviewLinks(p){
   const q=encodeURIComponent((p.name+' '+(p.region==='해외'?'':(p.address||'').split(' ').slice(0,2).join(' '))).trim());
+  // 해외 구글 리뷰: 이름만이면 다른 나라 같은 이름 가게가 나올 수 있어 전체 주소(없으면 좌표)를 붙임
+  const gq=p.region==='해외'?encodeURIComponent(p.address?(p.name+' '+p.address):(p.name+' '+p.lat+','+p.lng)):q;
   const out=[];
   if(p.region!=='해외'){
     out.push(`<a class="btn" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 리뷰</a>`);
     out.push(`<a class="btn" href="${p.kakaoUrl?esc(p.kakaoUrl)+'#comment':'https://map.kakao.com/link/search/'+q}" target="_blank" rel="noopener">카카오 리뷰</a>`);
   }
-  out.push(`<a class="btn" href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">구글 리뷰</a>`);
+  out.push(`<a class="btn" href="https://www.google.com/maps/search/?api=1&query=${gq}" target="_blank" rel="noopener">구글 리뷰</a>`);
   return out.join('');
 }
 async function sharePlace(p,withMemo){
-  const q=encodeURIComponent((p.name+' '+(p.region==='해외'?'':(p.address||'').split(' ').slice(0,2).join(' '))).trim());
-  let url=p.region==='해외'?`https://www.google.com/maps/search/?api=1&query=${q}`:`https://map.naver.com/p/search/${q}`;
+  // 해외: 이름만으로 찾으면 다른 나라의 같은 이름 가게가 나올 수 있어서, 이름+전체 주소로 찾고 주소가 없으면 좌표로
+  const abroad=p.region==='해외'||!inKorea(p);
+  const q=encodeURIComponent((p.name+' '+(abroad?(p.address||''):(p.address||'').split(' ').slice(0,2).join(' '))).trim());
+  let url=abroad?`https://www.google.com/maps/search/?api=1&query=${p.address?q:encodeURIComponent(p.lat+','+p.lng)}`:`https://map.naver.com/p/search/${q}`;
   const fl=fameList(p).map(x=>x.t).join(', ');
   const text=[`📍 ${p.name}`,p.address||'',fl?`(${fl})`:'',p.rating?'내 별점 '+'★'.repeat(p.rating):'',withMemo&&p.memo?p.memo:''].filter(Boolean).join('\n');
   // 링크는 공유받은 사람용 장소 화면(지도·지도 앱 버튼·마이트립로그 받기). 만들지 못하면 지도 앱 링크
@@ -3850,7 +3854,7 @@ async function openSharedPlace(code){
 }
 function svCTA(el){
   el.addEventListener('click',e=>{const b=e.target.closest('[data-sv]');if(!b)return;
-    if(b.dataset.sv==='close'){el.remove();VIEWER=false;try{history.replaceState(null,'',location.pathname)}catch(err){}}
+    if(b.dataset.sv==='close'){el.remove();VIEWER=false;svHash='';try{history.replaceState(null,'',location.pathname)}catch(err){}}
     else{const and=/Android/i.test(navigator.userAgent);
       if(APP_LINKS.play&&and){location.href=APP_LINKS.play;return}
       el.querySelector('.sv-cta').innerHTML=`<b>마이트립로그 받기</b><span class="hint">지금은 시험판입니다.</span>
@@ -3950,8 +3954,17 @@ renderChips();renderList();renderNear();
 // 예전 기본 제목 '해외 여행 …'(아직 장소가 없는 여행)을 '여행 …'으로
 try{let ch=0;(S.trips||[]).forEach(t=>{if(t.titleAuto&&/^해외 여행 /.test(t.title||'')&&!(t.stops||[]).length){t.title=t.title.replace(/^해외 여행 /,'여행 ');ch=1}});if(ch)save()}catch(e){}
 if(NAT)natInit();
-function openSharedHash(){if(VIEWER)return;const h=location.hash;if(/^#trip=/.test(h))openShared(h.slice(6));else if(/^#trk=/.test(h))openSharedTrack(h.slice(5));else if(/^#pl=/.test(h))openSharedPlace(h.slice(4))}
-openSharedHash();window.addEventListener('hashchange',openSharedHash);
+// 공유 링크 열기. 카톡 안의 브라우저는 앞서 연 공유 화면이 남은 채로 주소 뒤(#…)만 바꾸는 경우가 있어,
+// 그때도 새 링크의 내용으로 바로 바꿔서 보여 줌 (예전에는 무시돼서 한 번 더 눌러야 했음)
+let svHash='';
+function openSharedHash(){
+  const h=location.hash;if(!/^#(trip|trk|pl)=/.test(h))return;
+  if(h===svHash&&$('#shareView'))return;
+  const old=$('#shareView');if(old)old.remove();
+  VIEWER=false;svHash=h;closeSheet();
+  if(/^#trip=/.test(h))openShared(h.slice(6));else if(/^#trk=/.test(h))openSharedTrack(h.slice(5));else openSharedPlace(h.slice(4));
+}
+openSharedHash();window.addEventListener('hashchange',openSharedHash);window.addEventListener('pageshow',openSharedHash);
 // 앱 아이콘 길게 누르기 바로가기: ?a=rec&t=run / ?a=add / ?a=near
 function runShortcut(){
   const q=new URLSearchParams(location.search), a=q.get('a');if(!a)return;
