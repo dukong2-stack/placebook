@@ -626,7 +626,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v67 (2026.12.14)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v68 (2026.12.14)</span></div>
             </div>
           </div>
 
@@ -655,6 +655,9 @@ button.ti-b{cursor:pointer}
                 <details><summary>발급 방법 보기</summary><p>console.cloud.google.com → 프로젝트 만들기 → 결제 연결 → API 및 서비스 → 라이브러리에서 Maps JavaScript API, Places API (New), Geocoding API 사용 → 사용자 인증 정보에서 API 키 만들기 → 웹사이트 제한 https://dukong2-stack.github.io/* 와 위 3개 API로 제한한 뒤 붙여 넣으세요.</p></details></div></div>
             <div class="btns"><button class="btn primary" data-act="savekeys" style="flex:1">키 저장</button></div>
             <p class="hint">줄을 누르면 키를 바꾸는 칸이 열립니다. 네이버·구글 키를 바꾸면 앱이 한 번 다시 열립니다.</p>
+            <h2 class="sgh">다른 폰과 키 나누기 (시험용)</h2>
+            <div class="btns"><button class="btn" data-act="keysend" style="flex:1">키 보내기</button><button class="btn" data-act="keyrecv" style="flex:1">키 받기</button></div>
+            <p class="hint">가족 폰에 같은 키를 넣을 때 씁니다. 보낸 키로 쓴 사용량과 요금은 키 주인 계정으로 잡힙니다.</p>
           </div>
 
           <!-- 백업과 복원 -->
@@ -2555,6 +2558,7 @@ function savePlace(){
 function addCat(name){const c={id:uid(),name,emoji:suggestEmoji(name)[0]||'📌',color:'#7A5BA6',subs:[]};const i=S.cats.findIndex(x=>x.id==='etc');S.cats.splice(i<0?S.cats.length:i,0,c);save();renderChips();return c}
 
 $('#sheetBody').addEventListener('click',async e=>{
+  const ka=e.target.closest('[data-act="keyapply"]');if(ka){pageAction('keyapply',ka);return}
   const ri=e.target.closest('[data-ri]');if(ri){pick(results[+ri.dataset.ri]);return}
   const at=e.target.closest('[data-addtag]');
   if(at){const el=$('#f-tags');el.value=[...parseTags(el.value),at.dataset.addtag].join(' ');renderTagPick();return}
@@ -2802,6 +2806,31 @@ async function pageAction(act,el){
     if(nvChanged){toast('저장했습니다. 지도를 바꾸기 위해 앱을 다시 엽니다.');setTimeout(()=>location.reload(),1200);return}
     if(k)loadKakao().then(()=>{kakaoOK=true;renderSettings();toast('키를 저장했습니다. 카카오 연결을 확인했습니다.')}).catch(()=>toast('키는 저장했지만 카카오에 연결하지 못했습니다. 키와 사이트 도메인 등록을 확인하세요.'));
     else toast('키를 저장했습니다.');
+  }
+  else if(act==='keysend'){
+    const k={k:S.settings.kakaoKey||'',n:S.settings.naverId||'',g:S.settings.googleKey||''};
+    if(!k.k&&!k.n&&!k.g){toast('보낼 키가 없습니다. 먼저 키를 저장하세요.');return}
+    const code='MTLKEY-'+b64u.enc(new TextEncoder().encode(JSON.stringify(k)));
+    const text=`마이트립로그 시험용 키 코드입니다. 앱의 설정 → 지도·검색 연결 → [키 받기]에 아래 코드를 통째로 붙여 넣으세요.\n\n${code}`;
+    if(NAT){NAT.call('share',{title:'마이트립로그 키',text}).catch(()=>{});return}
+    if(navigator.share){try{await navigator.share({title:'마이트립로그 키',text});return}catch(err){if(err&&err.name==='AbortError')return}}
+    try{await navigator.clipboard.writeText(text);toast('키 코드를 복사했습니다. 카톡 등에 붙여 넣어 보내세요.')}catch(err){prompt('아래 코드를 복사해서 보내세요.',code)}
+  }
+  else if(act==='keyrecv'){
+    sheet(`<h2 class="sh-title">키 받기</h2>
+      <p class="hint" style="margin-top:-6px">받은 메시지를 통째로 붙여 넣어도 됩니다. MTLKEY- 로 시작하는 코드를 찾아 키 3개를 한 번에 넣습니다.</p>
+      <textarea id="keyIn" rows="5" style="width:100%;margin-top:10px" placeholder="MTLKEY-…"></textarea>
+      <div class="btns end"><button class="btn" data-act="close">취소</button><button class="btn primary" data-act="keyapply">키 넣기</button></div>`);
+    try{const t=await navigator.clipboard.readText();if(/MTLKEY-/.test(t))$('#keyIn').value=t}catch(err){}
+  }
+  else if(act==='keyapply'){
+    const m=($('#keyIn').value||'').match(/MTLKEY-([A-Za-z0-9_-]+)/);
+    let k=null;try{k=m&&JSON.parse(new TextDecoder().decode(b64u.dec(m[1])))}catch(err){}
+    if(!k){toast('코드를 읽지 못했습니다. MTLKEY- 부터 끝까지 빠짐없이 붙여 넣으세요.');return}
+    const n=[k.k,k.n,k.g].filter(Boolean).length;
+    if(!confirm(`키 ${n}개(${[k.n&&'네이버',k.k&&'카카오',k.g&&'구글'].filter(Boolean).join('·')})를 넣을까요? 지금 들어 있는 키는 바뀝니다.`))return;
+    if(k.k)S.settings.kakaoKey=k.k;if(k.n)S.settings.naverId=k.n;if(k.g)S.settings.googleKey=k.g;kkP=null;kakaoOK=false;save();closeSheet();
+    toast(`키 ${n}개를 넣었습니다. 지도를 바꾸기 위해 앱을 다시 엽니다.`);setTimeout(()=>location.reload(),1300);
   }
   else if(act==='export'){
     const photos={};
