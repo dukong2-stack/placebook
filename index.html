@@ -619,7 +619,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v63 (2026.12.14)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v64 (2026.12.14)</span></div>
             </div>
           </div>
 
@@ -884,8 +884,11 @@ function naverMap(el,{lat,lng,z,mini}){
   const N=naver.maps;
   const m=new N.Map(el,{center:new N.LatLng(lat,lng),zoom:z,minZoom:1,mapTypeId:N.MapTypeId.NORMAL,zoomControl:false,scaleControl:false,mapDataControl:false,logoControlOptions:{position:N.Position.BOTTOM_LEFT}});
   const TYPES={basic:N.MapTypeId.NORMAL,sat:N.MapTypeId.HYBRID,terrain:N.MapTypeId.TERRAIN};
-  if(!mini){el.style.position='absolute';el.style.inset='0'}
-  el.style.width='100%';el.style.height=mini?'200px':'100%';
+  // 창 안의 작은 지도(.trk-big: 기록·여행 상세, 공유 화면)는 제자리 크기 그대로.
+  // 예전에는 전체 화면 지도처럼 absolute로 바꿔서, 상세 창 전체를 지도가 덮어 제목·삭제가 가려졌음
+  const inl=el.classList.contains('trk-big');
+  if(!mini&&!inl){el.style.position='absolute';el.style.inset='0'}
+  el.style.width='100%';if(!inl)el.style.height=mini?'200px':'100%';
   setTimeout(()=>{try{m.autoResize()}catch(e){}},300);
   const LL=(a,b)=>new N.LatLng(a,b);
   pinScale(el,z);N.Event.addListener(m,'zoom_changed',()=>pinScale(el,m.getZoom()));
@@ -968,7 +971,7 @@ const G_NIGHT=[
 ];
 function googleMap(el,{lat,lng,z}){
   const G=google.maps;
-  el.style.width='100%';el.style.height='100%';
+  el.style.width='100%';if(!el.classList.contains('trk-big'))el.style.height='100%';
   const m=new G.Map(el,{center:{lat,lng},zoom:z,minZoom:2,disableDefaultUI:true,clickableIcons:false,gestureHandling:'greedy',mapTypeId:'roadmap'});
   class Pin extends G.OverlayView{
     constructor(pos,html,o){super();this.pos=pos;this.h=html;this.o=o;this.op=1;this.div=null}
