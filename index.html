@@ -232,6 +232,7 @@ html[data-theme="dark"] .shi{color:#6FB6F5}
 .ar-q{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--pine);font-weight:700;font-size:13px;cursor:pointer;padding:0;margin-left:auto}
 .ah h3{font-size:15px;margin:14px 0 6px}.ah h3 small{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
 .ah ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55}.ah li{margin:3px 0}
+.opt{font-weight:400;font-size:12px;color:var(--muted);margin-left:4px}
 .home-note{display:flex;align-items:center;gap:10px;background:var(--pine-soft);border:1px solid color-mix(in srgb,var(--pine) 35%,transparent);border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13px;line-height:1.45}
 .home-note span{flex:1}
 .home-note .btn{flex:none}
@@ -732,7 +733,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v94 (2026.12.14)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v96 (2026.12.14)</span></div>
             </div>
           </div>
 
@@ -3472,7 +3473,12 @@ async function tripTitleFromPlaces(t){
   const a=await fetchArea(h);if(!a)return;
   t.title=`${a[2]||a[1]||a[0]} 여행 ${tYM(t)}`;save();renderTripPane();
 }
-function tripEnd(t){t.end=Date.now();if(S.tripOn===t.id)S.tripOn=null;save();natTripSync();renderTripPane();toast(`‘${t.title}’ 여행 기록을 마쳤습니다.`)}
+// 담긴 것이 하나도 없는 여행: 자동으로 담긴 곳·내 장소·트레킹 기록·에피소드가 모두 없음
+const tripEmpty=t=>!t.stops.some(s=>!s.pending)&&!tripPlaces(t).length&&!(t.eps||[]).length&&!tripItems(t).some(i=>i.k==='track');
+function tripEnd(t){
+  t.end=Date.now();if(S.tripOn===t.id)S.tripOn=null;
+  if(tripEmpty(t)){S.trips=S.trips.filter(x=>x!==t);save();natTripSync();renderTripPane();toast('담긴 곳이 없어 이 여행은 저장하지 않았습니다.');return}
+  save();natTripSync();renderTripPane();toast(`‘${t.title}’ 여행 기록을 마쳤습니다.`)}
 
 /* 여행에 담기는 것들 */
 function placeAt(p){
@@ -3722,11 +3728,11 @@ async function tripPhotoGeo(t,geo,total,noLoc,outside){
 function openTripEdit(t){
   const s=dayKey(t?t.start:Date.now()-7*DAY), e=t?(t.end?dayKey(t.end):''):dayKey(Date.now());
   sheet(`<h2 class="sh-title">${t?'제목·기간 고치기':'지난 여행 추가'}</h2>
-    <label>제목<input id="tr-title" value="${t&&!t.titleAuto?esc(t.title):''}" placeholder="${t?esc(t.title):'비워 두면 첫 숙소의 도시로 자동'}"></label>
-    <label>나라<input id="tr-ct" value="${t?esc((t.countries||[]).join(', ')):''}" placeholder="미국 (여러 나라는 쉼표로: 일본, 대만)"></label>
     <div class="row"><label>시작일<input id="tr-s" type="date" value="${s}"></label><label>마친 날<input id="tr-e" type="date" value="${e}"></label></div>
-    ${t&&!t.end?'<p class="hint">마친 날을 비워 두면 여행 중으로 남습니다.</p>':'<p class="hint">그 기간에 등록한 내 장소와 이동 기록이 날짜별로 자동으로 담깁니다. 사진에서 장소 찾기로 들른 곳을 더 채울 수 있습니다.</p>'}
-    <div class="btns end"><button class="btn" data-tact="${t?'editcancel':'close'}" data-id="${t?esc(t.id):''}">취소</button><button class="btn primary" data-tact="${t?'editsave':'pastsave'}" data-id="${t?esc(t.id):''}">저장</button></div>`);
+    <label>제목 <small class="opt">비워 두면 자동</small><input id="tr-title" value="${t&&!t.titleAuto?esc(t.title):''}" placeholder="${t?esc(t.title):'첫 숙소가 있는 도시로 자동 (예: 뉴욕 여행)'}"></label>
+    <label>나라 <small class="opt">비워 두면 자동</small><input id="tr-ct" value="${t?esc((t.countries||[]).join(', ')):''}" placeholder="담긴 장소로 자동 (직접 쓸 때: 일본, 대만)"></label>
+    ${t&&!t.end?'<p class="hint">마친 날을 비워 두면 여행 중으로 남습니다.</p>':'<p class="hint">그 기간에 저장한 내 장소와 트레킹 기록이 날짜별로 자동으로 담깁니다. 사진에서 장소 찾기로 들른 곳을 더 채울 수 있습니다.</p>'}
+    <div class="btns end"><button class="btn" data-tact="${t?'editcancel':'pastcancel'}" data-id="${t?esc(t.id):''}">취소</button><button class="btn primary" data-tact="${t?'editsave':'pastsave'}" data-id="${t?esc(t.id):''}">저장</button></div>`);
 }
 
 /* 버튼 처리 */
@@ -3739,10 +3745,11 @@ async function tripAct(e){
   if(a==='asklater'){S.settings.tripAskAt=Date.now();save();closeSheet()}
   else if(a==='tstart'){closeSheet();const n=tripStart({local:b.dataset.local==='1'||(b.dataset.src!=='ask'&&!(me&&airportAt(me)))});S.settings.recMode='trip';save();go(3);renderTripPane();toast(`‘${n.title}’ 여행 기록을 시작했습니다.`)}
   else if(a==='endlater'){S.settings.tripEndAskAt=Date.now();save();closeSheet()}
-  else if(a==='tend'&&t){if(b.dataset.ok||confirm(`‘${t.title}’ 여행을 마칠까요?`)){tripEnd(t);closeSheet();S.settings.recMode='trip';save();go(3);renderTripPane()}}
+  else if(a==='tend'&&t){if(b.dataset.ok||confirm(tripEmpty(t)?`‘${t.title}’ 여행을 마칠까요?\n아직 담긴 곳이 없어서 마치면 이 여행은 저장되지 않습니다.`:`‘${t.title}’ 여행을 마칠까요?`)){tripEnd(t);closeSheet();S.settings.recMode='trip';save();go(3);renderTripPane()}}
   else if(a==='open'&&t)openTrip(t.id);
   else if(a==='here'&&t){toast('지금 위치 주변을 찾는 중…');try{const m=await locate();const s=await tripCollect(m,'open',Date.now(),t);toast(s?`‘${s.name}’을(를) 담았습니다.`:'주변에서 숙소·관광지·식당을 찾지 못했습니다. 내 장소로 직접 등록해도 여행에 담깁니다.')}catch(err){locFail()}}
   else if(a==='tpast')openTripEdit(null);
+  else if(a==='pastcancel')closeSheet();
   else if(a==='pastsave'){
     const s=$('#tr-s').value, en=$('#tr-e').value;if(!s||!en||en<s){toast('시작일과 마친 날을 확인하세요.');return}
     const title=$('#tr-title').value.trim();
