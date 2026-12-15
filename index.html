@@ -106,9 +106,9 @@ h3{font-size:14px;color:var(--muted);font-weight:600;margin:20px 0 8px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 13px;font-size:14px;cursor:pointer;white-space:nowrap}
 .chip[aria-pressed="true"]{background:color-mix(in srgb,var(--pine) 12%,var(--card));color:var(--pine);border:1.5px solid var(--pine);font-weight:700}
-html[data-theme="dark"] .chip[aria-pressed="true"]{background:rgba(111,182,245,.14);color:#d4e8fc;border-color:#6FB6F5}
+html[data-theme="dark"] .chip[aria-pressed="true"]{background:color-mix(in srgb,#6FB6F5 18%,var(--card));color:#d4e8fc;border-color:#6FB6F5}
 .btn.soft{background:color-mix(in srgb,var(--pine) 10%,var(--card));color:var(--pine);border:1.5px solid var(--pine);font-weight:700}
-html[data-theme="dark"] .btn.soft{background:rgba(111,182,245,.12);color:#d4e8fc;border-color:#6FB6F5}
+html[data-theme="dark"] .btn.soft{background:color-mix(in srgb,#6FB6F5 18%,var(--card));color:#d4e8fc;border-color:#6FB6F5}
 .seg{display:inline-flex;background:var(--line);border-radius:10px;padding:3px;gap:2px}
 .seg button{border:0;background:none;border-radius:8px;padding:6px 12px;font-size:14px;cursor:pointer;color:var(--muted)}
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
@@ -327,7 +327,7 @@ html[data-theme="dark"] #recType{background:#081120;border-color:#2C4A72}
 #recType button{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:4px;padding:7px 0;font-size:13.5px;border-radius:10px}
 #recType button{border:1.5px solid transparent}
 #recType button[aria-pressed="true"]{background:color-mix(in srgb,var(--pine) 12%,var(--card));color:var(--pine);font-weight:700;border-color:var(--pine);box-shadow:none}
-html[data-theme="dark"] #recType button[aria-pressed="true"]{background:rgba(111,182,245,.14);color:#d4e8fc;border-color:#6FB6F5}
+html[data-theme="dark"] #recType button[aria-pressed="true"]{background:color-mix(in srgb,#6FB6F5 18%,var(--card));color:#d4e8fc;border-color:#6FB6F5}
 #recType .sgi{width:18px;height:18px;flex:none}
 .tab-app{width:25px;height:25px;border-radius:7px;opacity:.92}
 #tabs button[aria-current="page"] .tab-app{opacity:1;filter:none;box-shadow:0 0 0 2px var(--pine)}
@@ -655,7 +655,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v75 (2026.12.14)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v76 (2026.12.14)</span></div>
             </div>
           </div>
 
