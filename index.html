@@ -220,6 +220,11 @@ html[data-theme="dark"] .shi{color:#6FB6F5}
 .ph-cam{font-size:12px;opacity:.85;font-weight:400;color:var(--pine)}
 .ti-a .xbtn[data-tact=hide],.ti-a .xbtn[data-tact=stopdel]{margin-left:6px;opacity:.7}
 .xbtn.ph-pb{width:auto;padding:0 8px;font-size:12px;color:var(--pine)}
+.ti[data-kd]{--kc:transparent}
+.ti[data-kd=hotel]{--kc:#B9A2FF}.ti[data-kd=food]{--kc:#FF8E72}.ti[data-kd=cafe]{--kc:#E0A458}.ti[data-kd=sight]{--kc:#4FB8D8}
+.ti[data-kd] .ti-ic{background:color-mix(in srgb,var(--kc) 16%,var(--card));border-color:color-mix(in srgb,var(--kc) 45%,var(--line))}
+.ti[data-kd]{box-shadow:inset 3px 0 0 color-mix(in srgb,var(--kc) 70%,transparent);padding-left:9px}
+.tnight[data-kd] .ti-ic{background:none}
 .tgone{margin:18px 0 6px;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
 .tgone summary{cursor:pointer;color:var(--muted);font-size:14px}
 .ti-ph{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:2px 0 12px 40px}
@@ -689,7 +694,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v80 (2026.12.14)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v81 (2026.12.14)</span></div>
             </div>
           </div>
 
@@ -2966,6 +2971,9 @@ S.trips=S.trips||[];
 const AIRPORTS=[['인천공항',37.4602,126.4407,4500],['김포공항',37.5583,126.7906,2500],['김해공항',35.1795,128.9382,2500],['제주공항',33.5113,126.4930,2500],
   ['대구공항',35.8941,128.6589,2000],['청주공항',36.7166,127.4991,2000],['무안공항',34.9914,126.3828,2000],['양양공항',38.0613,128.6692,2000]];
 const KIND={hotel:['🏨','숙소'],food:['🍽️','식당'],cafe:['☕','카페'],sight:['🏛️','관광지'],etc:['📍','장소']};
+// 내 장소의 종류(색 구분용): 숙소·식당·카페·관광지
+function placeKind(p){if(isLodge(p))return 'hotel';const n=cat(p.cat).name||'';
+  return /카페|커피|디저트|베이커리/.test(n)?'cafe':/맛집|식당|음식|레스토랑|술집|바$/.test(n)?'food':/관광|명소|절경|전망|박물관|공원|사찰|해변/.test(n)?'sight':'etc'}
 const DAY=86400000;
 const dayKey=ms=>new Date(ms).toLocaleDateString('sv-SE');
 const day0=ms=>{const d=new Date(ms);d.setHours(0,0,0,0);return d.getTime()};
@@ -3353,12 +3361,12 @@ function openTrip(id,keepDay,restoring){
   const st=tripStats(t), items=tripItems(t), NT=tripNights(t), cts=tripCountries(t);
   const days=Array.from({length:st.days},(_,i)=>i+1);
   const rowOf=i=>{
-    if(i.k==='night'){return `<div class="ti tnight"><span class="ti-ic">🌙</span><span class="ti-b"><b>${esc(i.h.name)}</b><small>이 날 숙소 · ${i.n}박째</small></span></div>`}
+    if(i.k==='night'){return `<div class="ti tnight" data-kd="hotel"><span class="ti-ic">🌙</span><span class="ti-b"><b>${esc(i.h.name)}</b><small>이 날 숙소 · ${i.n}박째</small></span></div>`}
     if(i.k==='stop'&&i.s.pending){const [ic,lb]=KIND[i.s.kind]||KIND.etc;return `<div class="ti tpend"><span class="ti-ic">${ic}</span><span class="ti-b"><b>${esc(i.s.name)}</b><small>${hm(i.at)} · ${lb} · 휴게소·주유소 근처 · 들르셨나요?</small></span>
       <span class="ti-a"><button class="btn small" data-tact="stopok" data-id="${esc(i.s.id)}">담기</button><button class="btn small" data-tact="stopdel" data-id="${esc(i.s.id)}">빼기</button></span></div>`}
-    if(i.k==='stop'){const [ic,lb]=KIND[i.s.kind]||KIND.etc, nt=i.s.kind==='hotel'?nightsTxt(NT.runs['s:'+i.s.id]):'';return `<div class="ti"><span class="ti-ic">${ic}</span>${NAT?`<button class="ti-b" data-tact="sph" data-k="s" data-id="${esc(i.s.id)}">`:'<span class="ti-b">'}<b>${esc(i.s.name)}${NAT?` <span class="ph-cam" data-phc="s:${esc(i.s.id)}">${phMark('s:'+i.s.id,t)}</span>`:''}</b><small>${hm(i.at)} · ${lb}${nt?' · '+nt:''} · 자동${i.s.src==='photo'?' (사진)':i.s.src==='stay'?' (머문 곳)':''}</small>${NAT?'</button>':'</span>'}
+    if(i.k==='stop'){const [ic,lb]=KIND[i.s.kind]||KIND.etc, nt=i.s.kind==='hotel'?nightsTxt(NT.runs['s:'+i.s.id]):'';return `<div class="ti" data-kd="${esc(i.s.kind||'etc')}"><span class="ti-ic">${ic}</span>${NAT?`<button class="ti-b" data-tact="sph" data-k="s" data-id="${esc(i.s.id)}">`:'<span class="ti-b">'}<b>${esc(i.s.name)}${NAT?` <span class="ph-cam" data-phc="s:${esc(i.s.id)}">${phMark('s:'+i.s.id,t)}</span>`:''}</b><small>${hm(i.at)} · ${lb}${nt?' · '+nt:''} · 자동${i.s.src==='photo'?' (사진)':i.s.src==='stay'?' (머문 곳)':''}</small>${NAT?'</button>':'</span>'}
       <span class="ti-a">${i.s.kind==='hotel'?`<button class="btn small" data-book="hotel" data-q="${esc(i.s.name+' '+(tripCity(t)||''))}">예약</button>`:''}<button class="btn small" data-tact="stop2place" data-id="${esc(i.s.id)}">내 장소로</button><button class="xbtn" data-tact="stopdel" data-id="${esc(i.s.id)}" aria-label="빼기">×</button></span></div>${phBox('s',i.s.id)}`}
-    if(i.k==='place'){const c=cat(i.p.cat);return `<div class="ti"><span class="ti-ic">${esc(c.emoji)}</span><button class="ti-b" data-tact="popen" data-id="${esc(i.p.id)}"><b>${esc(i.p.name)}</b><small>${i.p.visited&&dayKey(i.p.createdAt||0)!==i.p.visited?'':hm(i.at)+' · '}${esc(c.name)}${NT.runs['p:'+i.p.id]?' · '+nightsTxt(NT.runs['p:'+i.p.id]):''} · 내 장소</small></button>
+    if(i.k==='place'){const c=cat(i.p.cat);return `<div class="ti" data-kd="${placeKind(i.p)}"><span class="ti-ic">${esc(c.emoji)}</span><button class="ti-b" data-tact="popen" data-id="${esc(i.p.id)}"><b>${esc(i.p.name)}</b><small>${i.p.visited&&dayKey(i.p.createdAt||0)!==i.p.visited?'':hm(i.at)+' · '}${esc(c.name)}${NT.runs['p:'+i.p.id]?' · '+nightsTxt(NT.runs['p:'+i.p.id]):''} · 내 장소</small></button>
       <span class="ti-a">${(isLodge(i.p)||NT.runs['p:'+i.p.id])?`<button class="btn small" data-book="hotel" data-q="${esc(i.p.name+' '+(lodgeCity(i.p)||tripCity(t)||''))}">예약</button>`:''}${NAT?`<button class="xbtn ph-pb" data-tact="sph" data-k="p" data-id="${esc(i.p.id)}" data-at="${i.at||0}" data-phc="p:${esc(i.p.id)}" aria-label="그때 찍은 사진"${phMark('p:'+i.p.id,t)?'':' hidden'}>${phMark('p:'+i.p.id,t)}</button>`:''}<button class="xbtn" data-tact="hide" data-id="p:${esc(i.p.id)}" aria-label="이 여행에서 빼기">×</button></span></div>${phBox('p',i.p.id)}`}
     if(i.k==='track'){const x=i.x;return `<div class="ti"><span class="ti-ic">${{walk:'🚶',run:'🏃',trek:'🥾',bike:'🚴'}[x.type]||'📈'}</span><button class="ti-b" data-tact="topen" data-id="${esc(x.id)}"><b>${esc(RTYPES[x.type]||'기록')} ${fmtKm(x.dist)}km</b><small>${hm(i.at)} · ${durShort(x.dur)}${x.type!=='bike'?' · '+stepTxt(x)+'걸음':''}</small></button>
       <span class="ti-a"><button class="xbtn" data-tact="hide" data-id="t:${esc(x.id)}" aria-label="이 여행에서 빼기">×</button></span></div>`}
@@ -3885,6 +3893,7 @@ async function phToggle(k,id,t,atHint){
     }catch(err){box.innerHTML='<p class="hint">사진을 읽지 못했습니다.</p>';return}
   }
   const c=PHC[key];
+  {const sc=t&&PHS[t.id];if(sc&&!sc.noPerm&&c.list.length&&!sc.cnt[key]){sc.cnt[key]=c.list.length;phPaint(t)}}
   let why='';
   if(!c.list.length){
     if(!c.total)why=`${md(c.at)} 전후로 폰에 찍힌 사진이 없습니다.`;
@@ -3918,17 +3927,17 @@ const PHS={};
 function phRadius(k,o){const kind=k==='s'?o.kind:(isLodge(o)?'hotel':'');return kind==='sight'?400:kind==='hotel'?200:250}
 function phMark(key,t){
   const sc=t&&PHS[t.id];if(!sc)return '';if(sc.noPerm)return '📷';
-  const n=sc.cnt[key]||0;return n?`📷${n}`:'';
+  if(!(key in sc.cnt)){const [k,id]=[key[0],key.slice(2)];
+    const o=k==='s'?(t.stops.find(x=>x.id===id)||(t.gone||[]).find(x=>x.id===id)):S.places.find(x=>x.id===id);
+    sc.cnt[key]=o?sc.geo.filter(g=>dist(g,o)<=phRadius(k,o)).length:0}
+  const n=sc.cnt[key];return n?`📷${n}`:'';
 }
 async function phScan(t,force){
   const sc=PHS[t.id];if(!force&&sc&&(t.end||Date.now()-sc.at<600000))return phPaint(t);
   const p=await NAT.call('perms').catch(()=>({}));
-  if(!p.photos||!p.mediaLocation){PHS[t.id]={at:Date.now(),noPerm:true,cnt:{}};return phPaint(t)}
+  if(!p.photos||!p.mediaLocation){PHS[t.id]={at:Date.now(),noPerm:true,cnt:{},geo:[]};return phPaint(t)}
   let r;try{r=await NAT.call('photos',{from:t.start,to:tEnd(t)})}catch(e){return}
-  const geo=(r.list||[]).filter(g=>isFinite(g.lat)), cnt={};
-  t.stops.forEach(s=>{const rr=phRadius('s',s);cnt['s:'+s.id]=geo.filter(g=>dist(g,s)<=rr).length});
-  tripPlaces(t).forEach(pl=>{const rr=phRadius('p',pl);cnt['p:'+pl.id]=geo.filter(g=>dist(g,pl)<=rr).length});
-  PHS[t.id]={at:Date.now(),cnt};phPaint(t);
+  PHS[t.id]={at:Date.now(),cnt:{},geo:(r.list||[]).filter(g=>isFinite(g.lat))};phPaint(t);
 }
 function phPaint(t){
   if(curTrip!==t.id||!sheetOpen)return;
