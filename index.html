@@ -424,18 +424,18 @@ button.ti-b{cursor:pointer}
 .stp{font-size:13px;font-weight:600;color:var(--pine);white-space:nowrap}
 .act-chip .sgi{width:18px;height:18px;vertical-align:-4px;margin-right:4px}
 .nm .stp{margin-left:8px;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;vertical-align:1px}
-.rec-startrow{display:grid;grid-template-columns:70px 136px 1fr;align-items:center;gap:10px}
+.rec-startrow{display:grid;grid-template-columns:1fr 136px 1fr;align-items:center;gap:10px}
 .rec-startrow .rec-start{margin:14px 0 8px;width:136px;height:136px}
 .rec-mt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:12.5px;color:var(--muted);line-height:1.35;opacity:.8}
 .rec-mt b{color:var(--muted);font-size:14.5px;font-weight:700}
 /* 최근 7일 걸음: 오늘이 맨 위. 테두리만 있는 막대 안에 걸음 수, 1만·2만 걸음 점선 (2만은 오른쪽 끝에서 조금 안쪽) */
 .wk{display:flex;flex-direction:column;gap:3px;font-size:10.5px;color:var(--muted);opacity:.85;min-width:0}
 .wk .cap{font-size:10px;margin-bottom:1px;white-space:nowrap}
-.wk .r{display:grid;grid-template-columns:22px 1fr;align-items:center;gap:3px;height:16px}
+.wk .r{display:grid;grid-template-columns:24px 1fr;align-items:center;gap:3px;height:16px}
 .wk .d{white-space:nowrap}
 .wk .tr{position:relative;height:14px}
 .wk .tr::before,.wk .tr::after{content:'';position:absolute;top:-2px;bottom:-2px;border-left:1px dashed color-mix(in srgb,var(--muted) 55%,transparent)}
-.wk .tr::before{left:56.7%}.wk .tr::after{left:85%}
+.wk .tr::before{left:66.7%}.wk .tr::after{left:auto;right:0}
 .wk .lab{height:11px}.wk .lab::before,.wk .lab::after{display:none}
 .wk .lab i{position:absolute;top:0;transform:translateX(-50%);font-style:normal;font-size:9px;line-height:11px;opacity:.85;white-space:nowrap}
 .wk .bx{position:absolute;left:0;top:0;bottom:0;border:1px solid color-mix(in srgb,var(--pine) 60%,var(--muted));border-left:0;border-radius:0 3px 3px 0;box-sizing:border-box;min-width:2px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--pine) 38%,transparent))}
@@ -715,7 +715,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v87 (2026.12.14)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v88 (2026.12.14)</span></div>
             </div>
           </div>
 
@@ -1910,7 +1910,7 @@ function weekHTML(r){
   if(!r)return '';
   if(!r.ok)return `<div class="wk"><div class="cap">최근 7일 걸음</div><p class="no">걸음 수를 보려면<br><button data-wkperm>신체 활동 권한 허용</button></p></div>`;
   const wd='일월화수목금토';
-  return `<div class="wk"><div class="cap">최근 7일 걸음</div><div class="r"><span class="d"></span><span class="tr lab"><i style="left:56.7%">1만</i><i style="left:85%">1.5만</i></span></div>${r.days.map((d,i)=>{const n=d.n||0,w=Math.min(100,n/15000*85);
+  return `<div class="wk"><div class="cap">최근 7일 걸음</div><div class="r"><span class="d"></span><span class="tr lab"><i style="left:66.7%;transform:translateX(calc(-100% - 2px))">1만</i><i style="left:100%;transform:translateX(calc(-100% - 2px))">1.5만</i></span></div>${r.days.map((d,i)=>{const n=d.n||0,w=Math.min(100,n/15000*100);
     return `<div class="r${i?'':' t'}"><span class="d">${i?wd[new Date(d.t).getDay()]:'오늘'}</span><span class="tr">${d.has||n?`${n?`<span class="bx" style="width:${w.toFixed(1)}%"></span>`:''}<span class="n">${n.toLocaleString()}</span>`:''}</span></div>`}).join('')}</div>`;
 }
 async function weekSteps(force){
