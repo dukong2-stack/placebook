@@ -292,6 +292,7 @@ public class PlacebookPlugin extends Plugin {
         SharedPreferences.Editor ed = Store.p(getContext()).edit();
         ed.putString("airports", list.toString());
         ed.putBoolean("tripAsk", call.getBoolean("ask", true));
+        ed.putBoolean("tripAskLocal", call.getBoolean("askLocal", true));
         boolean on = call.getBoolean("tripOn", false);
         // 해외 다녀옴: 웹앱이 아는 것 + 서비스가 앱 없이 알아낸 것 (여행이 끝나면 지움)
         boolean abroad = on && (call.getBoolean("abroad", false) || Store.p(getContext()).getBoolean("tripAbroad", false));
@@ -506,7 +507,7 @@ public class PlacebookPlugin extends Plugin {
     @PluginMethod
     public void setHome(PluginCall call) {
         Store.p(getContext()).edit().putFloat("homeLat", call.getDouble("lat", 0.0).floatValue())
-            .putFloat("homeLng", call.getDouble("lng", 0.0).floatValue()).putBoolean("homeOK", true).apply();
+            .putFloat("homeLng", call.getDouble("lng", 0.0).floatValue()).putBoolean("homeOK", true).remove("homeGroup").apply();
         call.resolve();
     }
 

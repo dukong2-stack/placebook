@@ -15,8 +15,10 @@ import java.util.Locale;
  * 국내 여행 자동 기록을 위한 '집' 위치와 시작·종료 묻기.
  *  - 약 1시간마다(StepLog 알람) 폰이 이미 알고 있는 마지막 위치만 읽음 (GPS를 새로 켜지 않아 배터리 거의 안 씀).
  *  - 새벽 1~5시 위치를 모아, 서로 1.5km 안에 가장 많이 모인 곳을 '집 후보'로 둠. 사용자가 앱에서 확인해야 집으로 확정됨.
- *  - 여행 중이 아닐 때, 집에서 30km 넘게 떨어진 곳이면서 서울·경기가 아니고 도심(동)이 아닌 곳(읍·면)에
- *    두 번 연속(약 1시간 이상) 있으면 여행 기록을 시작할지 물음 (12시간에 한 번까지). 출퇴근·출장으로 묻지 않게 하려는 것.
+ *  - 여행 중이 아닐 때, 집에서 30km 넘게 떨어진 곳이면서 집의 생활권(수도권=서울·경기·인천, 부울경=부산·울산·경남,
+ *    그 밖은 집이 있는 시·도) 밖이고 도심(동)이 아닌 곳(읍·면)에 두 번 연속(약 1시간 이상) 있으면 여행 기록을 시작할지 물음.
+ *  - 새벽(1~5시)에 집에서 30km 넘게 떨어져 있었으면(집이 아닌 곳에서 잠) 아침에 지역과 상관없이 물음.
+ *  - 묻기는 12시간에 한 번까지. 출퇴근·출장으로 자꾸 묻지 않게 하려는 것.
  *  - 국내 여행 중 집 3km 안으로 돌아오면 마칠지 물음 (TrackService가 부름).
  */
 public class Home {
@@ -57,11 +59,23 @@ public class Home {
         double[] hm = get(c);
         if (hm == null || !Diag.inKorea(lat, lng)) return;
         float d = dist(hm[0], hm[1], lat, lng);
+        String today = StepLog.day(now);
+        // 집이 아닌 곳에서 잠: 새벽에 멀리 있었으면 표시해 두고, 아침(6시~)에 물음
+        if (h >= 1 && h <= 5 && d > AWAY_M) s.edit().putString("nightAway", today).apply();
+        if (h >= 6 && today.equals(s.getString("nightAway", "")) && !today.equals(s.getString("nightAsked", ""))
+                && s.getBoolean("tripAskLocal", true) && now - s.getLong("askLocalAt", 0) >= 12 * 3600_000L) {
+            s.edit().putString("nightAsked", today).putLong("askLocalAt", now).apply();
+            Diag.log(c, "집이 아닌 곳에서 잠 → 국내 여행 시작 물음");
+            GeoReceiver.askTrip(c, "🧳 어젯밤 집이 아닌 곳에서 주무셨네요",
+                "여행 중이신가요? 여행 기록을 시작하면 머문 숙소·관광지·식당을 자동으로 모으고, 집 근처로 돌아오면 마칠지 물어봅니다.",
+                "여행 시작", "tripstartlocal", "아니요");
+            return;
+        }
         String[] ar = d > AWAY_M ? area(c, lat, lng) : null;     // [시·도, 시·군, 주소 전체]
-        boolean far = ar != null && !ar[0].isEmpty() && !ar[0].startsWith("서울") && !ar[0].startsWith("경기") && rural(ar[2]);
+        boolean far = ar != null && !ar[0].isEmpty() && !group(ar[0]).equals(homeGroup(c, hm)) && rural(ar[2]);
         int n = far ? s.getInt("awayN", 0) + 1 : 0;
         s.edit().putInt("awayN", n).apply();
-        if (n < 2 || !s.getBoolean("tripAsk", true) || now - s.getLong("askLocalAt", 0) < 12 * 3600_000L) return;
+        if (n < 2 || !s.getBoolean("tripAskLocal", true) || now - s.getLong("askLocalAt", 0) < 12 * 3600_000L) return;
         s.edit().putLong("askLocalAt", now).apply();
         String where = ar[1].isEmpty() ? ar[0] : ar[1];
         Diag.log(c, "집에서 " + Math.round(d / 1000) + "km 떨어진 곳에 1시간 넘게 머묾 → 국내 여행 시작 물음");
@@ -73,7 +87,7 @@ public class Home {
     /** 국내 여행 중 위치: 집 근처로 돌아왔으면 마칠지 묻기 */
     static void onTripPoint(Context c, double lat, double lng, long t) {
         SharedPreferences s = Store.p(c);
-        if (s.getBoolean("tripAbroad", false) || !s.getBoolean("tripAsk", true)) return;
+        if (s.getBoolean("tripAbroad", false) || !s.getBoolean("tripAskLocal", true)) return;
         double[] hm = get(c);
         if (hm == null || dist(hm[0], hm[1], lat, lng) > BACK_M) return;
         if (t - s.getLong("tripOnAt", t) < 3 * 3600_000L) return;          // 막 시작한 여행은 묻지 않음
@@ -121,6 +135,36 @@ public class Home {
             }
         } catch (Exception ignored) {}
         return null;
+    }
+
+    /** 시·도 짧은 이름 (서울특별시→서울, 전북특별자치도→전북 …) */
+    static String sido(String n) {
+        if (n == null) return "";
+        String[][] m = { {"서울","서울"},{"부산","부산"},{"대구","대구"},{"인천","인천"},{"광주","광주"},{"대전","대전"},{"울산","울산"},{"세종","세종"},
+            {"경기","경기"},{"강원","강원"},{"충청북","충북"},{"충북","충북"},{"충청남","충남"},{"충남","충남"},{"전라북","전북"},{"전북","전북"},
+            {"전라남","전남"},{"전남","전남"},{"경상북","경북"},{"경북","경북"},{"경상남","경남"},{"경남","경남"},{"제주","제주"} };
+        for (String[] x : m) if (n.startsWith(x[0])) return x[1];
+        return n;
+    }
+
+    /** 생활권: 수도권(서울·경기·인천), 부울경(부산·울산·경남), 그 밖은 시·도 그대로 */
+    static String group(String n) {
+        String k = sido(n);
+        if (k.equals("서울") || k.equals("경기") || k.equals("인천")) return "수도권";
+        if (k.equals("부산") || k.equals("울산") || k.equals("경남")) return "부울경";
+        return k;
+    }
+
+    /** 집의 생활권 (한 번 알아내면 저장) */
+    static String homeGroup(Context c, double[] hm) {
+        SharedPreferences s = Store.p(c);
+        String g = s.getString("homeGroup", "");
+        if (!g.isEmpty()) return g;
+        String[] a = area(c, hm[0], hm[1]);
+        if (a == null || a[0].isEmpty()) return "?";
+        g = group(a[0]);
+        s.edit().putString("homeGroup", g).apply();
+        return g;
     }
 
     /** 도심(동)이 아닌 곳: 주소에 읍·면이 있음 */
