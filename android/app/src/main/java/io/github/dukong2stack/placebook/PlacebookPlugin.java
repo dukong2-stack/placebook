@@ -60,6 +60,7 @@ public class PlacebookPlugin extends Plugin {
     @Override
     public void load() {
         inst = new WeakReference<>(this);
+        StepLog.schedule(getContext());
     }
 
     /** 서비스·알림 쪽에서 웹앱에 "새 내용 있음"을 알림 (0.8초에 한 번까지) */
@@ -484,6 +485,34 @@ public class PlacebookPlugin extends Plugin {
         });
     }
 
+
+
+    /* ---------- 최근 7일 걸음 (오늘부터 거꾸로) ---------- */
+    @PluginMethod
+    public void stepsWeek(PluginCall call) {
+        final Context c = getContext();
+        StepLog.schedule(c);
+        StepLog.sample(c, () -> {
+            SharedPreferences s = StepLog.sp(c);
+            JSArray a = new JSArray();
+            long now = System.currentTimeMillis();
+            for (int i = 0; i < 7; i++) {
+                long t = StepLog.dayStart(now) - i * 86400000L + 3600000L;
+                String d = StepLog.day(t);
+                JSObject o = new JSObject();
+                o.put("d", d);
+                o.put("t", t);
+                o.put("n", s.getInt("d" + d, 0));
+                o.put("has", s.contains("d" + d) || (s.contains("since") && d.compareTo(s.getString("since", "9")) >= 0));
+                a.put(o);
+            }
+            JSObject r = new JSObject();
+            r.put("days", a);
+            r.put("ok", StepLog.allowed(c));
+            r.put("since", s.getString("since", ""));
+            call.resolve(r);
+        });
+    }
 
     /* ---------- 머문 곳에서 찍은 사진: 그 시간대·그 위치(반경 r m) 사진의 작은 그림 ---------- */
     @PluginMethod

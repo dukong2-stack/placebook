@@ -422,6 +422,27 @@ button.ti-b{cursor:pointer}
 .trk-loc svg{flex:none;color:var(--pine)}
 .trk-side{flex:none;align-self:stretch;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;gap:6px}
 .stp{font-size:13px;font-weight:600;color:var(--pine);white-space:nowrap}
+.act-chip .sgi{width:18px;height:18px;vertical-align:-4px;margin-right:4px}
+.nm .stp{margin-left:8px;font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;vertical-align:1px}
+.rec-startrow{display:grid;grid-template-columns:70px 136px 1fr;align-items:center;gap:10px}
+.rec-startrow .rec-start{margin:14px 0 8px;width:136px;height:136px}
+.rec-mt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:12.5px;color:var(--muted);line-height:1.35;opacity:.8}
+.rec-mt b{color:var(--muted);font-size:14.5px;font-weight:700}
+/* 최근 7일 걸음: 오늘이 맨 위. 테두리만 있는 막대 안에 걸음 수, 1만·2만 걸음 점선 (2만은 오른쪽 끝에서 조금 안쪽) */
+.wk{display:flex;flex-direction:column;gap:3px;font-size:10.5px;color:var(--muted);opacity:.85;min-width:0}
+.wk .cap{font-size:10px;margin-bottom:1px;white-space:nowrap}
+.wk .r{display:grid;grid-template-columns:22px 1fr;align-items:center;gap:3px;height:16px}
+.wk .d{white-space:nowrap}
+.wk .tr{position:relative;height:14px}
+.wk .tr::before,.wk .tr::after{content:'';position:absolute;top:-2px;bottom:-2px;border-left:1px dashed color-mix(in srgb,var(--muted) 55%,transparent)}
+.wk .tr::before{left:56.7%}.wk .tr::after{left:85%}
+.wk .lab{height:11px}.wk .lab::before,.wk .lab::after{display:none}
+.wk .lab i{position:absolute;top:0;transform:translateX(-50%);font-style:normal;font-size:9px;line-height:11px;opacity:.85;white-space:nowrap}
+.wk .bx{position:absolute;left:0;top:0;bottom:0;border:1px solid color-mix(in srgb,var(--pine) 60%,var(--muted));border-left:0;border-radius:0 3px 3px 0;box-sizing:border-box;min-width:2px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--pine) 38%,transparent))}
+.wk .n{position:absolute;left:3px;top:0;line-height:14px;white-space:nowrap;font-variant-numeric:tabular-nums;font-size:10px}
+.wk .r.t{color:var(--ink)}.wk .r.t .bx{border-color:var(--pine);border-width:1.5px;border-left:0;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--pine) 55%,transparent))}
+.wk .no{font-size:10.5px;line-height:1.4}
+.wk .no button{border:0;background:none;color:var(--pine);padding:0;font-size:10.5px;text-decoration:underline;cursor:pointer}
 .stp small{font-size:11px;font-weight:400;color:var(--muted);margin-left:2px}
 .trk .meta{flex-wrap:nowrap;overflow:hidden;white-space:nowrap;gap:4px}
 .trk .trk-map{width:64px;height:48px}
@@ -624,12 +645,11 @@ button.ti-b{cursor:pointer}
             <input type="file" id="tripPhIn" accept="image/*" multiple hidden><input type="file" id="epPhIn" accept="image/*" multiple hidden>
             <div id="trkPane">
             <div class="seg full" id="recType"><button data-v="trek"><svg class="sgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.3" r="1.7"/><path d="M11.5 7.6 10 14l2.6 2.6.9 4.6M10 14l-2 7M11.4 8.6l3.1 2.4M8.6 8.4 7.4 12.4l2.3.8M16.6 10.2 18 21"/></svg>트레킹</button><button data-v="walk"><svg class="sgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4.3" r="1.7"/><path d="M12.6 7.6 11 14l2.8 2.8.9 4.4M11 14l-2.6 7M12.3 9.2 9.4 11.6l-.6 2.6M12.6 9.4l2.4 2.6 2.4.6"/></svg>걷기</button><button data-v="run"><svg class="sgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="15.5" cy="4.3" r="1.7"/><path d="M14.4 7.7 12.6 13l3.2 2.6-1.3 5.4M12.6 13l-2.4 3.4H6M14.2 8.2 10.8 8.6 8.6 11.4M14.6 9.2l1.8 2.6 3 .4"/></svg>조깅</button><button data-v="bike"><svg class="sgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.8" cy="16.6" r="3.6"/><circle cx="18.2" cy="16.6" r="3.6"/><path d="M5.8 16.6 9.6 9.6h6.2M9.6 9.6l3.3 7h-7.1M15.8 9.6l2.4 7M12.9 16.6l2.9-7M14.3 6.8h3M8.2 7.6h3"/></svg>자전거</button></div>
-            <button class="rec-start" data-act="recstart"><span>시작</span></button>
+            <div class="rec-startrow"><div id="recMonth"></div><button class="rec-start" data-act="recstart"><span>시작</span></button><div class="rec-sp" id="recWeek"></div></div>
             <p class="hint web-only">기록 중에도 다른 탭(지도, 목록 등)은 마음대로 써도 계속 기록됩니다. 화면은 꺼지지 않게 잡아 둡니다. 다만 화면을 끄거나 다른 앱으로 가면 그동안은 기록되지 않습니다. 다른 앱을 써야 하면 이 앱을 분할 화면이나 팝업 화면으로 띄워 두면 계속 기록됩니다.</p>
-            <div id="recMonth"></div>
             <div class="rec-tools" id="recTools" hidden>
-              <div class="seg" id="recSort"><button data-v="recent">최신순</button><button data-v="near">가까운 순</button><button data-v="area">지역별</button></div>
-              <button class="btn small" data-act="recmap">지도로 전체 보기</button>
+              <div class="seg" id="recSort"><button data-v="recent">최신순</button><button data-v="type">활동별</button><button data-v="area">지역별</button></div>
+              <button class="btn" data-act="recmap">🗺 전체 지도</button>
             </div>
             <div class="chips" id="recArea" hidden></div>
             <div id="recList"></div>
@@ -695,7 +715,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v82 (2026.12.14)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v87 (2026.12.14)</span></div>
             </div>
           </div>
 
@@ -1878,34 +1898,76 @@ function locTxt(t){
 }
 // 걸음 수 (예전 기록은 거리로 추정해서 '약'을 붙임)
 function stepTxt(t){return t.steps!=null?t.steps.toLocaleString():'약 '+(stepsOf(t.type,t.dist)||0).toLocaleString()}
-$('#recArea').addEventListener('click',e=>{const b=e.target.closest('[data-rar]');if(!b)return;S.settings.recAr=b.dataset.rar;save();renderRecList()});
+$('#recArea').addEventListener('click',e=>{const a=e.target.closest('[data-ract]');if(a){S.settings.recAct=a.dataset.ract;save();renderRecList();return}
+  const b=e.target.closest('[data-rar]');if(!b)return;S.settings.recAr=b.dataset.rar;save();renderRecList()});
+// 시·도 이름 짧게 (서울특별시→서울, 경기도→경기, 충청북도→충북 …), 해외는 그대로
+function SIDO(n){n=n||'';const m={'서울특별시':'서울','부산광역시':'부산','대구광역시':'대구','인천광역시':'인천','광주광역시':'광주','대전광역시':'대전','울산광역시':'울산','세종특별자치시':'세종','경기도':'경기','강원도':'강원','강원특별자치도':'강원','충청북도':'충북','충청남도':'충남','전라북도':'전북','전북특별자치도':'전북','전라남도':'전남','경상북도':'경북','경상남도':'경남','제주특별자치도':'제주','제주도':'제주'};
+  return m[n]||n.replace(/(특별자치시|특별자치도|특별시|광역시)$/,'')}
+
+// 시작 버튼 오른쪽: 최근 7일 걸음 (안드로이드 앱에서만, 1분에 한 번까지 새로 읽음)
+let WK={at:0,r:null,busy:false};
+function weekHTML(r){
+  if(!r)return '';
+  if(!r.ok)return `<div class="wk"><div class="cap">최근 7일 걸음</div><p class="no">걸음 수를 보려면<br><button data-wkperm>신체 활동 권한 허용</button></p></div>`;
+  const wd='일월화수목금토';
+  return `<div class="wk"><div class="cap">최근 7일 걸음</div><div class="r"><span class="d"></span><span class="tr lab"><i style="left:56.7%">1만</i><i style="left:85%">1.5만</i></span></div>${r.days.map((d,i)=>{const n=d.n||0,w=Math.min(100,n/15000*85);
+    return `<div class="r${i?'':' t'}"><span class="d">${i?wd[new Date(d.t).getDay()]:'오늘'}</span><span class="tr">${d.has||n?`${n?`<span class="bx" style="width:${w.toFixed(1)}%"></span>`:''}<span class="n">${n.toLocaleString()}</span>`:''}</span></div>`}).join('')}</div>`;
+}
+async function weekSteps(force){
+  const el=$('#recWeek');if(!el)return;
+  if(!NAT){el.innerHTML='';return}
+  el.innerHTML=weekHTML(WK.r);
+  if(WK.busy||(!force&&Date.now()-WK.at<60000))return;
+  WK.busy=true;
+  try{WK.r=await NAT.call('stepsWeek');WK.at=Date.now()}catch(e){}
+  WK.busy=false;const e2=$('#recWeek');if(e2)e2.innerHTML=weekHTML(WK.r);
+}
+// 트레킹 기록 화면을 보고 있는 동안 1분마다 걸음 수 새로 읽기
+setInterval(()=>{if(NAT&&document.visibilityState==='visible'&&tab===3&&!$('#trkPane').hidden&&$('#recWeek')&&$('#recWeek').offsetParent)weekSteps(true)},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&NAT&&tab===3)weekSteps(true)});
+document.addEventListener('click',async e=>{if(!e.target.closest('[data-wkperm]'))return;await NAT.call('askPerm',{which:'activity'}).catch(()=>{});weekSteps(true)});
 function renderRecList(){
   const L=S.tracks;
   $('#recCount').textContent=L.length?`${L.length}개`:'';
   const ym=new Date().toISOString().slice(0,7), mon=L.filter(t=>new Date(t.start).toISOString().slice(0,7)===ym);
-  $('#recMonth').innerHTML=mon.length?`<div class="rec-sum"><div><b>${fmtKm(mon.reduce((a,t)=>a+t.dist,0))}</b><span>이번 달 km</span></div><div><b>${mon.length}</b><span>이번 달 기록</span></div><div><b>${fmtDur(mon.reduce((a,t)=>a+t.dur,0)).replace(/:\d\d$/,'')}</b><span>이번 달 시간</span></div></div>`:'';
+  $('#recMonth').innerHTML=mon.length?`<div class="rec-mt"><span>이번 달</span><b>${fmtKm(mon.reduce((a,t)=>a+t.dist,0))}km</b><b>${mon.length}회</b><b>${durShort(mon.reduce((a,t)=>a+t.dur,0))}</b></div>`:'';
   $('#recTools').hidden=!L.length;
-  const sort=S.settings.recSort||'recent';setSeg('#recSort',sort);
+  weekSteps();
+  let sort=S.settings.recSort||'recent';if(sort==='near')sort='recent';setSeg('#recSort',sort);
   const near=t=>me&&t.prev&&t.prev.length?Math.min(...t.prev.map(q=>dist(me,{lat:q[0],lng:q[1]}))):null;
   let LL=L.map(t=>({t,n:near(t)}));
-  if(sort==='near'&&me)LL.sort((a,b)=>(a.n??1e12)-(b.n??1e12));else LL.sort((a,b)=>b.t.start-a.t.start);
+  LL.sort((a,b)=>b.t.start-a.t.start);
   const A1=t=>t.area?t.area.s[0]:'지역 확인 중', A2=t=>t.area?(t.area.s[1]||t.area.s[2]||t.area.s[0]):'지역 확인 중';
   const card=({t,n})=>{const d=new Date(t.start);return `<button class="row-item trk" data-trk="${esc(t.id)}">
     <span class="trk-map">${routeSVG(t.prev,64,48)}</span>
-    <span class="ri"><span class="nm">${esc(RTYPES[t.type]||'기록')} ${fmtKm(t.dist)}km</span>
+    <span class="ri"><span class="nm">${esc(RTYPES[t.type]||'기록')} ${fmtKm(t.dist)}km${t.type!=='bike'?`<span class="stp">${stepTxt(t)}<small>걸음</small></span>`:''}</span>
     ${t.area?`<span class="trk-loc"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg>${esc(locTxt(t))}</span>`:''}
     <span class="meta"><span>${d.getFullYear()!==new Date().getFullYear()?String(d.getFullYear()).slice(2)+'.':''}${d.getMonth()+1}.${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span><span>· ${durShort(t.dur)}</span><span>· ${t.type==='bike'?(t.dist/1000/(t.dur/3600000||1)).toFixed(1)+'km/h':fmtPace(t.dur,t.dist)}</span></span></span>
-    <span class="trk-side">${shiBtn('trk',t.id)}${n!=null?`<span class="dist">${n<60?'바로 여기':fmtD(n)}<small>${n<60?'지나간 길':'여기서'}</small></span>`:'<span></span>'}${t.type!=='bike'?`<span class="stp">${stepTxt(t)}<small>걸음</small></span>`:''}</span></button>`};
-  $('#recArea').hidden=sort!=='area'||!L.length;
-  if(sort==='area'&&L.length){
-    const c={};L.forEach(t=>c[A1(t)]=(c[A1(t)]||0)+1);
+    <span class="trk-side">${shiBtn('trk',t.id)}${n!=null?`<span class="dist">${n<60?'바로 여기':fmtD(n)}<small>${n<60?'지나간 길':'여기서'}</small></span>`:'<span></span>'}</span></button>`};
+  // 최신순: 전체 수만 / 활동별: 활동 아이콘과 수 (누르면 거름, 전체면 활동별로 묶음) / 지역별: 서울·경기처럼 짧은 이름과 수
+  const tail='<p class="hint" style="text-align:center;margin-top:10px">기록을 길게 누르면 삭제할 수 있습니다.</p>';
+  const grpHTML=(keys,g,lab)=>keys.filter(k=>g[k]).map(k=>`<h3 class="grp"><span class="gname">${lab(k)}</span><span>${g[k].length}개 · ${fmtKm(g[k].reduce((s,x)=>s+x.t.dist,0))}km</span></h3><div class="list">${g[k].map(card).join('')}</div>`).join('')+tail;
+  const box=$('#recArea');box.hidden=!L.length;
+  if(sort==='recent'){
+    box.innerHTML=`<span class="chip" aria-pressed="true">전체 ${L.length}</span>`;
+  }else if(sort==='type'){
+    const order=['trek','walk','run','bike'],c={};L.forEach(t=>c[t.type]=(c[t.type]||0)+1);
+    let k1=S.settings.recAct||'';if(k1&&!c[k1])k1='';
+    const ico=k=>{const e=document.querySelector(`#recType [data-v="${k}"] svg`);return e?e.outerHTML:''};
+    const keys=order.concat(Object.keys(c).filter(k=>!order.includes(k))).filter(k=>c[k]);
+    box.innerHTML=`<button class="chip" data-ract="" aria-pressed="${!k1}">전체 ${L.length}</button>`+keys.map(k=>`<button class="chip act-chip" data-ract="${k}" aria-pressed="${k1===k}" aria-label="${esc(RTYPES[k]||'기록')} ${c[k]}개" title="${esc(RTYPES[k]||'기록')}">${ico(k)}${c[k]}</button>`).join('');
+    if(k1)LL=LL.filter(x=>x.t.type===k1);
+    else{const g={};LL.forEach(x=>{(g[x.t.type]=g[x.t.type]||[]).push(x)});$('#recList').innerHTML=grpHTML(keys,g,k=>esc(RTYPES[k]||'기록'));return}
+  }else{
+    const c={};L.forEach(t=>{const k=SIDO(A1(t));c[k]=(c[k]||0)+1});
     let a1=S.settings.recAr||'';if(a1&&!c[a1])a1='';
-    $('#recArea').innerHTML=`<button class="chip" data-rar="" aria-pressed="${!a1}">전체</button>`+Object.keys(c).sort((x,y)=>c[y]-c[x]).map(k=>`<button class="chip" data-rar="${esc(k)}" aria-pressed="${a1===k}">${esc(k)} ${c[k]}</button>`).join('');
-    const g={};LL.filter(x=>!a1||A1(x.t)===a1).forEach(x=>{const k=a1?A2(x.t):[A1(x.t),A2(x.t)].filter((v,i,a)=>a.indexOf(v)===i).join(' ');(g[k]=g[k]||[]).push(x)});
-    $('#recList').innerHTML=Object.keys(g).sort((x,y)=>g[y].length-g[x].length||x.localeCompare(y,'ko')).map(k=>`<h3 class="grp"><span class="gname">${esc(k)}</span><span>${g[k].length}개 · ${fmtKm(g[k].reduce((s,x)=>s+x.t.dist,0))}km</span></h3><div class="list">${g[k].map(card).join('')}</div>`).join('');
-    return;
+    const keys=Object.keys(c).sort((x,y)=>c[y]-c[x]||x.localeCompare(y,'ko'));
+    box.innerHTML=`<button class="chip" data-rar="" aria-pressed="${!a1}">전체 ${L.length}</button>`+keys.map(k=>`<button class="chip" data-rar="${esc(k)}" aria-pressed="${a1===k}">${esc(k)} ${c[k]}</button>`).join('');
+    if(a1){const g={};LL.filter(x=>SIDO(A1(x.t))===a1).forEach(x=>{const k=A2(x.t);(g[k]=g[k]||[]).push(x)});
+      $('#recList').innerHTML=grpHTML(Object.keys(g).sort((x,y)=>g[y].length-g[x].length||x.localeCompare(y,'ko')),g,k=>esc(k));return}
+    const g={};LL.forEach(x=>{const k=SIDO(A1(x.t));(g[k]=g[k]||[]).push(x)});$('#recList').innerHTML=grpHTML(keys,g,k=>esc(k));return;
   }
-  $('#recList').innerHTML=L.length?`<div class="list">${LL.map(card).join('')}</div><p class="hint" style="text-align:center;margin-top:10px">기록을 길게 누르면 삭제할 수 있습니다.</p>`
+  $('#recList').innerHTML=LL.length?`<div class="list">${LL.map(card).join('')}</div><p class="hint" style="text-align:center;margin-top:10px">기록을 길게 누르면 삭제할 수 있습니다.</p>`
     :'<p class="empty">아직 기록이 없습니다.<br>종류를 고르고 ‘시작’을 누르면 경로와 시간, 거리를 기록합니다.</p>';
 }
 async function openTrack(id){

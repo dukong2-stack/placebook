@@ -50,6 +50,15 @@
             </intent-filter>
         </receiver>
 
+        <!-- 하루 걸음 수: 약 1시간마다 만보기 값 읽기 -->
+        <receiver android:name=".StepLog$Alarm" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.ACTION_SHUTDOWN" />
+                <action android:name="android.intent.action.QUICKBOOT_POWEROFF" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWEROFF" />
+            </intent-filter>
+        </receiver>
+
         <!-- 홈 화면 위젯 -->
         <receiver
             android:name=".RecWidget"

@@ -38,6 +38,7 @@ public class GeoReceiver extends BroadcastReceiver {
                 break;
             case Intent.ACTION_BOOT_COMPLETED:
             case Intent.ACTION_MY_PACKAGE_REPLACED:
+                StepLog.schedule(c);
                 onBoot(c);
                 break;
             default:
