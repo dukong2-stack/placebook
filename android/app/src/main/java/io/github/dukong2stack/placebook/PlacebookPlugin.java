@@ -10,6 +10,12 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.location.Location;
+import android.util.Base64;
+import android.util.Size;
+import java.io.ByteArrayOutputStream;
 import android.media.ExifInterface;
 import android.net.Uri;
 import android.os.Build;
@@ -476,6 +482,124 @@ public class PlacebookPlugin extends Plugin {
                 call.reject("사진을 읽지 못했습니다: " + e.getMessage());
             }
         });
+    }
+
+
+    /* ---------- 머문 곳에서 찍은 사진: 그 시간대·그 위치(반경 r m) 사진의 작은 그림 ---------- */
+    @PluginMethod
+    public void photosNear(PluginCall call) {
+        final long from = num(call, "from", 0L);
+        final long to = num(call, "to", System.currentTimeMillis());
+        final double lat = call.getDouble("lat", 0.0), lng = call.getDouble("lng", 0.0);
+        final double r = call.getDouble("r", 200.0);
+        final int max = call.getInt("max", 24);
+        execute(() -> {
+            JSArray out = new JSArray();
+            int found = 0, total = 0, noLoc = 0;
+            try {
+                ContentResolver cr = getContext().getContentResolver();
+                Uri base = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
+                String[] proj = { MediaStore.Images.Media._ID, MediaStore.Images.Media.DATE_TAKEN, MediaStore.Images.Media.DATE_ADDED };
+                String sel = "(" + MediaStore.Images.Media.DATE_TAKEN + " BETWEEN ? AND ?) OR (" +
+                    MediaStore.Images.Media.DATE_TAKEN + " IS NULL AND " + MediaStore.Images.Media.DATE_ADDED + " BETWEEN ? AND ?)";
+                String[] args = { String.valueOf(from), String.valueOf(to), String.valueOf(from / 1000), String.valueOf(to / 1000) };
+                boolean mediaLoc = Build.VERSION.SDK_INT >= 29 && granted(Manifest.permission.ACCESS_MEDIA_LOCATION);
+                float[] d = new float[1];
+                try (Cursor cur = cr.query(base, proj, sel, args, MediaStore.Images.Media.DATE_TAKEN + " ASC")) {
+                    if (cur != null) {
+                        while (cur.moveToNext() && total < 2000 && found < max) {
+                            total++;
+                            long id = cur.getLong(0);
+                            long at = cur.isNull(1) ? cur.getLong(2) * 1000 : cur.getLong(1);
+                            Uri u = ContentUris.withAppendedId(base, id);
+                            Uri uo = mediaLoc ? MediaStore.setRequireOriginal(u) : u;
+                            float[] ll = new float[2];
+                            boolean has = false;
+                            try (InputStream in = cr.openInputStream(uo)) {
+                                if (in != null) has = new ExifInterface(in).getLatLong(ll);
+                            } catch (Exception ignored) {}
+                            if (!has || (ll[0] == 0 && ll[1] == 0)) { noLoc++; continue; }
+                            Location.distanceBetween(lat, lng, ll[0], ll[1], d);
+                            if (d[0] > r) continue;
+                            String th = jpeg64(loadSized(cr, u, id, 360), 72);
+                            if (th == null) continue;
+                            JSObject g = new JSObject();
+                            g.put("id", String.valueOf(id));
+                            g.put("at", at);
+                            g.put("m", Math.round(d[0]));
+                            g.put("thumb", th);
+                            out.put(g);
+                            found++;
+                        }
+                    }
+                }
+                JSObject o = new JSObject();
+                o.put("list", out);
+                o.put("total", total);
+                o.put("noLoc", noLoc);
+                o.put("mediaLocation", mediaLoc || Build.VERSION.SDK_INT < 29);
+                call.resolve(o);
+            } catch (Exception e) {
+                call.reject("사진을 읽지 못했습니다: " + e.getMessage());
+            }
+        });
+    }
+
+    /* 사진 한 장을 크게 (앱 안에서 보기) */
+    @PluginMethod
+    public void photoBig(PluginCall call) {
+        final String sid = call.getString("id");
+        execute(() -> {
+            try {
+                long id = Long.parseLong(sid);
+                Uri u = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id);
+                String b = jpeg64(loadSized(getContext().getContentResolver(), u, id, 1600), 85);
+                if (b == null) { call.reject("사진을 열지 못했습니다."); return; }
+                JSObject o = new JSObject();
+                o.put("img", b);
+                call.resolve(o);
+            } catch (Exception e) {
+                call.reject("사진을 열지 못했습니다: " + e.getMessage());
+            }
+        });
+    }
+
+    /* 폰의 갤러리 앱에서 열기 */
+    @PluginMethod
+    public void photoOpen(PluginCall call) {
+        try {
+            Uri u = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, Long.parseLong(call.getString("id")));
+            Intent it = new Intent(Intent.ACTION_VIEW);
+            it.setDataAndType(u, "image/*");
+            it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+            getContext().startActivity(it);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("갤러리를 열지 못했습니다.");
+        }
+    }
+
+    private static Bitmap loadSized(ContentResolver cr, Uri u, long id, int px) {
+        try {
+            if (Build.VERSION.SDK_INT >= 29) return cr.loadThumbnail(u, new Size(px, px), null);
+            BitmapFactory.Options o = new BitmapFactory.Options();
+            o.inJustDecodeBounds = true;
+            try (InputStream in = cr.openInputStream(u)) { BitmapFactory.decodeStream(in, null, o); }
+            int s = 1;
+            while (Math.max(o.outWidth, o.outHeight) / (s * 2) >= px) s *= 2;
+            BitmapFactory.Options o2 = new BitmapFactory.Options();
+            o2.inSampleSize = s;
+            try (InputStream in = cr.openInputStream(u)) { return BitmapFactory.decodeStream(in, null, o2); }
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private static String jpeg64(Bitmap b, int q) {
+        if (b == null) return null;
+        ByteArrayOutputStream bo = new ByteArrayOutputStream();
+        b.compress(Bitmap.CompressFormat.JPEG, q, bo);
+        return Base64.encodeToString(bo.toByteArray(), Base64.NO_WRAP);
     }
 
     /* ---------- 티맵·네이버 지도 앱이 없으면 플레이스토어로 ---------- */
