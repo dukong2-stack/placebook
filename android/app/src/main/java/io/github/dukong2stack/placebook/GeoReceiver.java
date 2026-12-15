@@ -66,6 +66,28 @@ public class GeoReceiver extends BroadcastReceiver {
         ask(c, name, on);
     }
 
+    /** 국내 여행 시작·종료 묻기 알림 (집 위치 기준) */
+    static void askTrip(Context c, String title, String text, String yes, String act, String noLabel) {
+        Intent no = new Intent(c, GeoReceiver.class).setAction(A_DISMISS).putExtra("id", Store.N_ASK).putExtra("later", true);
+        android.app.PendingIntent noPi = android.app.PendingIntent.getBroadcast(c, 305, no,
+            android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+        Store.channels(c);
+        NotificationCompat.Builder b = new NotificationCompat.Builder(c, Store.CH_ASK)
+            .setSmallIcon(R.drawable.ic_stat_pb)
+            .setColor(0xFF1E63B8)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setAutoCancel(true)
+            .setContentIntent(Store.openApp(c, act, 306))
+            .addAction(0, yes, Store.openApp(c, act, 307))
+            .addAction(0, noLabel, noPi);
+        try {
+            NotificationManagerCompat.from(c).notify(Store.N_ASK, b.build());
+        } catch (SecurityException ignored) {}
+    }
+
     /** 공항 알림 보내기 (설정 → 진단 정보의 '공항 알림 시험'도 이것을 씀) */
     static void ask(Context c, String name, boolean on) {
         String title, text, yes, act;
@@ -86,7 +108,7 @@ public class GeoReceiver extends BroadcastReceiver {
         Store.channels(c);
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, Store.CH_ASK)
             .setSmallIcon(R.drawable.ic_stat_pb)
-            .setColor(0xFF1F4D3A)
+            .setColor(0xFF1E63B8)
             .setContentTitle(title)
             .setContentText(text)
             .setStyle(new NotificationCompat.BigTextStyle().bigText(text))

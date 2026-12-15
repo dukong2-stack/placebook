@@ -260,7 +260,9 @@ public class PlacebookPlugin extends Plugin {
 
     @PluginMethod
     public void tripStart(PluginCall call) {
-        Store.p(getContext()).edit().putBoolean("tripOn", true).apply();
+        SharedPreferences tp = Store.p(getContext());
+        if (!tp.getBoolean("tripOn", false)) tp.edit().putLong("tripOnAt", System.currentTimeMillis()).apply();
+        tp.edit().putBoolean("tripOn", true).apply();
         if (!TrackService.hasFine(getContext())) {
             call.reject("위치 권한이 없습니다.", "perm");
             return;
@@ -293,6 +295,7 @@ public class PlacebookPlugin extends Plugin {
         boolean on = call.getBoolean("tripOn", false);
         // 해외 다녀옴: 웹앱이 아는 것 + 서비스가 앱 없이 알아낸 것 (여행이 끝나면 지움)
         boolean abroad = on && (call.getBoolean("abroad", false) || Store.p(getContext()).getBoolean("tripAbroad", false));
+        if (on && !Store.p(getContext()).getBoolean("tripOn", false)) ed.putLong("tripOnAt", System.currentTimeMillis());
         ed.putBoolean("tripOn", on);
         ed.putBoolean("tripAbroad", abroad);
         ed.apply();
@@ -486,6 +489,37 @@ public class PlacebookPlugin extends Plugin {
     }
 
 
+
+
+    /* 집 위치: 확정된 집 + 새벽 위치로 알아낸 후보 (후보는 사용자가 확인해야 확정) */
+    @PluginMethod
+    public void home(PluginCall call) {
+        SharedPreferences s = Store.p(getContext());
+        JSObject o = new JSObject();
+        boolean has = s.contains("homeLat"), ok = has && s.getBoolean("homeOK", false);
+        o.put("known", ok);
+        if (has) { o.put("lat", (double) s.getFloat("homeLat", 0)); o.put("lng", (double) s.getFloat("homeLng", 0)); }
+        o.put("cand", has && !ok);
+        call.resolve(o);
+    }
+
+    @PluginMethod
+    public void setHome(PluginCall call) {
+        Store.p(getContext()).edit().putFloat("homeLat", call.getDouble("lat", 0.0).floatValue())
+            .putFloat("homeLng", call.getDouble("lng", 0.0).floatValue()).putBoolean("homeOK", true).apply();
+        call.resolve();
+    }
+
+    /** 후보가 집이 아님: 후보를 지우고 그 근처는 다시 후보로 삼지 않음 */
+    @PluginMethod
+    public void homeReject(PluginCall call) {
+        SharedPreferences s = Store.p(getContext());
+        SharedPreferences.Editor e = s.edit();
+        if (s.contains("homeLat") && !s.getBoolean("homeOK", false))
+            e.putFloat("homeNoLat", s.getFloat("homeLat", 0)).putFloat("homeNoLng", s.getFloat("homeLng", 0)).remove("homeLat").remove("homeLng");
+        e.putString("nightPts", "").apply();
+        call.resolve();
+    }
 
     /* ---------- 최근 7일 걸음 (오늘부터 거꾸로) ---------- */
     @PluginMethod

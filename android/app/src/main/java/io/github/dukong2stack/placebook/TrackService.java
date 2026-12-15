@@ -274,6 +274,7 @@ public class TrackService extends Service {
                 String.format(Locale.US, "{\"k\":\"p\",\"a\":%.6f,\"o\":%.6f,\"c\":%.0f,\"t\":%d,\"v\":%d}", lat, lng, acc, t, veh ? 1 : 0));
             SharedPreferences.Editor e2 = sp.edit().putLong("tripLastT", t);
             // 앱을 열지 않아도 '해외에 다녀옴'을 알아야 귀국 때 공항에서 마칠지 물어볼 수 있음
+            if (!sp.getBoolean("tripAbroad", false) && Diag.inKorea(lat, lng)) Home.onTripPoint(this, lat, lng, t);
             if (!sp.getBoolean("tripAbroad", false) && !Diag.inKorea(lat, lng)) {
                 e2.putBoolean("tripAbroad", true);
                 Diag.log(this, "해외 위치 확인 → 귀국 시 공항에서 여행 종료를 물어봄");

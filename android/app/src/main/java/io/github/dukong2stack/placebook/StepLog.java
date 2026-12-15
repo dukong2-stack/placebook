@@ -138,7 +138,8 @@ public class StepLog {
     public static class Alarm extends BroadcastReceiver {
         @Override public void onReceive(Context c, Intent i) {
             final PendingResult pr = goAsync();
-            sample(c, pr::finish);
+            final boolean off = i != null && i.getAction() != null && i.getAction().contains("SHUTDOWN") || (i != null && i.getAction() != null && i.getAction().contains("POWEROFF"));
+            sample(c, off ? pr::finish : () -> Home.check(c, pr::finish));
         }
     }
 }
