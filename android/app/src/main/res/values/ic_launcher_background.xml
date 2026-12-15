@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#1D4A38</color>
-    <color name="splash_bg">#0F1714</color>
-    <color name="pb_pine">#1D4A38</color>
-    <color name="colorPrimary">#1D4A38</color>
-    <color name="colorPrimaryDark">#0F1714</color>
-    <color name="colorAccent">#7CC7A0</color>
+    <color name="ic_launcher_background">#1E4F96</color>
+    <color name="splash_bg">#0B1626</color>
+    <color name="pb_pine">#1E4F96</color>
+    <color name="colorPrimary">#1E4F96</color>
+    <color name="colorPrimaryDark">#0B1626</color>
+    <color name="colorAccent">#6FB6F5</color>
 </resources>
