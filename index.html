@@ -685,7 +685,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v78 (2026.12.14)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v79 (2026.12.14)</span></div>
             </div>
           </div>
 
@@ -761,6 +761,7 @@ button.ti-b{cursor:pointer}
 /* ---------- 기본 도구 ---------- */
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
 /* 안드로이드 앱(Capacitor)으로 감쌌을 때만 있음. 웹(크롬)에서는 null */
+let sheetRet=null;   // 여행 상세에서 연 장소 상세: 닫거나 뒤로 가면 그 여행으로 돌아감
 const NAT=(()=>{try{const C=window.Capacitor;if(C&&C.isNativePlatform&&C.isNativePlatform()&&C.nativePromise)return{call:(m,o)=>C.nativePromise('Placebook',m,o||{}),on:(e,f)=>C.addListener('Placebook',e,f),sys:(p,m,o)=>C.nativePromise(p,m,o||{})}}catch(e){}return null})();
 const APPN=NAT?'마이트립로그':'Chrome';
 if(NAT)document.documentElement.classList.add('native');
@@ -1219,6 +1220,7 @@ $('#btnLocate').onclick=()=>locate().then(async m=>{if(naverOK)await setWorldMod
 let tab=0;
 let navStack=[];
 function go(i,fromBack){
+  sheetRet=null;
   i=Math.max(0,Math.min(4,i));
   if(!fromBack&&i!==tab){navStack.push(tab);if(navStack.length>20)navStack.shift()}
   // 기록 탭에 들어올 때는 늘 여행 기록부터 (걷기·조깅 등을 기록 중이면 트레킹 기록)
@@ -2017,6 +2019,7 @@ function longOK(){
 }
 /* ---------- 바텀 시트 ---------- */
 let sheetOpen=false, mm=null, mmMarker=null;
+function userClose(){const r=sheetRet;sheetRet=null;closeSheet();if(r&&tripById(r))openTrip(r)}
 function sheet(html){
   resPins=[];if(mm){mm.destroy();mm=null;mmMarker=null}
   if(trkMap){trkMap.destroy();trkMap=null}
@@ -2040,7 +2043,7 @@ let backAt=0;
 function backStep(){
   if($('#phView')){phClose();return true}
   if($('#allMap')){if(AM.trip){AM.trip=null;AM.day=0;amRender()}else closeAllMap();return true}
-  if(sheetOpen){closeSheet();return true}
+  if(sheetOpen){userClose();return true}
   const lm=$('#layerMenu');if(lm&&!lm.hidden){lm.hidden=true;return true}
   if(tab===4&&curSub){showSub(null);return true}
   while(navStack.length&&navStack[navStack.length-1]===tab)navStack.pop();
@@ -2618,7 +2621,7 @@ function savePlace(){
   else{const i=S.places.findIndex(x=>x.id===draft.id);if(i>=0)S.places[i]=draft;else S.places.push(draft)}
   const keep=new Set(draft.photos||[]);phOrig.filter(id=>!keep.has(id)).forEach(id=>PDB.del(id).catch(()=>{}));phAdded=[];phOrig=[];
   draft.area=areaParse(draft);
-  const p=draft;save();closeSheet();renderAll();
+  const p=draft;save();const rt=sheetRet;sheetRet=null;closeSheet();renderAll();if(rt&&tripById(rt)){openTrip(rt);return}
   map.setView(p.lat,p.lng,Math.max(map.zoom(),15));
   fetchArea(p).then(a=>{if(a&&a[0]){p.area=a;delete p.areaGuess;save();renderList()}else p.areaGuess=true});
   toast(isNew?'저장했습니다.':'수정했습니다.');
@@ -2653,7 +2656,7 @@ $('#sheetBody').addEventListener('click',async e=>{
   if(act==='search')doSearch();
   else if(act==='here')locate().then(m=>{setLoc(m,true);mm&&mm.setView(m.lat,m.lng,17)}).catch(()=>locFail());
   else if(act==='save')savePlace();
-  else if(act==='close')closeSheet();
+  else if(act==='close')userClose();
   else if(act==='trkdel'){const id=a.dataset.id;if(confirm('이 기록을 삭제할까요? 되돌릴 수 없습니다.')){TDB.del(id).catch(()=>{});S.tracks=S.tracks.filter(x=>x.id!==id);save();closeSheet();renderRecList();drawMapTracks();toast('삭제했습니다.')}}
   else if(act==='grate'&&p){
     a.disabled=true;a.textContent='구글에서 찾는 중…';
@@ -2671,7 +2674,7 @@ $('#sheetBody').addEventListener('click',async e=>{
     const q=encodeURIComponent(`${nm} ${area} 미쉐린 블루리본 방송`);
     window.open(a.dataset.w==='naver'?'https://search.naver.com/search.naver?query='+q:'https://www.google.com/search?q='+q,'_blank','noopener');
   }
-  else if(act==='cancel')closeSheet();
+  else if(act==='cancel')userClose();
   else if(act==='edit'&&p)openForm(p);
   else if(act==='show'&&p){closeSheet();go(0);setTimeout(()=>focusPlaces([p]),340)}
   else if(act==='del'&&p){if(confirm(`‘${p.name}’을(를) 삭제할까요? 되돌릴 수 없습니다.`)){(p.photos||[]).forEach(id=>PDB.del(id).catch(()=>{}));S.places=S.places.filter(x=>x.id!==p.id);save();closeSheet();renderAll();toast('삭제했습니다.')}}
@@ -2701,7 +2704,7 @@ $('#sheetBody').addEventListener('change',async e=>{
     fillSubs();
   }
 });
-$('.scrim').onclick=()=>closeSheet();
+$('.scrim').onclick=()=>userClose();
 
 /* ---------- 설정 ---------- */
 let kakaoOK=false;
@@ -3342,7 +3345,7 @@ function openTrip(id,keepDay){
     if(i.k==='stop'){const [ic,lb]=KIND[i.s.kind]||KIND.etc, nt=i.s.kind==='hotel'?nightsTxt(NT.runs['s:'+i.s.id]):'';return `<div class="ti"><span class="ti-ic">${ic}</span>${NAT?`<button class="ti-b" data-tact="sph" data-k="s" data-id="${esc(i.s.id)}">`:'<span class="ti-b">'}<b>${esc(i.s.name)}${NAT?' <span class="ph-cam">📷</span>':''}</b><small>${hm(i.at)} · ${lb}${nt?' · '+nt:''} · 자동${i.s.src==='photo'?' (사진)':i.s.src==='stay'?' (머문 곳)':''}</small>${NAT?'</button>':'</span>'}
       <span class="ti-a">${i.s.kind==='hotel'?`<button class="btn small" data-book="hotel" data-q="${esc(i.s.name+' '+(tripCity(t)||''))}">예약</button>`:''}<button class="btn small" data-tact="stop2place" data-id="${esc(i.s.id)}">내 장소로</button><button class="xbtn" data-tact="stopdel" data-id="${esc(i.s.id)}" aria-label="빼기">×</button></span></div>${phBox('s',i.s.id)}`}
     if(i.k==='place'){const c=cat(i.p.cat);return `<div class="ti"><span class="ti-ic">${esc(c.emoji)}</span><button class="ti-b" data-tact="popen" data-id="${esc(i.p.id)}"><b>${esc(i.p.name)}</b><small>${i.p.visited&&dayKey(i.p.createdAt||0)!==i.p.visited?'':hm(i.at)+' · '}${esc(c.name)}${NT.runs['p:'+i.p.id]?' · '+nightsTxt(NT.runs['p:'+i.p.id]):''} · 내 장소</small></button>
-      <span class="ti-a">${(isLodge(i.p)||NT.runs['p:'+i.p.id])?`<button class="btn small" data-book="hotel" data-q="${esc(i.p.name+' '+(lodgeCity(i.p)||tripCity(t)||''))}">예약</button>`:''}${NAT?`<button class="xbtn" data-tact="sph" data-k="p" data-id="${esc(i.p.id)}" aria-label="그때 찍은 사진">📷</button>`:''}<button class="xbtn" data-tact="hide" data-id="p:${esc(i.p.id)}" aria-label="이 여행에서 빼기">×</button></span></div>${phBox('p',i.p.id)}`}
+      <span class="ti-a">${(isLodge(i.p)||NT.runs['p:'+i.p.id])?`<button class="btn small" data-book="hotel" data-q="${esc(i.p.name+' '+(lodgeCity(i.p)||tripCity(t)||''))}">예약</button>`:''}${NAT?`<button class="xbtn" data-tact="sph" data-k="p" data-id="${esc(i.p.id)}" data-at="${i.at||0}" aria-label="그때 찍은 사진">📷</button>`:''}<button class="xbtn" data-tact="hide" data-id="p:${esc(i.p.id)}" aria-label="이 여행에서 빼기">×</button></span></div>${phBox('p',i.p.id)}`}
     if(i.k==='track'){const x=i.x;return `<div class="ti"><span class="ti-ic">${{walk:'🚶',run:'🏃',trek:'🥾',bike:'🚴'}[x.type]||'📈'}</span><button class="ti-b" data-tact="topen" data-id="${esc(x.id)}"><b>${esc(RTYPES[x.type]||'기록')} ${fmtKm(x.dist)}km</b><small>${hm(i.at)} · ${durShort(x.dur)}${x.type!=='bike'?' · '+stepTxt(x)+'걸음':''}</small></button>
       <span class="ti-a"><button class="xbtn" data-tact="hide" data-id="t:${esc(x.id)}" aria-label="이 여행에서 빼기">×</button></span></div>`}
     const ep=i.e;return `<div class="ti tep"><span class="ti-ic">📝</span><span class="ti-b"><small>${hm(i.at)}</small><span class="ep-t">${esc(ep.text||'').replace(/\n/g,'<br>')}</span>
@@ -3383,7 +3386,7 @@ async function drawTripMap(t,items,tok){
   trks.forEach(r=>r.segs.forEach(s=>{if(s.length>1)trkMap.line(thin(s,300).map(q=>[q[0],q[1]]),TCOL[r.type]||'#6FB6F5',4)}));
   items.forEach(i=>{
     if(i.k==='stop')trkMap.pin(i.s.lat,i.s.lng,`<div class="tpin">${(KIND[i.s.kind]||KIND.etc)[0]}</div>`,{size:[28,28],anchor:[14,14],z:500,title:i.s.name});
-    if(i.k==='place')trkMap.pin(i.p.lat,i.p.lng,`<div class="tpin mine">${esc(cat(i.p.cat).emoji)}</div>`,{size:[28,28],anchor:[14,14],z:600,title:i.p.name});
+    if(i.k==='place')trkMap.pin(i.p.lat,i.p.lng,`<div class="tpin mine">${esc(cat(i.p.cat).emoji)}</div>`,{size:[28,28],anchor:[14,14],z:600,title:i.p.name,onClick:()=>{const tid=t.id;openDetail(i.p.id);sheetRet=tid}});
   });
   if(pts.length>1)trkMap.fit(pts,16,30);else if(pts.length)trkMap.setView(pts[0][0],pts[0][1],15);
 }
@@ -3500,7 +3503,7 @@ async function tripAct(e){
   const b=e.target.closest('[data-tact]');if(!b)return;
   const a=b.dataset.tact, id=b.dataset.id, t=tripById(id)||tripById(curTrip);
   if(a==='allmap'){openAllMap();return}
-  if(a==='sph'){phToggle(b.dataset.k,b.dataset.id,t);return}
+  if(a==='sph'){phToggle(b.dataset.k,b.dataset.id,t,+b.dataset.at||0);return}
   if(a==='asklater'){S.settings.tripAskAt=Date.now();save();closeSheet()}
   else if(a==='tstart'){closeSheet();const n=tripStart({local:b.dataset.src!=='ask'&&!(me&&airportAt(me))});S.settings.recMode='trip';save();go(3);renderTripPane();toast(`‘${n.title}’ 여행 기록을 시작했습니다.`)}
   else if(a==='endlater'){S.settings.tripEndAskAt=Date.now();save();closeSheet()}
@@ -3537,7 +3540,7 @@ async function tripAct(e){
     const ci=s.kind==='hotel'?(hc?hc.id:'etc'):(cm[s.kind]||'etc');
     openForm(null,{name:s.name,lat:s.lat,lng:s.lng,address:'',region:inKorea(s)?'국내':'해외',status:'visited',visited:dayKey(s.at),cat:S.cats.find(c=>c.id===ci)?ci:'etc'});
     reverse(s.lat,s.lng).then(r=>{if(r&&r.address&&draft&&draft.name===s.name&&$('#f-addr')&&!$('#f-addr').value){$('#f-addr').value=r.address;draft.address=r.address}}).catch(()=>{})}
-  else if(a==='popen'){openDetail(id)}
+  else if(a==='popen'){openDetail(id);sheetRet=t&&t.id}
   else if(a==='topen'){openTrack(id)}
   else if(a==='epnew'&&t)openEp(t.id);
   else if(a==='epedit'&&curTrip)openEp(curTrip,id);
@@ -3826,26 +3829,38 @@ document.addEventListener('click',async e=>{
    그 날짜(하루)에 찍은 폰 사진 중 위치가 이 장소 근처인 것만 골라 작은 그림으로 보여 줌. 사진은 폰에서 바로 읽고 앱에 저장하지 않음. */
 const PHC={};let PV=null;
 const phBox=(k,id)=>`<div class="ti-ph" id="ph-${k}-${esc(id)}" hidden></div>`;
-async function phToggle(k,id,t){
+// 그 장소의 현지 날짜(하루) 범위: 경도로 시간대를 어림 (한국은 +9시간)
+function localDay(at,lat,lng){const sh=(inKorea({lat,lng})?9:Math.round(lng/15))*3600000;const d0=Math.floor((at+sh)/DAY)*DAY-sh;return[d0,d0+DAY-1]}
+async function phToggle(k,id,t,atHint){
   const box=document.getElementById(`ph-${k}-${id}`);if(!box)return;
   if(!box.hidden){box.hidden=true;return}
   box.hidden=false;
   const o=k==='s'?(t&&t.stops.find(x=>x.id===id)):S.places.find(x=>x.id===id);if(!o){box.hidden=true;return}
-  const at=k==='s'?o.at:placeAt(o), key=k+':'+id;
+  const at=k==='s'?o.at:(atHint||placeAt(o)), key=k+':'+id;
   if(!PHC[key]){
     box.innerHTML='<p class="hint">그날 이 근처에서 찍은 사진을 찾는 중…</p>';
     let p=await NAT.call('perms').catch(()=>({}));
     if(!p.photos||!p.mediaLocation)p=await NAT.call('askPerm',{which:'photos'}).catch(()=>p);
     if(!p.photos){box.innerHTML='<p class="hint">사진 권한이 없어 찾을 수 없습니다. 설정 → 앱 권한에서 사진을 허용해 주세요.</p>';return}
-    const kind=k==='s'?o.kind:'', r=kind==='sight'?400:kind==='hotel'?200:250;
+    const kind=k==='s'?o.kind:(isLodge(o)?'hotel':''), r=kind==='sight'?400:kind==='hotel'?200:250;
+    const q=(from,to)=>NAT.call('photosNear',{from,to,lat:o.lat,lng:o.lng,r,max:24});
     try{
-      const d0=day0(at), res=await NAT.call('photosNear',{from:d0,to:d0+DAY-1,lat:o.lat,lng:o.lng,r,max:24});
-      PHC[key]={list:res.list||[],name:o.name,total:res.total||0};
+      // 숙소는 여행 기간 전체, 나머지는 머문 날(현지 날짜) 하루 → 없으면 여행 기간 전체에서 다시 찾음
+      let wide=kind==='hotel'&&t, [f0,f1]=wide?[t.start,tEnd(t)]:localDay(at,o.lat,o.lng), res=await q(f0,f1);
+      if(!(res.list||[]).length&&t&&!wide){const r2=await q(t.start,tEnd(t));if((r2.list||[]).length){res=r2;wide=true}else res.total=(res.total||0)+(r2.total||0),res.noLoc=(res.noLoc||0)+(r2.noLoc||0)}
+      PHC[key]={list:res.list||[],name:o.name,total:res.total||0,noLoc:res.noLoc||0,ml:res.mediaLocation!==false,wide:wide&&!(kind==='hotel'),at};
     }catch(err){box.innerHTML='<p class="hint">사진을 읽지 못했습니다.</p>';return}
   }
   const c=PHC[key];
-  box.innerHTML=c.list.length?c.list.map((g,i)=>`<button data-phk="${esc(key)}" data-phi="${i}"><img src="data:image/jpeg;base64,${g.thumb}" alt=""></button>`).join('')+(c.list.length>=24?'<p class="hint">앞의 24장만 보여 줍니다.</p>':'')
-    :`<p class="hint">${md(at)}에 이 근처에서 찍은 사진이 없습니다.${c.total?'':' (그날 찍은 사진이 없습니다)'}</p>`;
+  let why='';
+  if(!c.list.length){
+    if(!c.total)why=`${md(c.at)} 전후로 폰에 찍힌 사진이 없습니다.`;
+    else if(!c.ml)why='사진 위치를 읽을 권한이 없습니다. 설정 → 애플리케이션 → 마이트립로그 → 권한 → 사진에서 ‘항상 모두 허용’을 골라 주세요.';
+    else if(c.noLoc>=c.total)why=`그 기간 사진 ${c.total}장에 위치 정보가 없습니다. 카메라 설정의 ‘위치 태그’가 꺼져 있었을 수 있습니다.`;
+    else why=`그 기간 사진 ${c.total}장 중 이 장소 근처에서 찍은 사진이 없습니다.`;
+  }
+  box.innerHTML=c.list.length?(c.wide?'<p class="hint">그날 사진이 없어 여행 기간 전체에서 이 근처 사진을 찾았습니다.</p>':'')+c.list.map((g,i)=>`<button data-phk="${esc(key)}" data-phi="${i}"><img src="data:image/jpeg;base64,${g.thumb}" alt=""></button>`).join('')+(c.list.length>=24?'<p class="hint">앞의 24장만 보여 줍니다.</p>':'')
+    :`<p class="hint">${why}</p>`;
 }
 async function phOpen(key,i){
   const c=PHC[key];if(!c||!c.list[i])return;PV={key,i};
