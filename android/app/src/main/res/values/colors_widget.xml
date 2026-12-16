@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 홈 화면 위젯 색 (밝은 화면 / values-night: 어두운 화면) -->
+<resources>
+    <color name="w_bg">#F7FFFFFF</color>
+    <color name="w_btn">#E3EEFB</color>
+    <color name="w_ink">#14202E</color>
+    <color name="w_mu">#5A6B80</color>
+    <color name="w_ac">#1E63B8</color>
+    <color name="w_ln">#D3E0F0</color>
+    <color name="w_orbg">#FCEBD9</color>
+    <color name="w_chip">#E3EEFB</color>
+    <color name="w_or">#F2A65A</color>
+    <color name="w_red">#E5735F</color>
+</resources>

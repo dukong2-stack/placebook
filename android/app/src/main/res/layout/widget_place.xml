@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 여행·장소 위젯(4×2): 왼쪽 여행(여행 중이면 일정에 담기·에피소드, 아니면 직접 여행 시작), 오른쪽 지금 여기 상호와 내 장소 저장 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/w_bgimg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_bg" android:contentDescription="@null" />
+<LinearLayout android:id="@+id/w_proot"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="horizontal" android:padding="12dp">
+
+    <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical">
+        <LinearLayout android:id="@+id/w_ptop" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:src="@drawable/ic_w_plane" android:contentDescription="여행" />
+            <TextView android:id="@+id/w_ptitle" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="6dp" android:text="여행 기록" android:textColor="@color/w_ink" android:textSize="14sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" />
+        </LinearLayout>
+        <TextView android:id="@+id/w_psub" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="" android:textColor="@color/w_mu" android:textSize="11sp" android:maxLines="1" android:ellipsize="end" />
+        <TextView android:id="@+id/w_psub2" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="" android:textColor="@color/w_mu" android:textSize="11sp" android:maxLines="1" android:ellipsize="end" />
+        <LinearLayout android:id="@+id/w_pchips" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:orientation="horizontal" android:visibility="gone">
+                <TextView android:id="@+id/w_pc1" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:background="@drawable/w_chip" android:paddingStart="6dp" android:paddingEnd="6dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:text="" android:textColor="@color/w_ink" android:textSize="11sp" android:maxLines="1" android:maxWidth="96dp" android:ellipsize="end" android:visibility="gone" />
+                <TextView android:id="@+id/w_pc2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:background="@drawable/w_chip" android:paddingStart="6dp" android:paddingEnd="6dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:text="" android:textColor="@color/w_ink" android:textSize="11sp" android:maxLines="1" android:maxWidth="96dp" android:ellipsize="end" android:visibility="gone" />
+                <TextView android:id="@+id/w_pc3" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginEnd="4dp" android:background="@drawable/w_chip" android:paddingStart="6dp" android:paddingEnd="6dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:text="" android:textColor="@color/w_ink" android:textSize="11sp" android:maxLines="1" android:maxWidth="96dp" android:ellipsize="end" android:visibility="gone" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+            <TextView android:id="@+id/w_pmain" android:layout_width="0dp" android:layout_height="34dp" android:layout_weight="1" android:background="@drawable/w_pill_blue" android:gravity="center" android:text="✈ 직접 여행 시작" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" />
+            <TextView android:id="@+id/w_pep" android:layout_width="40dp" android:layout_height="34dp" android:layout_marginStart="6dp" android:background="@drawable/w_pill_gray" android:gravity="center" android:text="📝" android:textSize="14sp" android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <FrameLayout android:layout_width="1dp" android:layout_height="match_parent" android:layout_marginStart="10dp" android:layout_marginEnd="10dp" android:background="@drawable/w_div" />
+
+    <LinearLayout android:layout_width="116dp" android:layout_height="match_parent" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="📍 지금 여기" android:textColor="@color/w_mu" android:textSize="11sp" android:maxLines="1" />
+            <ImageView android:id="@+id/w_href" android:layout_width="26dp" android:layout_height="26dp" android:padding="4dp" android:src="@drawable/ic_w_refresh" android:contentDescription="다시 찾기" />
+        </LinearLayout>
+        <TextView android:id="@+id/w_hname" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="↻를 눌러 찾기" android:textColor="@color/w_ink" android:textSize="14sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" />
+        <TextView android:id="@+id/w_hsub" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="" android:textColor="@color/w_mu" android:textSize="10.5sp" android:maxLines="1" android:ellipsize="end" />
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+        <TextView android:id="@+id/w_hsave" android:layout_width="match_parent" android:layout_height="34dp" android:background="@drawable/w_pill_or" android:gravity="center" android:text="＋ 내 장소 저장" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" />
+    </LinearLayout>
+</LinearLayout>
+</FrameLayout>

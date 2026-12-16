@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 1×1 여기 저장: 지금 위치로 장소 추가 창 열기 -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/w_bgimg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_bg" android:contentDescription="@null" />
+<LinearLayout android:id="@+id/w_add"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:gravity="center" android:orientation="vertical" android:padding="4dp">
+    <ImageView android:layout_width="30dp" android:layout_height="30dp" android:src="@drawable/ic_w_pin" android:contentDescription="여기 저장" />
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="여기 저장" android:textColor="@color/w_ink" android:textSize="11sp" android:maxLines="1" />
+</LinearLayout>
+</FrameLayout>
