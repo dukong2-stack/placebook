@@ -149,6 +149,22 @@ final class Store {
         return "걷기";
     }
 
+    /** 위젯 배경 진하기: 앱 설정(위젯 배경 진하기 %)을 0~255로. 기본 95% */
+    static int widgetAlpha(Context c) {
+        try {
+            org.json.JSONObject d = new org.json.JSONObject(p(c).getString("wData", "{}"));
+            int pc = Math.max(0, Math.min(100, d.optInt("wa", 95)));
+            return Math.round(pc * 2.55f);
+        } catch (Exception e) {
+            return 242;
+        }
+    }
+
+    static void widgetBg(Context c, android.widget.RemoteViews v, int res) {
+        v.setImageViewResource(R.id.w_bgimg, res);
+        v.setInt(R.id.w_bgimg, "setImageAlpha", widgetAlpha(c));
+    }
+
     static String km(double m) {
         return String.format(java.util.Locale.US, "%.2fkm", m / 1000.0);
     }

@@ -307,6 +307,18 @@ public class PlacebookPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void widgetData(PluginCall call) {
+        // 웹앱이 위젯에 넘기는 여행·키 정보 (여행 이름·Day·오늘 담긴 곳, 지난 여행, 카카오 REST·구글 키)
+        Context c = getContext();
+        Store.p(c).edit().putString("wData", call.getString("json", "{}")).apply();
+        PlaceWidget.update(c);
+        RecWidget.update(c);
+        AddWidget.update(c);
+        Here.refresh(c, false);
+        call.resolve();
+    }
+
+    @PluginMethod
     public void takeAction(PluginCall call) {
         JSObject o = new JSObject();
         o.put("action", Store.takeAction(getContext()));
