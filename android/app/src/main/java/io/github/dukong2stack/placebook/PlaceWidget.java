@@ -19,6 +19,8 @@ import org.json.JSONObject;
  */
 public class PlaceWidget extends AppWidgetProvider {
     static final String A_HERE = "pb.W_HERE";
+    static final String A_END_ASK = "pb.W_END_ASK";   // 여행 마치기: 한 번 누르면 확인 상태, 6초 안에 한 번 더 누르면 마침
+    static final String A_ADD_HERE = "pb.W_ADD_HERE"; // 일정에 담기: 지금 여기 상호를 여행 일정에 (앱을 열 때 정리)
 
     @Override
     public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
@@ -36,13 +38,46 @@ public class PlaceWidget extends AppWidgetProvider {
             Here.refresh(c, true, pr);
             return;
         }
+        if (i != null && A_END_ASK.equals(i.getAction())) {
+            PendingResult pr = goAsync();
+            Store.p(c).edit().putLong("endAskAt", System.currentTimeMillis()).apply();
+            update(c);
+            new Thread(() -> {
+                try { Thread.sleep(6500); } catch (InterruptedException ignored) {}
+                update(c);
+                pr.finish();
+            }).start();
+            return;
+        }
+        if (i != null && A_ADD_HERE.equals(i.getAction())) {
+            SharedPreferences sp = Store.p(c);
+            boolean fresh = sp.getFloat("hLat", 0) != 0 && System.currentTimeMillis() - sp.getLong("hAt", 0) < 15 * 60_000L;
+            if (!fresh) {
+                try { Store.openApp(c, "trip:here", 470).send(); } catch (Exception ignored) {}
+                return;
+            }
+            try {
+                org.json.JSONArray q = new org.json.JSONArray(sp.getString("tripQ", "[]"));
+                q.put(new JSONObject().put("a", "here").put("t", System.currentTimeMillis())
+                    .put("lat", sp.getFloat("hLat", 0)).put("lng", sp.getFloat("hLng", 0))
+                    .put("n", sp.getString("hIsPlace", "").isEmpty() ? "" : sp.getString("hName", "")));
+                sp.edit().putString("tripQ", q.toString()).apply();
+            } catch (Exception ignored) {}
+            String n = sp.getString("hIsPlace", "").isEmpty() ? "지금 위치" : "‘" + sp.getString("hName", "") + "’";
+            android.widget.Toast.makeText(c, n + "을(를) 일정에 담았습니다. 앱을 열면 정리됩니다", android.widget.Toast.LENGTH_SHORT).show();
+            return;
+        }
         super.onReceive(c, i);
+    }
+
+    static PendingIntent bc(Context c, String action, int req) {
+        return PendingIntent.getBroadcast(c, req, new Intent(c, PlaceWidget.class).setAction(action),
+            PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     /** ↻ 버튼 (4×1·1×1 함께 씀) */
     static PendingIntent refreshIntent(Context c, int req) {
-        Intent ri = new Intent(c, PlaceWidget.class).setAction(A_HERE);
-        return PendingIntent.getBroadcast(c, req, ri, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        return bc(c, A_HERE, req);
     }
 
     /** 저장 버튼: 찾은 상호가 있으면 이름·주소·좌표를 채운 장소 추가 창, 없으면 지금 위치로 장소 추가 */
@@ -78,29 +113,44 @@ public class PlaceWidget extends AppWidgetProvider {
 
             JSONObject d = new JSONObject();
             try { d = new JSONObject(sp.getString("wData", "{}")); } catch (Exception ignored) {}
-            JSONObject trip = d.optJSONObject("trip");
-            Store.widgetBg(c, v, trip != null ? R.drawable.w_bg_trip : R.drawable.w_bg,
-                new int[] { R.id.w_pep_bg }, new int[] { R.id.w_psub, R.id.w_psub2, R.id.w_hcap });
-            if (trip != null) {
-                v.setTextViewText(R.id.w_ptitle, trip.optString("title", "여행"));
-                v.setTextViewText(R.id.w_pday, "Day " + trip.optInt("day", 1));
+            // 여행 중인지는 폰(서비스)이 기준: 위젯·알림으로 앱 없이 시작·마칠 수 있어서
+            boolean on = sp.getBoolean("tripOn", false);
+            JSONObject trip = on ? d.optJSONObject("trip") : null;
+            Store.widgetBg(c, v, on ? R.drawable.w_bg_trip : R.drawable.w_bg,
+                new int[] { R.id.w_padd_bg }, new int[] { R.id.w_psub, R.id.w_psub2, R.id.w_hcap });
+            if (on) {
+                long st = sp.getLong("tripOnAt", System.currentTimeMillis());
+                boolean asking = System.currentTimeMillis() - sp.getLong("endAskAt", 0) < 6000;
+                v.setInt(R.id.w_pmain, "setBackgroundResource", R.drawable.w_circle_red);
+                v.setImageViewResource(R.id.w_pmainic, R.drawable.ic_w_stop);
+                v.setOnClickPendingIntent(R.id.w_pmain, asking ? Store.tripPI(c, false, false, 467) : bc(c, A_END_ASK, 468));
+                if (trip != null) {
+                    v.setTextViewText(R.id.w_ptitle, trip.optString("title", "여행"));
+                    v.setTextViewText(R.id.w_pday, "Day " + trip.optInt("day", 1));
+                    StringBuilder sb = new StringBuilder("오늘 " + trip.optInt("n", 0) + "곳");
+                    JSONArray ch = trip.optJSONArray("chips");
+                    if (ch != null) for (int j = 0; j < Math.min(2, ch.length()); j++) sb.append(" · ").append(ch.optString(ch.length() - 1 - j));
+                    v.setTextViewText(R.id.w_psub, sb.toString());
+                } else {
+                    v.setTextViewText(R.id.w_ptitle, "여행 중");
+                    long day = (System.currentTimeMillis() - st) / 86400_000L + 1;
+                    v.setTextViewText(R.id.w_pday, "Day " + day);
+                    v.setTextViewText(R.id.w_psub, new java.text.SimpleDateFormat("M.d HH:mm 시작", java.util.Locale.KOREA).format(new java.util.Date(st)));
+                }
                 v.setViewVisibility(R.id.w_pday, View.VISIBLE);
-                StringBuilder sb = new StringBuilder("오늘 " + trip.optInt("n", 0) + "곳");
-                JSONArray ch = trip.optJSONArray("chips");
-                if (ch != null) for (int j = 0; j < Math.min(2, ch.length()); j++) sb.append(" · ").append(ch.optString(ch.length() - 1 - j));
-                v.setTextViewText(R.id.w_psub, sb.toString());
-                v.setTextViewText(R.id.w_psub2, "✈ 눌러서 일정에 담기");
-                v.setOnClickPendingIntent(R.id.w_pmain, Store.openApp(c, "trip:here", 460));
-                v.setViewVisibility(R.id.w_pep, View.VISIBLE);
-                v.setOnClickPendingIntent(R.id.w_pep, Store.openApp(c, "trip:ep", 461));
+                v.setTextViewText(R.id.w_psub2, asking ? "■ 한 번 더 누르면 여행을 마칩니다" : "■ 두 번 눌러 여행 마치기");
+                v.setViewVisibility(R.id.w_padd, View.VISIBLE);
+                v.setOnClickPendingIntent(R.id.w_padd, bc(c, A_ADD_HERE, 461));
             } else {
+                v.setInt(R.id.w_pmain, "setBackgroundResource", R.drawable.w_circle_blue);
+                v.setImageViewResource(R.id.w_pmainic, R.drawable.ic_w_plane_wh);
+                v.setOnClickPendingIntent(R.id.w_pmain, Store.tripPI(c, true, true, 462));
                 v.setTextViewText(R.id.w_ptitle, "여행 시작");
                 v.setViewVisibility(R.id.w_pday, View.GONE);
                 JSONObject last = d.optJSONObject("last");
                 v.setTextViewText(R.id.w_psub, last != null ? "지난 여행 · " + last.optString("title") + " (" + last.optInt("m") + "월)" : "아직 여행 기록 없음");
-                v.setTextViewText(R.id.w_psub2, d.has("trips") ? "여행 " + d.optInt("trips") + "번 · 장소 " + d.optInt("places") + "곳" : "앱을 열면 정보가 나옵니다");
-                v.setOnClickPendingIntent(R.id.w_pmain, Store.openApp(c, "tripstartlocal", 462));
-                v.setViewVisibility(R.id.w_pep, View.GONE);
+                v.setTextViewText(R.id.w_psub2, "✈ 누르면 바로 기록 시작");
+                v.setViewVisibility(R.id.w_padd, View.GONE);
             }
             v.setOnClickPendingIntent(R.id.w_pleft, Store.openApp(c, "open:trip", 463));
 

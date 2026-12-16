@@ -21,7 +21,7 @@ final class Store {
 
     static final String CH_REC = "rec";
     static final String CH_TRIP = "trip";
-    static final String CH_ASK = "ask";
+    static final String CH_ASK = "ask_v2";   // 진동을 분명히 넣으며 새 채널로 (채널 설정은 만든 뒤 못 바꿈)
 
     static final int N_SERVICE = 7;
     static final int N_ASK = 8;
@@ -116,6 +116,34 @@ final class Store {
         return a;
     }
 
+    /** 앱 없이 한 여행 시작·마침을 앱이 열릴 때까지 쌓아 둠: [{a:start|startlocal|end, t}] */
+    static synchronized void tripQ(Context c, String a, long t) {
+        try {
+            org.json.JSONArray q = new org.json.JSONArray(p(c).getString("tripQ", "[]"));
+            q.put(new org.json.JSONObject().put("a", a).put("t", t));
+            p(c).edit().putString("tripQ", q.toString()).commit();
+        } catch (Exception ignored) {}
+    }
+
+    static boolean tripQPending(Context c) {
+        return !"[]".equals(p(c).getString("tripQ", "[]"));
+    }
+
+    static synchronized String tripQTake(Context c) {
+        String s = p(c).getString("tripQ", "[]");
+        p(c).edit().putString("tripQ", "[]").commit();
+        return s;
+    }
+
+    /** 여행 시작·마치기 버튼: 위치 권한이 있으면 앱을 열지 않고 서비스로 바로, 없으면 앱을 열어 권한부터 */
+    static PendingIntent tripPI(Context c, boolean start, boolean local, int req) {
+        if (!TrackService.hasFine(c)) return openApp(c, start ? (local ? "tripstartlocal" : "tripstart") : "tripend", req);
+        Intent i = new Intent(c, TrackService.class).setAction(start ? TrackService.A_TRIP_START : TrackService.A_TRIP_STOP);
+        i.putExtra("w", true).putExtra("local", local);
+        int fl = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        return Build.VERSION.SDK_INT >= 26 ? PendingIntent.getForegroundService(c, req, i, fl) : PendingIntent.getService(c, req, i, fl);
+    }
+
     static PendingIntent openApp(Context c, String action, int req) {
         Intent i = new Intent(c, ActionActivity.class);
         i.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
@@ -136,7 +164,12 @@ final class Store {
         trip.setDescription("여행 중 머문 곳을 모으고 있다는 표시");
         trip.setShowBadge(false);
         NotificationChannel ask = new NotificationChannel(CH_ASK, "여행 시작·종료 물어보기", NotificationManager.IMPORTANCE_HIGH);
-        ask.setDescription("한국 공항에 도착하면 여행 기록을 시작하거나 마칠지 물어봄");
+        ask.setDescription("공항 도착·외박·귀가 때 여행 기록을 시작하거나 마칠지 물어봄 (소리·진동)");
+        ask.enableVibration(true);
+        ask.setVibrationPattern(new long[] { 0, 350, 200, 350 });
+        ask.enableLights(true);
+        ask.setLightColor(0xFF6FB6F5);
+        try { nm.deleteNotificationChannel("ask"); } catch (Exception ignored) {}
         nm.createNotificationChannel(rec);
         nm.createNotificationChannel(trip);
         nm.createNotificationChannel(ask);

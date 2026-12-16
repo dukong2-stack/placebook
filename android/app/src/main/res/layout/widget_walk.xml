@@ -2,11 +2,11 @@
 <!-- 1×1 걷기 시작: 앱을 열지 않고 걷기 기록 시작 (기록 중이면 '기록 중' 표시, 누르면 앱의 기록 화면) -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent">
-    <ImageView android:id="@+id/w_bgimg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_bg_blue" android:contentDescription="@null" />
+    <ImageView android:id="@+id/w_bgimg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_bg" android:contentDescription="@null" />
 <LinearLayout android:id="@+id/w_wk"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:gravity="center" android:orientation="vertical" android:padding="4dp">
-    <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_w_walk_wh" android:contentDescription="걷기 시작" />
-    <TextView android:id="@+id/w_wklab" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="걷기 시작" android:textColor="#FFFFFF" android:textSize="11sp" android:maxLines="1" />
+    <ImageView android:layout_width="28dp" android:layout_height="28dp" android:src="@drawable/ic_w_walk_c" android:contentDescription="걷기 시작" />
+    <TextView android:id="@+id/w_wklab" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="걷기 시작" android:textColor="@color/w_ink" android:textSize="11sp" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:maxLines="1" />
 </LinearLayout>
 </FrameLayout>

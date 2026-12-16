@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 여행·지금 여기 위젯(4×1): 왼쪽 파랑 ✈(평소 직접 여행 시작 / 여행 중 일정에 담기) + 여행 요약 + 📝(여행 중),
+<!-- 여행·지금 여기 위젯(4×1): 왼쪽 동그라미(평소 파랑 ✈ 여행 시작 / 여행 중 빨강 ■ 두 번 눌러 마치기, 앱을 열지 않음) + 여행 요약 + 여행 중 '일정에 담기',
      오른쪽 지금 여기 상호·거리·↻ + 주황 ＋(내 장소 저장) -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent">
@@ -7,7 +7,7 @@
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal"
         android:paddingStart="10dp" android:paddingEnd="8dp">
         <FrameLayout android:id="@+id/w_pmain" android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/w_circle_blue">
-            <ImageView android:layout_width="21dp" android:layout_height="21dp" android:layout_gravity="center" android:src="@drawable/ic_w_plane_wh" android:contentDescription="여행" />
+            <ImageView android:id="@+id/w_pmainic" android:layout_width="21dp" android:layout_height="21dp" android:layout_gravity="center" android:src="@drawable/ic_w_plane_wh" android:contentDescription="여행 시작·마치기" />
         </FrameLayout>
         <LinearLayout android:id="@+id/w_pleft" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.15" android:layout_marginStart="8dp" android:orientation="vertical">
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
@@ -17,9 +17,9 @@
             <TextView android:id="@+id/w_psub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="@color/w_mu" android:textSize="10.5sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:layout_marginTop="1dp" android:ellipsize="end" />
             <TextView android:id="@+id/w_psub2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="@color/w_mu" android:textSize="10.5sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:ellipsize="end" />
         </LinearLayout>
-        <FrameLayout android:id="@+id/w_pep" android:layout_width="32dp" android:layout_height="32dp" android:layout_marginStart="2dp" android:visibility="gone">
-            <ImageView android:id="@+id/w_pep_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_circle" android:contentDescription="@null" />
-            <ImageView android:layout_width="15dp" android:layout_height="15dp" android:layout_gravity="center" android:src="@drawable/ic_w_note" android:contentDescription="에피소드" />
+        <FrameLayout android:id="@+id/w_padd" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="2dp" android:visibility="gone">
+            <ImageView android:id="@+id/w_padd_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_circle" android:contentDescription="@null" />
+            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/ic_w_tripadd" android:contentDescription="일정에 담기" />
         </FrameLayout>
         <FrameLayout android:layout_width="1dp" android:layout_height="40dp" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:background="@drawable/w_div" />
         <LinearLayout android:id="@+id/w_hbox" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">

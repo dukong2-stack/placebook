@@ -79,9 +79,10 @@ public class GeoReceiver extends BroadcastReceiver {
             .setContentText(text)
             .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)   // 묻기 알림은 소리·진동으로 (폰이 무음이면 무음)
             .setAutoCancel(true)
-            .setContentIntent(Store.openApp(c, act, 306))
-            .addAction(0, yes, Store.openApp(c, act, 307))
+            .setContentIntent(Store.tripPI(c, !"tripend".equals(act), "tripstartlocal".equals(act), 306))
+            .addAction(0, yes, Store.tripPI(c, !"tripend".equals(act), "tripstartlocal".equals(act), 307))
             .addAction(0, noLabel, noPi);
         try {
             NotificationManagerCompat.from(c).notify(Store.N_ASK, b.build());
@@ -113,9 +114,10 @@ public class GeoReceiver extends BroadcastReceiver {
             .setContentText(text)
             .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setDefaults(NotificationCompat.DEFAULT_ALL)   // 묻기 알림은 소리·진동으로 (폰이 무음이면 무음)
             .setAutoCancel(true)
-            .setContentIntent(Store.openApp(c, act, 302))
-            .addAction(0, yes, Store.openApp(c, act, 303))
+            .setContentIntent(Store.tripPI(c, !on, false, 302))
+            .addAction(0, yes, Store.tripPI(c, !on, false, 303))
             .addAction(0, on ? "아직 여행 중" : "아니요", noPi);
         try {
             NotificationManagerCompat.from(c).notify(Store.N_ASK, b.build());

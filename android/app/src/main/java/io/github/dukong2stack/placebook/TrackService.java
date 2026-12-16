@@ -56,6 +56,13 @@ public class TrackService extends Service {
     private long lastNoti = 0;
     private Location lastRec;
 
+    /** 짧은 안내 (앱을 열지 않고 위젯·알림으로 여행을 시작·마쳤을 때) */
+    private void toast(String t) {
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> {
+            try { android.widget.Toast.makeText(getApplicationContext(), t, android.widget.Toast.LENGTH_SHORT).show(); } catch (Exception ignored) {}
+        });
+    }
+
     static void send(Context c, String action, String type, boolean fromJs) {
         Intent i = new Intent(c, TrackService.class).setAction(action);
         if (type != null) i.putExtra("type", type);
@@ -149,10 +156,32 @@ public class TrackService extends Service {
                 Store.clear(this, Store.REC_LOG);
                 break;
             case A_TRIP_START:
-                if (!sp.getBoolean("tripSvc", false)) Store.clear(this, Store.TRIP_LOG);
+                if (intent.getBooleanExtra("w", false)) {
+                    // 위젯·알림 버튼: 앱을 열지 않고 여행 시작 (앱을 열 때 웹앱이 tripQueue 로 여행을 만듦)
+                    androidx.core.app.NotificationManagerCompat.from(this).cancel(Store.N_ASK);
+                    if (sp.getBoolean("tripOn", false)) break;
+                    boolean local = intent.getBooleanExtra("local", false);
+                    Store.tripQ(this, local ? "startlocal" : "start", now);
+                    ed.putBoolean("tripOn", true).putLong("tripOnAt", now).putBoolean("tripAbroad", false);
+                    Diag.log(this, "앱 없이 여행 시작" + (local ? " (국내)" : ""));
+                    Geo.activity(this, true);
+                    toast("✈️ 여행 기록을 시작했습니다");
+                }
+                // 앱이 아직 정리하지 않은 여행 점이 있으면 지우지 않음
+                if (!sp.getBoolean("tripSvc", false) && !Store.tripQPending(this)) Store.clear(this, Store.TRIP_LOG);
                 ed.putBoolean("tripSvc", true);
                 break;
             case A_TRIP_STOP:
+                if (intent.getBooleanExtra("w", false)) {
+                    androidx.core.app.NotificationManagerCompat.from(this).cancel(Store.N_ASK);
+                    if (!sp.getBoolean("tripOn", false) && !sp.getBoolean("tripSvc", false)) break;
+                    Store.tripQ(this, "end", now);
+                    ed.putBoolean("tripOn", false).putBoolean("tripAbroad", false).putBoolean("tripSvc", false);
+                    Diag.log(this, "앱 없이 여행 마침 → 앱을 열면 정리");
+                    Geo.activity(this, false);
+                    toast("여행 기록을 마쳤습니다. 앱을 열면 정리됩니다");
+                    break;   // 점은 앱이 정리할 때까지 남겨 둠
+                }
                 ed.putBoolean("tripSvc", false);
                 Store.clear(this, Store.TRIP_LOG);
                 break;
@@ -160,6 +189,7 @@ public class TrackService extends Service {
                 break;
         }
         ed.commit();
+        if (A_TRIP_START.equals(a) || A_TRIP_STOP.equals(a)) PlaceWidget.update(this);
 
         String want = wantMode();
         // startForegroundService 로 불렸으면 반드시 startForeground 를 먼저 불러야 함 (멈출 때도)
@@ -364,7 +394,7 @@ public class TrackService extends Service {
                 .setContentText("머문 곳을 모으고 있습니다. 앱을 열면 정리됩니다.")
                 .setShowWhen(false)
                 .setContentIntent(Store.openApp(this, "open:trip", 105))
-                .addAction(0, "여행 마치기", Store.openApp(this, "tripend", 106));
+                .addAction(0, "여행 마치기", Store.tripPI(this, false, false, 106));
         }
         return b.setSmallIcon(R.drawable.ic_stat_pb)
             .setColor(0xFF1F4D3A)

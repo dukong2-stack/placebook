@@ -57,7 +57,7 @@ public class RecWidget extends AppWidgetProvider {
             v.setViewVisibility(R.id.w_idle, rec ? View.GONE : View.VISIBLE);
             v.setViewVisibility(R.id.w_rec, rec ? View.VISIBLE : View.GONE);
             Store.widgetBg(c, v, rec ? R.drawable.w_bg_rec : R.drawable.w_bg,
-                new int[] { R.id.w_trek_bg, R.id.w_walk_bg, R.id.w_run_bg, R.id.w_bike_bg, R.id.w_pause_bg },
+                new int[] { R.id.w_pause_bg },   // 평소 버튼은 바탕이 없음(아이콘·글씨·얇은 선)
                 new int[] { R.id.w_rstate, R.id.w_rtime, R.id.w_rsteps });
             boolean fine = TrackService.hasFine(c);
             if (rec) {

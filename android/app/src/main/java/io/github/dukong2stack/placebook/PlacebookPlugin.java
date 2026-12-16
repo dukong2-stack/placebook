@@ -307,6 +307,15 @@ public class PlacebookPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void tripQueue(PluginCall call) {
+        // 위젯·알림으로 앱 없이 한 여행 시작·마침 (웹앱이 순서대로 여행을 만들고 마침)
+        JSObject o = new JSObject();
+        o.put("q", Store.tripQTake(getContext()));
+        o.put("tripOn", Store.p(getContext()).getBoolean("tripOn", false));
+        call.resolve(o);
+    }
+
+    @PluginMethod
     public void widgetData(PluginCall call) {
         // 웹앱이 위젯에 넘기는 여행·키 정보 (여행 이름·Day·오늘 담긴 곳, 지난 여행, 카카오 REST·구글 키)
         Context c = getContext();

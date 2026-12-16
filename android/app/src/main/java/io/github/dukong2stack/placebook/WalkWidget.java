@@ -21,7 +21,7 @@ public class WalkWidget extends AppWidgetProvider {
             if (ids == null || ids.length == 0) return;
             boolean rec = Store.p(c).getBoolean("recOn", false);
             RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_walk);
-            Store.widgetBg(c, v, R.drawable.w_bg_blue);
+            Store.widgetBg(c, v, R.drawable.w_bg);
             v.setTextViewText(R.id.w_wklab, rec ? "기록 중" : "걷기 시작");
             v.setOnClickPendingIntent(R.id.w_wk, rec ? Store.openApp(c, "open:rec", 440)
                 : TrackService.hasFine(c) ? RecWidget.svc(c, TrackService.A_W_START, "walk", 441) : Store.openApp(c, "rec:walk", 442));

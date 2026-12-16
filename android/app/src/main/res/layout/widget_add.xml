@@ -12,6 +12,8 @@
         </LinearLayout>
         <TextView android:id="@+id/w_aname" android:layout_height="wrap_content" android:text="↻ 눌러 찾기" android:textColor="@color/w_ink" android:textSize="10.5sp" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:layout_width="match_parent" android:maxLines="2" android:ellipsize="end" android:textStyle="bold" android:lineBreakWordStyle="phrase" android:lineSpacingMultiplier="0.95" />
         <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
-        <TextView android:id="@+id/w_asave" android:layout_width="match_parent" android:layout_height="24dp" android:background="@drawable/w_pill_or" android:gravity="center" android:text="＋ 저장" android:textColor="#FFFFFF" android:textSize="10.5sp" android:textStyle="bold" android:maxLines="1" />
+        <FrameLayout android:id="@+id/w_asave" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="center_horizontal" android:background="@drawable/w_circle_or">
+            <ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_gravity="center" android:src="@drawable/ic_w_plus" android:contentDescription="여기 저장" />
+        </FrameLayout>
     </LinearLayout>
 </FrameLayout>
