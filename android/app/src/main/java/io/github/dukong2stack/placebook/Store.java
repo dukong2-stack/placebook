@@ -161,8 +161,19 @@ final class Store {
     }
 
     static void widgetBg(Context c, android.widget.RemoteViews v, int res) {
+        widgetBg(c, v, res, null, null);
+    }
+
+    /** 바탕 투명도 + 버튼 바탕은 바탕보다 30%p 진하게(최대 100%). 바탕이 50%보다 옅으면 흐린 글씨를 진한 글씨색으로 */
+    static void widgetBg(Context c, android.widget.RemoteViews v, int res, int[] btnBg, int[] muText) {
+        int a = widgetAlpha(c);
         v.setImageViewResource(R.id.w_bgimg, res);
-        v.setInt(R.id.w_bgimg, "setImageAlpha", widgetAlpha(c));
+        v.setInt(R.id.w_bgimg, "setImageAlpha", a);
+        if (btnBg != null) for (int id : btnBg) v.setInt(id, "setImageAlpha", Math.min(255, a + 77));
+        if (muText != null) {
+            int col = c.getResources().getColor(a < 128 ? R.color.w_ink : R.color.w_mu, null);
+            for (int id : muText) v.setTextColor(id, col);
+        }
     }
 
     static String km(double m) {

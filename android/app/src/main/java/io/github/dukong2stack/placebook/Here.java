@@ -89,7 +89,7 @@ class Here {
                     ed.putString("hIsPlace", "1").putString("hCat", hit[1]).putString("hAddr", hit[3])
                         .putFloat("hLat", Float.parseFloat(hit[4])).putFloat("hLng", Float.parseFloat(hit[5]));
                     ed.apply();
-                    done(c, pr, hit[0], (hit[1].isEmpty() ? "" : hit[1] + " · ") + hit[2], "");
+                    done(c, pr, hit[0], hit[1], hit[2]);
                 } else {
                     String addr = address(c, l);
                     ed.putString("hIsPlace", "").putString("hCat", "").putString("hAddr", addr)
@@ -105,9 +105,11 @@ class Here {
         }).start();
     }
 
-    private static void done(Context c, BroadcastReceiver.PendingResult pr, String name, String sub, String unused) {
-        Store.p(c).edit().putString("hName", name).putString("hSub", sub).putLong("hAt", System.currentTimeMillis()).apply();
+    private static void done(Context c, BroadcastReceiver.PendingResult pr, String name, String sub, String dist) {
+        Store.p(c).edit().putString("hName", name).putString("hSub", sub).putString("hDist", dist == null ? "" : dist)
+            .putLong("hAt", System.currentTimeMillis()).apply();
         PlaceWidget.update(c);
+        AddWidget.update(c);
         finish(pr);
     }
 

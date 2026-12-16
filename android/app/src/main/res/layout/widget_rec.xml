@@ -1,27 +1,40 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 기록 위젯(4×1): 평소에는 트레킹·걷기·조깅·자전거 버튼, 기록 중에는 같은 자리에 기록 상태(시간·거리·걸음)와 일시정지·종료 -->
+<!-- 기록 위젯(4×1): 평소에는 트레킹·걷기·조깅·자전거 버튼, 기록 중에는 같은 자리에 기록 상태(시간·거리·걸음)와 일시정지·종료.
+     바탕(w_bgimg)과 버튼 바탕(*_bg)은 설정의 위젯 배경 진하기로 투명도를 바꿈(버튼은 바탕보다 30%p 진하게) -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent">
     <ImageView android:id="@+id/w_bgimg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_bg" android:contentDescription="@null" />
 
     <LinearLayout android:id="@+id/w_idle" android:layout_width="match_parent" android:layout_height="match_parent"
         android:orientation="horizontal" android:padding="7dp">
-        <LinearLayout android:id="@+id/w_trek" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:background="@drawable/w_btn" android:gravity="center" android:orientation="vertical">
-            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_w_trek" android:contentDescription="트레킹" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="트레킹" android:textColor="@color/w_ink" android:textSize="12sp" android:maxLines="1" />
-        </LinearLayout>
-        <LinearLayout android:id="@+id/w_walk" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:background="@drawable/w_btn" android:gravity="center" android:orientation="vertical">
-            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_w_walk" android:contentDescription="걷기" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="걷기" android:textColor="@color/w_ink" android:textSize="12sp" android:maxLines="1" />
-        </LinearLayout>
-        <LinearLayout android:id="@+id/w_run" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:background="@drawable/w_btn" android:gravity="center" android:orientation="vertical">
-            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_w_run" android:contentDescription="조깅" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="조깅" android:textColor="@color/w_ink" android:textSize="12sp" android:maxLines="1" />
-        </LinearLayout>
-        <LinearLayout android:id="@+id/w_bike" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp" android:background="@drawable/w_btn" android:gravity="center" android:orientation="vertical">
-            <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_w_bike" android:contentDescription="자전거" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:text="자전거" android:textColor="@color/w_ink" android:textSize="12sp" android:maxLines="1" />
-        </LinearLayout>
+        <FrameLayout android:id="@+id/w_trek" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp">
+            <ImageView android:id="@+id/w_trek_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_btn" android:contentDescription="@null" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
+                <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_w_trek" android:contentDescription="트레킹" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="트레킹" android:textColor="@color/w_ink" android:textSize="12sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:layout_marginTop="2dp" />
+            </LinearLayout>
+        </FrameLayout>
+        <FrameLayout android:id="@+id/w_walk" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp">
+            <ImageView android:id="@+id/w_walk_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_btn" android:contentDescription="@null" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
+                <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_w_walk" android:contentDescription="걷기" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="걷기" android:textColor="@color/w_ink" android:textSize="12sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:layout_marginTop="2dp" />
+            </LinearLayout>
+        </FrameLayout>
+        <FrameLayout android:id="@+id/w_run" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp">
+            <ImageView android:id="@+id/w_run_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_btn" android:contentDescription="@null" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
+                <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_w_run" android:contentDescription="조깅" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="조깅" android:textColor="@color/w_ink" android:textSize="12sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:layout_marginTop="2dp" />
+            </LinearLayout>
+        </FrameLayout>
+        <FrameLayout android:id="@+id/w_bike" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:layout_marginStart="3dp" android:layout_marginEnd="3dp">
+            <ImageView android:id="@+id/w_bike_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_btn" android:contentDescription="@null" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:orientation="vertical">
+                <ImageView android:layout_width="22dp" android:layout_height="22dp" android:src="@drawable/ic_w_bike" android:contentDescription="자전거" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="자전거" android:textColor="@color/w_ink" android:textSize="12sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:layout_marginTop="2dp" />
+            </LinearLayout>
+        </FrameLayout>
     </LinearLayout>
 
     <LinearLayout android:id="@+id/w_rec" android:layout_width="match_parent" android:layout_height="match_parent"
@@ -32,15 +45,16 @@
         </FrameLayout>
         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:orientation="vertical">
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
-                <TextView android:id="@+id/w_rstate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="● 걷기 기록 중 · " android:textColor="@color/w_mu" android:textSize="11sp" android:maxLines="1" />
-                <Chronometer android:id="@+id/w_rtime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/w_mu" android:textSize="11sp" />
+                <TextView android:id="@+id/w_rstate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="● 걷기 기록 중 · " android:textColor="@color/w_mu" android:textSize="11sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" />
+                <Chronometer android:id="@+id/w_rtime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/w_mu" android:textSize="11sp" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" />
             </LinearLayout>
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
-                <TextView android:id="@+id/w_rdist" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0.00 km" android:textColor="@color/w_ink" android:textSize="20sp" android:textStyle="bold" android:maxLines="1" />
-                <TextView android:id="@+id/w_rsteps" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="" android:textColor="@color/w_mu" android:textSize="12sp" android:maxLines="1" />
+                <TextView android:id="@+id/w_rdist" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0.00 km" android:textColor="@color/w_ink" android:textSize="20sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:textStyle="bold" />
+                <TextView android:id="@+id/w_rsteps" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="@color/w_mu" android:textSize="12sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:layout_marginStart="6dp" />
             </LinearLayout>
         </LinearLayout>
-        <FrameLayout android:id="@+id/w_pause" android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/w_circle">
+        <FrameLayout android:id="@+id/w_pause" android:layout_width="40dp" android:layout_height="40dp">
+            <ImageView android:id="@+id/w_pause_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_circle" android:contentDescription="@null" />
             <ImageView android:id="@+id/w_pauseic" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/ic_w_pause" android:contentDescription="일시정지" />
         </FrameLayout>
         <FrameLayout android:id="@+id/w_stop" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="6dp" android:background="@drawable/w_circle_red">

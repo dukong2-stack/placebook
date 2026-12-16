@@ -9,6 +9,7 @@
     <color name="w_ln">#D3E0F0</color>
     <color name="w_orbg">#FCEBD9</color>
     <color name="w_chip">#E3EEFB</color>
+    <color name="w_sh">#B3FFFFFF</color>
     <color name="w_or">#F2A65A</color>
     <color name="w_red">#E5735F</color>
 </resources>

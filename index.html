@@ -106,6 +106,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 .lgo .hk-d{display:none;filter:drop-shadow(0 0 3px #FF8A80b0) drop-shadow(0 0 5px #EA80FC90)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .lgo .hk-d{display:inline-block}:root:not([data-theme="light"]) .lgo .hk-l{display:none}}
 :root[data-theme="dark"] .lgo .hk-d{display:inline-block}:root[data-theme="dark"] .lgo .hk-l{display:none}
+/* 목록 탭 MyPlaces: 7색 등산하는 사람을 's' 오른쪽에(어두운·밝은 모두) */
+.lgo .lg-up{display:inline-block;margin:0 0 0 2px;filter:drop-shadow(0 0 3px rgba(255,214,10,.7)) drop-shadow(0 0 5px rgba(191,90,242,.55))}
 .ph .count{color:var(--muted);font-size:14px}
 .ph .btn{margin-left:auto}
 h2.sec{font-family:"Gowun Batang",serif;font-size:19px;margin:28px 0 6px}
@@ -620,7 +622,7 @@ button.ti-b{cursor:pointer}
 
       <section class="page scroll" id="p-list" aria-label="목록">
         <div class="inner">
-          <header class="ph"><h1 class="lgo" aria-label="MyPlaces 저장된 장소"><span class="lg-my">My</span><span class="lg-tr">Places</span><span class="lg-trail"></span><svg class="lg-pn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-3.9 0-7 3-7 6.9 0 5.2 7 12.1 7 12.1s7-6.9 7-12.1c0-3.9-3.1-6.9-7-6.9z" fill="var(--lgc)"/><circle cx="12" cy="9.4" r="2.6" fill="var(--paper)"/></svg></h1><span class="count" id="listCount"></span><button class="btn small" id="optBtn" aria-expanded="false">정렬·필터</button></header>
+          <header class="ph"><h1 class="lgo" aria-label="MyPlaces 저장된 장소"><span class="lg-my">My</span><span class="lg-tr">Places</span><svg class="lg-hk lg-up" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10.6" cy="3.1" r="2.6" fill="#FF3B30"/><rect x="4.3" y="6.3" width="4.4" height="6.4" rx="1.3" fill="#FF9500"/><path d="M8.9 6.1 12.7 6.6 11.8 13.3 8.4 12.9Z" fill="#FFD60A"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M11.1 12.9 14 17.6 14.4 22.8" stroke="#34C759" stroke-width="3.125"/><path d="M9.2 12.9 7.8 17.9 5.8 22.6" stroke="#0A84FF" stroke-width="3.125"/><path d="M12.1 7.7 14.8 11.1" stroke="#3D5AFE" stroke-width="2.375"/><path d="M15.3 9.6 16.8 23.2" stroke="#BF5AF2" stroke-width="1.625"/></g></svg><span class="lg-trail"></span><svg class="lg-pn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-3.9 0-7 3-7 6.9 0 5.2 7 12.1 7 12.1s7-6.9 7-12.1c0-3.9-3.1-6.9-7-6.9z" fill="var(--lgc)"/><circle cx="12" cy="9.4" r="2.6" fill="var(--paper)"/></svg></h1><span class="count" id="listCount"></span><button class="btn small" id="optBtn" aria-expanded="false">정렬·필터</button></header>
           <div class="tools">
             <input id="q" type="search" placeholder="상호, 업종, 키워드, 메모, 주소로 찾기" enterkeyhint="search">
             <div class="chips" id="listChips"></div>
@@ -746,7 +748,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v100 (2026.12.16)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v101 (2026.12.16)</span></div>
             </div>
           </div>
 

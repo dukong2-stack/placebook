@@ -56,7 +56,9 @@ public class RecWidget extends AppWidgetProvider {
             RemoteViews v = new RemoteViews(c.getPackageName(), layout);
             v.setViewVisibility(R.id.w_idle, rec ? View.GONE : View.VISIBLE);
             v.setViewVisibility(R.id.w_rec, rec ? View.VISIBLE : View.GONE);
-            Store.widgetBg(c, v, rec ? R.drawable.w_bg_rec : R.drawable.w_bg);
+            Store.widgetBg(c, v, rec ? R.drawable.w_bg_rec : R.drawable.w_bg,
+                new int[] { R.id.w_trek_bg, R.id.w_walk_bg, R.id.w_run_bg, R.id.w_bike_bg, R.id.w_pause_bg },
+                new int[] { R.id.w_rstate, R.id.w_rtime, R.id.w_rsteps });
             boolean fine = TrackService.hasFine(c);
             if (rec) {
                 String type = sp.getString("recType", "walk");
@@ -65,7 +67,7 @@ public class RecWidget extends AppWidgetProvider {
                 int steps = sp.getInt("recSteps", 0);
                 String name = Store.typeName(type);
                 v.setImageViewResource(R.id.w_ricon, typeIcon(type));
-                if (vertical) v.setTextViewText(R.id.w_rstate, run ? name + " 중" : "일시정지");
+                if (vertical) v.setTextViewText(R.id.w_pauselab, run ? "멈춤" : "계속");
                 else v.setTextViewText(R.id.w_rstate, run ? "● " + name + " 기록 중 · " : "❚❚ " + name + " 일시정지 · ");
                 v.setChronometer(R.id.w_rtime, SystemClock.elapsedRealtime() - el, null, run);
                 v.setTextViewText(R.id.w_rdist, String.format(Locale.US, "%.2f km", sp.getFloat("recDist", 0) / 1000.0));
