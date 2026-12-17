@@ -641,7 +641,7 @@ button.ti-b{cursor:pointer}
   <main id="pages">
     <div id="track">
       <section class="page" id="p-map" aria-label="지도">
-        <div id="map"></div>
+        <div id="mapRot"><div id="map"></div></div>
         <div class="map-top"><div class="chips" id="mapChips"></div></div>
         <button class="round" id="btnFit" style="right:14px;bottom:192px" aria-label="등록한 곳 전체 보기">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
@@ -650,6 +650,7 @@ button.ti-b{cursor:pointer}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
         </button>
         <div class="layer-menu" id="layerMenu" hidden></div>
+        <button class="round" id="mCompass" style="right:14px;bottom:246px" aria-label="보는 방향이 위로 바꾸기"><svg id="mNeedle" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><text x="15" y="7.5" text-anchor="middle" font-size="7" font-weight="700" fill="#F08A6C" font-family="sans-serif">N</text><path d="M15 9 L18.5 16 L15 14.8 L11.5 16 Z" fill="#F08A6C"/><path d="M15 25 L11.5 16 L15 17.2 L18.5 16 Z" fill="#7E8C85"/></svg></button>
         <button class="round locate" id="btnLocate" aria-label="내 위치로 이동">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
         </button>
@@ -783,7 +784,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v108 (2026.12.18)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v109 (2026.12.18)</span></div>
             </div>
           </div>
 
@@ -1331,7 +1332,7 @@ function renderMap(fit){
   pinHs.forEach(x=>x.remove());pinHs=[];
   const ps=S.places.filter(p=>inCat(p,'map'));
   if(fit&&ps.length){map.fit(ps.map(p=>[p.lat,p.lng]),15);setTimeout(()=>renderMap(false),450)}
-  pinHs=placePins(map,ps,h=>h);
+  pinHs=placePins(map,ps,(hh,isClu)=>isClu?`<div class="uprc">${hh}</div>`:uprHTML(hh));   // 지도가 돌아도 핀은 똑바로
 }
 $('#btnLocate').onclick=()=>{
   const b=$('#btnLocate');
@@ -1655,18 +1656,21 @@ function fitRadius(){
 function layoutRot(relayout=true){
   const rot=$('#nearRot'), W=$('#p-near').clientWidth, H=$('#p-near').clientHeight;
   const on=headUp&&heading!=null;
-  if(on){
-    const visH=nY>40?nY:H, D=Math.ceil(Math.hypot(W,H));
-    Object.assign(rot.style,{width:D+'px',height:D+'px',left:(W/2-D/2)+'px',top:(visH/2-D/2)+'px'});
-  }else{
-    Object.assign(rot.style,{width:W+'px',height:H+'px',left:'0px',top:'0px'});
+  if(!relayout||!nearMap){
+    if(on){const visH=nY>40?nY:H, D=Math.ceil(Math.hypot(W,H));Object.assign(rot.style,{width:D+'px',height:D+'px',left:(W/2-D/2)+'px',top:(visH/2-D/2)+'px'})}
+    else Object.assign(rot.style,{width:W+'px',height:H+'px',left:'0px',top:'0px'});
+    applyRot();return;
   }
-  applyRot();
-  if(relayout&&nearMap){nearMap.resize();if(!nUserMoved)fitRadius();else if(on&&me)nearMap.setView(me.lat,me.lng,nearMap.zoom())}
+  rot.style.transition='none';rot.style.transform='none';
+  if(on){const visH=nY>40?nY:H, D=Math.ceil(Math.hypot(W,H));Object.assign(rot.style,{width:D+'px',height:D+'px',left:(W/2-D/2)+'px',top:(visH/2-D/2)+'px'})}
+  else Object.assign(rot.style,{width:W+'px',height:H+'px',left:'0px',top:'0px'});
+  void rot.offsetWidth;
+  nearMap.resize();if(!nUserMoved)fitRadius();else if(on&&me)nearMap.setView(me.lat,me.lng,nearMap.zoom());
+  requestAnimationFrame(()=>{applyRot();requestAnimationFrame(()=>{rot.style.transition=''})});
 }
 function applyRot(){
   const rot=$('#nearRot'), on=headUp&&heading!=null, a=on?rotA:0;
-  rot.style.transform=`rotate(${-a}deg)`;
+  rot.style.transform=on?`rotate(${-a}deg)`:'none';
   rot.style.setProperty('--hd',a+'deg');
   $('#needle').style.transform=`rotate(${-a}deg)`;
   updHeadLbl();
@@ -1702,21 +1706,28 @@ function onOrient(e){
   if(mHead){if(first)layoutMapRot();else applyMapRot()}
 }
 /* 지도 탭: 나침반을 누르면 보는 방향이 위 (기본은 북쪽이 위, 손으로 끌면 다시 북쪽) */
-let mHead=false;   // 지도 탭 회전은 네이버 지도 가운데가 어긋나는 문제로 빼 둠 (보는 방향 부채꼴만 표시)
-function layoutMapRot(){
-  return;
-  const rot=$('#mapRot');if(!rot)return;
-  const pg=$('#p-map'),W=pg.clientWidth,H=pg.clientHeight,on=mHead&&heading!=null;
+let mHead=false;
+/* 지도 크기를 바꿀 때는 회전을 잠깐 풀고(변환 없음) 재야 함:
+   돌아간 상태에서 재면 네이버 지도가 돌아간 모양의 바깥 상자를 크기로 알아 가운데가 어긋남 */
+function rotRelayout(rot,api,W,H,on,center,after){
+  rot.style.transition='none';rot.style.transform='none';
   if(on){const D=Math.ceil(Math.hypot(W,H));Object.assign(rot.style,{width:D+'px',height:D+'px',left:(W/2-D/2)+'px',top:(H/2-D/2)+'px'})}
   else Object.assign(rot.style,{width:W+'px',height:H+'px',left:'0px',top:'0px'});
-  applyMapRot();
-  if(map){const c=on&&me?me:map.center();map.resize();map.setView(c.lat,c.lng,map.zoom());requestAnimationFrame(()=>{map.resize();map.setView(c.lat,c.lng,map.zoom())})}
+  void rot.offsetWidth;
+  if(api){api.resize();if(center)api.setView(center.lat,center.lng,api.zoom())}
+  // 크기를 다 맞춘 다음 프레임에 회전을 다시 적용
+  requestAnimationFrame(()=>{after();requestAnimationFrame(()=>{rot.style.transition=''})});
+}
+function layoutMapRot(){
+  const rot=$('#mapRot');if(!rot)return;
+  const pg=$('#p-map'),on=mHead&&heading!=null;
+  const c=map?(on&&me?me:map.center()):null;
+  rotRelayout(rot,map,pg.clientWidth,pg.clientHeight,on,c,applyMapRot);
 }
 function applyMapRot(){
-  return;
   const rot=$('#mapRot');if(!rot)return;
   const on=mHead&&heading!=null,a=on?rotA:0;
-  rot.style.transform=`rotate(${-a}deg)`;rot.style.setProperty('--hd',a+'deg');
+  rot.style.transform=on?`rotate(${-a}deg)`:'none';rot.style.setProperty('--hd',a+'deg');
   $('#mNeedle').style.transform=`rotate(${-a}deg)`;
   $('#mCompass').classList.toggle('on',mHead);
   $('#mCompass').setAttribute('aria-label',mHead?'북쪽이 위로 바꾸기':'보는 방향이 위로 바꾸기');
@@ -1729,6 +1740,7 @@ function setMapHead(on,byDrag){
   if(byDrag)toast('지도를 움직여서 북쪽이 위로 바뀌었습니다. 나침반을 누르면 다시 보는 방향이 위로 옵니다.');
 }
 
+$('#mCompass').onclick=()=>setMapHead(!mHead);
 (()=>{const rot=$('#mapRot');if(!rot)return;let tx=0,ty=0,one=false;
   rot.addEventListener('touchstart',e=>{one=e.touches.length===1;tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
   rot.addEventListener('touchmove',e=>{if(!one||e.touches.length!==1||!mHead)return;if(Math.hypot(e.touches[0].clientX-tx,e.touches[0].clientY-ty)<14)return;one=false;setMapHead(false,true)},{passive:true});
