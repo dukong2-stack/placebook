@@ -307,6 +307,40 @@ public class PlacebookPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void here(PluginCall call) {
+        // 지금 위치: 폰의 위치 서비스(Fused)로 바로 읽음 — 웹뷰 위치보다 빠르고 실내에서도 잘 잡힘. 못 잡으면 마지막 위치
+        Context c = getContext();
+        if (!TrackService.hasFine(c) && ContextCompat.checkSelfPermission(c, Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            call.reject("denied", "1");
+            return;
+        }
+        try {
+            com.google.android.gms.location.FusedLocationProviderClient f = com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(c);
+            f.getCurrentLocation(com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY, null)
+                .addOnSuccessListener(l -> {
+                    if (l != null) { call.resolve(locObj(l)); return; }
+                    f.getLastLocation().addOnSuccessListener(l2 -> {
+                        if (l2 != null) call.resolve(locObj(l2)); else call.reject("none");
+                    }).addOnFailureListener(e -> call.reject("none"));
+                })
+                .addOnFailureListener(e -> f.getLastLocation().addOnSuccessListener(l2 -> {
+                    if (l2 != null) call.resolve(locObj(l2)); else call.reject("none");
+                }).addOnFailureListener(e2 -> call.reject("none")));
+        } catch (Exception e) {
+            call.reject("none");
+        }
+    }
+
+    private static JSObject locObj(Location l) {
+        JSObject o = new JSObject();
+        o.put("lat", l.getLatitude());
+        o.put("lng", l.getLongitude());
+        o.put("acc", l.getAccuracy());
+        o.put("t", l.getTime());
+        return o;
+    }
+
+    @PluginMethod
     public void tripQueue(PluginCall call) {
         // 위젯·알림으로 앱 없이 한 여행 시작·마침 (웹앱이 순서대로 여행을 만들고 마침)
         JSObject o = new JSObject();
