@@ -326,7 +326,7 @@ html[data-theme="dark"] .shi{color:#6FB6F5}
 #fab svg{width:18px;height:18px}
 
 /* 내 주변 */
-#p-near{overflow:hidden}
+#p-near,#p-map{overflow:hidden}   /* 돌아간 지도(대각선 크기)가 옆 탭으로 넘치지 않게 */
 .dkmap .leaflet-tile-pane,.dkmap .leaflet-gl-layer,.dkmap img[src*="pstatic.net"]{filter:invert(1) hue-rotate(180deg) brightness(.88) contrast(.88) saturate(.7)}
 .dkmap.leaflet-container,.dkmap{background:#121a17}
 #mapRot{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 50%;transition:transform .2s linear}
@@ -784,7 +784,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v104 (2026.12.17)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v106 (2026.12.17)</span></div>
             </div>
           </div>
 
@@ -1254,7 +1254,7 @@ function onNaverFail(){
 function drawMe(){
   if(!map||!me)return;
   if(meH)meH.set(me.lat,me.lng);
-  else meH=map.pin(me.lat,me.lng,'<div class="me-dot"></div>',{size:[18,18],anchor:[9,9],z:1000});
+  else meH=map.pin(me.lat,me.lng,meHeadHTML(),{size:[64,64],anchor:[32,32],z:1000});   // 파란 점 + 보는 방향(부채꼴)
 }
 function renderLayerMenu(){
   const nv=map&&map.engine==='naver';
@@ -1371,8 +1371,8 @@ function go(i,fromBack){
   if(typeof R!=='undefined'){recBarUpd();document.body.classList.toggle('recLive',R.on&&tab===3)}
   if(tab===4){renderSettings();if(!fromBack)showSub(null)}
   if(tab!==2)stopWatch();
-  // 나침반 센서는 내 주변 탭, 또는 지도 탭에서 '보는 방향이 위'일 때만
-  if(tab===0&&mHead)startHeading(false);
+  // 나침반 센서는 지도 탭(내 위치의 방향 부채꼴·보는 방향이 위)과 내 주변 탭에서만
+  if(tab===0)startHeading(false);
   else if(tab!==2)stopHeading();
 }
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)go(+b.dataset.tab)};
@@ -1615,7 +1615,7 @@ function ensureNearEngine(){
   nearMap=null;nPins=[];nCircle=null;nMeH=null;
   initNear();
 }
-const meHeadHTML=()=>`<div class="me-wrap">${heading!=null?`<div class="me-cone" style="transform:rotate(${Math.round(heading)}deg)"></div>`:''}<div class="me-dot"></div></div>`;
+function meHeadHTML(){return `<div class="me-wrap">${heading!=null?`<div class="me-cone" style="transform:rotate(${Math.round(heading)}deg)"></div>`:''}<div class="me-dot"></div></div>`}
 const uprHTML=hh=>`<div class="upr">${hh}</div>`;
 let nZoomT=0;
 function nearPins(){
@@ -1697,6 +1697,7 @@ function onOrient(e){
   if(lastHd==null)rotA=hd;else rotA+=((hd-lastHd+540)%360)-180;
   lastHd=hd;
   if(nMeH)nMeH.html(meHeadHTML());
+  if(meH&&tab===0)meH.html(meHeadHTML());
   if(first&&tab===2)layoutRot(true);else applyRot();
   if(mHead){if(first)layoutMapRot();else applyMapRot()}
 }
@@ -1724,7 +1725,6 @@ function setMapHead(on,byDrag){
   layoutMapRot();
   if(on&&heading==null)toast('폰을 움직이면 보는 방향이 위로 오게 지도가 돌아갑니다.');
   if(byDrag)toast('지도를 움직여서 북쪽이 위로 바뀌었습니다. 나침반을 누르면 다시 보는 방향이 위로 옵니다.');
-  if(!on&&tab!==2)stopHeading();
 }
 $('#mCompass').onclick=()=>setMapHead(!mHead);
 (()=>{const rot=$('#mapRot');let tx=0,ty=0,one=false;
@@ -4158,7 +4158,7 @@ function walkIn(i){
 }
 /* 장소 추가 버튼 속 두 사람: 15초 걷고 사라짐 */
 let fabT=0;
-setTimeout(()=>{try{seasonShow();walkIn(tab);if(tab<3)fabWalk()}catch(e){}},500);
+setTimeout(()=>{try{seasonShow();walkIn(tab);if(tab<3)fabWalk();if(tab===0)startHeading(false)}catch(e){}},500);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){seasonShow();if(tab<3)fabWalk()}});
 function fabWalk(){
   const l=$('#fab .lane');if(!l)return;
