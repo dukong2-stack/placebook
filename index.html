@@ -784,7 +784,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v106 (2026.12.17)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v107 (2026.12.18)</span></div>
             </div>
           </div>
 
@@ -1101,7 +1101,8 @@ function naverMap(el,{lat,lng,z,mini}){
     },
     center:()=>{const c=m.getCenter();return{lat:c.lat(),lng:c.lng()}},
     zoom:()=>m.getZoom(),
-    resize:()=>{try{m.autoResize()}catch(err){try{N.Event.trigger(m,'resize')}catch(e2){}}},
+    // 지도를 돌린(transform) 상태에서는 네이버의 자동 크기 계산이 돌아간 모양의 바깥 상자로 재서 가운데가 어긋남 → 실제 크기(offset)로 직접 맞춤
+    resize:()=>{try{m.setSize(new N.Size(el.offsetWidth,el.offsetHeight))}catch(err){try{m.autoResize()}catch(e){}}},
     pin:(a,b,hh,o={})=>{
       let cur=hh, op=1;
       const ic=()=>({content:`<div style="opacity:${op}">${cur}</div>`,anchor:new N.Point(...(o.anchor||[17,41]))});
@@ -1708,8 +1709,8 @@ function layoutMapRot(){
   const pg=$('#p-map'),W=pg.clientWidth,H=pg.clientHeight,on=mHead&&heading!=null;
   if(on){const D=Math.ceil(Math.hypot(W,H));Object.assign(rot.style,{width:D+'px',height:D+'px',left:(W/2-D/2)+'px',top:(H/2-D/2)+'px'})}
   else Object.assign(rot.style,{width:W+'px',height:H+'px',left:'0px',top:'0px'});
-  if(map){const c=on&&me?me:map.center();map.resize();map.setView(c.lat,c.lng,map.zoom())}
   applyMapRot();
+  if(map){const c=on&&me?me:map.center();map.resize();map.setView(c.lat,c.lng,map.zoom());requestAnimationFrame(()=>{map.resize();map.setView(c.lat,c.lng,map.zoom())})}
 }
 function applyMapRot(){
   const rot=$('#mapRot');if(!rot)return;
