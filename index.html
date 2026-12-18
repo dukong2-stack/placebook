@@ -1121,7 +1121,9 @@ function naverMap(el,{lat,lng,z,mini}){
     zoom:()=>m.getZoom(),
     // 지도를 돌린(transform) 상태에서는 네이버의 자동 크기 계산이 돌아간 모양의 바깥 상자로 재서 가운데가 어긋남 → 실제 크기(offset)로 직접 맞춤
     // ※ setSize는 지도 요소에 px 크기를 박아 넣어, 그 뒤 상자를 키워도 지도가 옛 크기로 남음(돌릴 때 삼각형으로 잘리던 원인, v107~v122)
-    resize:()=>{try{m.autoResize()}catch(err){try{N.Event.trigger(m,'resize')}catch(e2){}}},
+    // 크기를 알려 주면 그 크기로 정확히(setSize), 모르면 네이버가 직접 잼(autoResize).
+    //  ※ 돌아간 상자 안에서는 네이버가 직접 재면 돌아간 바깥 크기로 잘못 재므로, 내 주변은 늘 크기를 알려 줌
+    resize:(w,h)=>{try{if(w&&h)m.setSize(new N.Size(w,h));else m.autoResize()}catch(err){try{N.Event.trigger(m,'resize')}catch(e2){}}},
     pin:(a,b,hh,o={})=>{
       let cur=hh, op=1;
       const ic=()=>({content:`<div style="opacity:${op}">${cur}</div>`,anchor:new N.Point(...(o.anchor||[17,41]))});
@@ -1383,7 +1385,7 @@ function go(i,fromBack){
   if(tab===0)setTimeout(()=>map&&map.resize(),320);
   if(tab===2){
     nUserMoved=false;
-    setTimeout(()=>{snapTo(nSnap,false);initNear();if(nearMap){nearMap.resize();drawNear(true)}startHeading(false);startWatch();updHeadLbl()},320);
+    setTimeout(()=>{snapTo(nSnap,false);initNear();if(nearMap){nearResize();drawNear(true)}startHeading(false);startWatch();updHeadLbl()},320);
     // 탭을 열 때마다 현재 위치를 새로 잡아 가운데에 두고 반경에 맞춤
     locate().then(async()=>{if(!inKorea(me)&&S.settings.googleKey&&!googleOK){try{await loadGoogle()}catch(e){}}ensureNearEngine();nUserMoved=false;drawNear(true)}).catch(()=>{if(!me)locFail()});
   }
@@ -1675,19 +1677,21 @@ function fitRadius(){
   }
 }
 // 보는 방향 모드: 지도 상자를 대각선 크기로 키워 보이는 영역 가운데를 중심으로 돌림
+// 내 주변 지도 크기: 돌아간 상자의 실제 크기(offsetWidth는 회전과 상관없음)를 알려 줌
+function nearResize(){const r=$('#nearRot');if(nearMap&&r)nearMap.resize(r.offsetWidth,r.offsetHeight)}
 function layoutRot(relayout=true){
   // 잘 되던 v97 방식: 보는 방향 모드면 상자를 대각선 크기로 키워 보이는 영역 가운데를 중심으로 돌리고, 지도 크기를 다시 잼
   const rot=$('#nearRot'), W=$('#p-near').clientWidth, H=$('#p-near').clientHeight;
-  const on=headUp&&heading!=null;
+  const on=headUp&&heading!=null, D=Math.ceil(Math.hypot(W,H));
   if(on){
-    const visH=nY>40?nY:H, D=Math.ceil(Math.hypot(W,H));
+    const visH=nY>40?nY:H;
     Object.assign(rot.style,{width:D+'px',height:D+'px',left:(W/2-D/2)+'px',top:(visH/2-D/2)+'px'});
   }else Object.assign(rot.style,{width:W+'px',height:H+'px',left:'0px',top:'0px'});
   applyRot();
-  if(relayout&&nearMap){nearMap.resize();if(!nUserMoved)fitRadius();else if(on&&me)nearMap.setView(me.lat,me.lng,nearMap.zoom())}
+  if(relayout&&nearMap){nearResize();if(!nUserMoved)fitRadius();else if(on&&me)nearMap.setView(me.lat,me.lng,nearMap.zoom())}
   // 보는 방향 ↔ 북쪽이 바뀌어 상자 크기가 바뀐 때: 네이버 지도는 새 크기를 한 박자 늦게 반영하므로 조금 뒤 한 번 더 맞춤
   //  (나침반을 눌러 북쪽으로 바꾸면 내 위치가 오른쪽 아래로 밀리던 문제. 목록을 올리고 내리면 맞던 것과 같은 동작)
-  if(relayout&&nearMap&&rot._on!==on){clearTimeout(rot._t);rot._t=setTimeout(()=>{if(tab!==2||!nearMap)return;nearMap.resize();if(!nUserMoved)fitRadius();else if(on&&me)nearMap.setView(me.lat,me.lng,nearMap.zoom())},350)}
+  if(relayout&&nearMap&&rot._on!==on){clearTimeout(rot._t);rot._t=setTimeout(()=>{if(tab!==2||!nearMap)return;nearResize();if(!nUserMoved)fitRadius();else if(on&&me)nearMap.setView(me.lat,me.lng,nearMap.zoom())},350)}
   rot._on=on;
 }
 function applyRot(){
@@ -3179,7 +3183,7 @@ async function pageAction(act,el){
     const old=el&&el.textContent;if(el){el.textContent='확인 중…';el.classList.add('busy')}
     const t0=Date.now();
     locate().then(m=>{renderNear();if(tab===2&&nearMap){nUserMoved=false;drawNear(true);layoutRot(true)}
-        toast(`위치를 새로 확인했습니다 (${((Date.now()-t0)/1000).toFixed(1)}초)`)})
+        {const sec=(Date.now()-t0)/1000;toast(sec>=1?`위치를 새로 확인했습니다 (${sec.toFixed(1)}초)`:'위치를 새로 확인했습니다')}})
       .catch(()=>locFail())
       .finally(()=>{if(el){el.textContent=old;el.classList.remove('busy')}});
   }
