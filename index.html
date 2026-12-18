@@ -794,7 +794,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v110 (2026.12.18)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v126 (2026.12.18)</span></div>
             </div>
           </div>
 
@@ -1142,6 +1142,9 @@ function naverMap(el,{lat,lng,z,mini}){
 }
 
 let naverOK=false, nvP=null, naverFailed=false;
+// 구글 지도 시험(설정 → 진단 정보): 켜면 국내에서도 네이버 대신 구글 지도를 씀 (뉴욕 가기 전 확인용)
+const gTestOn=()=>!!(S.settings.gTest&&S.settings.googleKey);
+const krMap=p=>inKorea(p)&&!gTestOn();
 function loadNaver(){
   if(nvP)return nvP;
   const id=S.settings.naverId;if(!id)return Promise.reject(new Error('nokey'));
@@ -1245,7 +1248,7 @@ const inKorea=p=>p.lat>32.5&&p.lat<39.5&&p.lng>123.5&&p.lng<132.5&&!(p.lat<34.8&
 // 장소 위치에 맞는 지도로: 한국 밖이 섞이면 세계지도, 모두 한국이면 네이버 지도
 async function focusPlaces(ps){
   if(!ps.length)return;
-  if(naverOK)await setWorldMode(!ps.every(inKorea));
+  if(naverOK)await setWorldMode(!ps.every(krMap));
   if(ps.length===1)map.setView(ps[0].lat,ps[0].lng,ps[0].region==='해외'||!inKorea(ps[0])?16:17);
   else map.fit(ps.map(p=>[p.lat,p.lng]),15);
 }
@@ -1315,7 +1318,7 @@ $('#btnFit').onclick=async()=>{
   const ps=S.places.filter(p=>inCat(p,'map'));
   if(fitStep===0&&ps.length){
     // 네이버 지도는 해외를 넓게 못 보여 주므로, 해외 장소가 섞여 있으면 세계지도로 전환
-    if(naverOK)await setWorldMode(!ps.every(inKorea));
+    if(naverOK)await setWorldMode(!ps.every(krMap));
     map.fit(ps.map(p=>[p.lat,p.lng]),15);fitStep=1;
     toast('등록한 곳 전체입니다. 한 번 더 누르면 세계지도로 봅니다.');
   }else{
@@ -1359,7 +1362,7 @@ $('#btnLocate').onclick=()=>{
   const b=$('#btnLocate');
   if(me&&map)map.setView(me.lat,me.lng,Math.max(map.zoom(),15));   // 아는 위치로 먼저 옮기고
   b.classList.add('busy');
-  locate().then(async m=>{if(naverOK)await setWorldMode(!inKorea(m));map.setView(m.lat,m.lng,Math.max(map.zoom(),15));if(mHead)layoutMapRot()})
+  locate().then(async m=>{if(naverOK)await setWorldMode(!krMap(m));map.setView(m.lat,m.lng,Math.max(map.zoom(),15));if(mHead)layoutMapRot()})
     .catch(()=>locFail()).finally(()=>b.classList.remove('busy'));
 };
 
@@ -1387,7 +1390,7 @@ function go(i,fromBack){
     nUserMoved=false;
     setTimeout(()=>{snapTo(nSnap,false);initNear();if(nearMap){nearResize();drawNear(true)}startHeading(false);startWatch();updHeadLbl()},320);
     // 탭을 열 때마다 현재 위치를 새로 잡아 가운데에 두고 반경에 맞춤
-    locate().then(async()=>{if(!inKorea(me)&&S.settings.googleKey&&!googleOK){try{await loadGoogle()}catch(e){}}ensureNearEngine();nUserMoved=false;drawNear(true)}).catch(()=>{if(!me)locFail()});
+    locate().then(async()=>{if(!krMap(me)&&S.settings.googleKey&&!googleOK){try{await loadGoogle()}catch(e){}}ensureNearEngine();nUserMoved=false;drawNear(true)}).catch(()=>{if(!me)locFail()});
   }
   if(tab===3)recShow();
   if(typeof R!=='undefined'){recBarUpd();document.body.classList.toggle('recLive',R.on&&tab===3)}
@@ -1605,7 +1608,7 @@ const ROT_OK=false;                         // 지도 탭 돌리기만 끔
 let headUp=S.settings.headUp!==false;       // 내 주변: 보는 방향이 위 (기본 켜짐)
 let rotA=0, lastHd=null, nUserMoved=false, nWatch=null;
 function makeNearMap(el,o){
-  if(naverOK&&inKorea(o))return naverMap(el,o);
+  if(naverOK&&krMap(o))return naverMap(el,o);
   if(googleOK)return googleMap(el,o);
   return leafletMap(el,o);
 }
@@ -1634,7 +1637,7 @@ function initNear(){
 // 국내면 네이버, 해외면 구글로 내 주변 지도를 다시 만듦
 function ensureNearEngine(){
   if(!nearMap||!me)return;
-  const want=(naverOK&&inKorea(me))?'naver':(googleOK?'google':'leaflet');
+  const want=(naverOK&&krMap(me))?'naver':(googleOK?'google':'leaflet');
   if(nearMap.engine===want)return;
   try{nearMap.destroy()}catch(e){}
   nearMap=null;nPins=[];nCircle=null;nMeH=null;
@@ -1931,7 +1934,7 @@ function keepSheetTop(box,to){
   sh.addEventListener('pointerdown',on,{once:true});sh.addEventListener('wheel',on,{once:true});
   [0,100,300,700,1200,2000].forEach(ms=>setTimeout(()=>{if(!touched&&Math.abs(sh.scrollTop-to)>2)sh.scrollTop=to},ms));
 }
-function makeAnyMap(el,o){if(naverOK&&inKorea(o))return naverMap(el,o);if(googleOK)return googleMap(el,o);return leafletMap(el,o)}
+function makeAnyMap(el,o){if(naverOK&&krMap(o))return naverMap(el,o);if(googleOK)return googleMap(el,o);return leafletMap(el,o)}
 
 function recShow(){
   document.body.classList.toggle('recLive',R.on&&tab===3);
@@ -1945,7 +1948,7 @@ $('#recType').onclick=e=>{const b=e.target.closest('button');if(!b)return;R.type
 function ensureRecMap(){
   // 지금 위치가 국내면 네이버, 해외면 구글로. 이미 만든 지도가 위치와 안 맞으면 다시 만듦
   const at=R.last||me;
-  if(recMap&&at){const want=(naverOK&&inKorea(at))?'naver':(googleOK?'google':'leaflet');if(recMap.engine!==want){try{recMap.destroy()}catch(e){}recMap=null;R.lines=[];R.meH=null}}
+  if(recMap&&at){const want=(naverOK&&krMap(at))?'naver':(googleOK?'google':'leaflet');if(recMap.engine!==want){try{recMap.destroy()}catch(e){}recMap=null;R.lines=[];R.meH=null}}
   if(recMap)return;
   const c=R.last||me||(map&&map.center())||{lat:37.5665,lng:126.978};
   recMap=makeAnyMap($('#recMapIn'),{lat:c.lat,lng:c.lng,z:16});
@@ -2216,7 +2219,7 @@ async function openAllTracks(){
   const recs=[];for(const s of S.tracks){const r=await TDB.get(s.id).catch(()=>null);if(r)recs.push(r)}
   if(!sheetOpen||!$('#trkMap')||!recs.length)return;
   const all=recs.flatMap(r=>r.segs.flat()).map(q=>({lat:q[0],lng:q[1]}));
-  const kr=all.every(inKorea), c=me&&recs.length?me:all[0];
+  const kr=all.every(krMap), c=me&&recs.length?me:all[0];
   trkMap=(naverOK&&kr)?naverMap($('#trkMap'),{lat:c.lat,lng:c.lng,z:13}):googleOK?googleMap($('#trkMap'),{lat:c.lat,lng:c.lng,z:13}):leafletMap($('#trkMap'),{lat:c.lat,lng:c.lng,z:13});
   trkMap.base(baseKey());
   recs.forEach(r=>{
@@ -4862,10 +4865,13 @@ async function openDiag(){
   sheet(`<h2 class="sh-title">진단 정보</h2>
     <p class="hint" style="margin-top:-6px">문제가 있으면 ‘복사’를 눌러 Claude에게 붙여 넣어 주세요. 위치 좌표는 들어 있지 않습니다.</p>
     <pre class="diag-pre">${esc(text)}</pre>
+    <label class="srow"><span class="st">국내에서도 구글 지도로 보기 (시험)<small style="white-space:normal">${S.settings.googleKey?'켜면 지도 탭·내 주변 탭·기록 지도가 한국에서도 구글 지도로 바뀝니다. 해외에서 보일 화면을 미리 확인하고 끄세요. 바꾸면 앱을 다시 엽니다.':'설정 → 지도·검색 연결에 구글 키를 먼저 넣으세요.'}</small></span><input type="checkbox" class="sw" id="s-gtest"${S.settings.gTest?' checked':''}${S.settings.googleKey?'':' disabled'}></label>
     ${NAT?`<p class="hint">공항 알림이 제대로 뜨는지 미리 보려면 ‘공항 알림 시험’을 누르세요. 몇 초 뒤 알림창에 ‘${tripNow()?'여행을 마칠까요':'여행 기록을 시작할까요'}?’가 뜨면 정상입니다. (알림의 버튼을 누르면 실제로 ${tripNow()?'여행이 끝납니다':'여행이 시작됩니다'})</p>`:''}
     <div class="btns end">${NAT?'<button class="btn" data-diagtest>공항 알림 시험</button>':''}<button class="btn" data-diagclr>지우기</button><button class="btn" data-act="close">닫기</button><button class="btn primary" data-diagcp>복사</button></div>`);
   openDiag.text=text;
 }
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='s-gtest'){S.settings.gTest=e.target.checked;save();
+  toast(e.target.checked?'구글 지도 시험을 켰습니다. 앱을 다시 엽니다.':'구글 지도 시험을 껐습니다. 네이버 지도로 돌아갑니다.');setTimeout(()=>location.reload(),1200)}});
 document.addEventListener('click',async e=>{
   if(e.target.closest('[data-diag]')){openDiag();return}
   if(e.target.closest('[data-diagcp]')){const t=openDiag.text||'';try{await navigator.clipboard.writeText(t);toast('복사했습니다. 대화창에 붙여 넣으세요.')}catch(err){if(NAT)NAT.call('share',{title:'진단 정보',text:t}).catch(()=>{});else prompt('아래 내용을 복사하세요.',t)}return}
@@ -4900,10 +4906,10 @@ renderChips();renderList();renderNear();
     try{await loadNaver();await new Promise(r=>setTimeout(r,400));naverOK=!naverFailed}catch(e){}
     if(!naverOK)toast(naverFailed?'네이버 지도 인증에 실패했습니다. 네이버 클라우드에서 Dynamic Map 선택과 Web 서비스 URL(https://dukong2-stack.github.io) 등록을 확인하세요.':'네이버 지도를 불러오지 못해 기본 지도로 보여 줍니다.');
   }
-  if(!naverOK&&S.settings.googleKey){try{await loadGoogle()}catch(e){toast('구글 지도를 불러오지 못해 기본 지도로 보여 줍니다.')}}
+  if((!naverOK||gTestOn())&&S.settings.googleKey){try{await loadGoogle()}catch(e){toast('구글 지도를 불러오지 못해 기본 지도로 보여 줍니다.')}}
   buildMain();renderMap(true);
   locate().then(async m=>{
-    if(!inKorea(m)){                       // 해외에 있으면 네이버 대신 구글(세계지도)로, 내 위치 중심
+    if(!krMap(m)){                         // 해외에 있으면(또는 구글 지도 시험 중이면) 네이버 대신 구글(세계지도)로, 내 위치 중심
       if(naverOK)await setWorldMode(true);
       map.setView(m.lat,m.lng,15);
     }else if(!S.places.length)map.setView(m.lat,m.lng,14);
