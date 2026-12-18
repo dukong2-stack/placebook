@@ -657,7 +657,7 @@ button.ti-b{cursor:pointer}
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 13 9 5 9-5"/></svg>
         </button>
         <div class="layer-menu" id="layerMenu" hidden></div>
-        <button class="round" id="mCompass" style="right:14px;bottom:246px" aria-label="보는 방향이 위로 바꾸기"><svg id="mNeedle" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><text x="15" y="7.5" text-anchor="middle" font-size="7" font-weight="700" fill="#F08A6C" font-family="sans-serif">N</text><path d="M15 9 L18.5 16 L15 14.8 L11.5 16 Z" fill="#F08A6C"/><path d="M15 25 L11.5 16 L15 17.2 L18.5 16 Z" fill="#7E8C85"/></svg></button>
+        <button class="round" id="mCompass" style="right:12px;top:68px" aria-label="보는 방향이 위로 바꾸기"><svg id="mNeedle" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><text x="15" y="7.5" text-anchor="middle" font-size="7" font-weight="700" fill="#F08A6C" font-family="sans-serif">N</text><path d="M15 9 L18.5 16 L15 14.8 L11.5 16 Z" fill="#F08A6C"/><path d="M15 25 L11.5 16 L15 17.2 L18.5 16 Z" fill="#7E8C85"/></svg></button>
         <button class="round locate" id="btnLocate" aria-label="내 위치로 이동">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
         </button>
@@ -1675,12 +1675,13 @@ function layoutRot(relayout=true){
   const on=headUp&&heading!=null, visH=nY>40?nY:H;
   if(!relayout||!nearMap){
     if(on){const D=Math.ceil(Math.hypot(W,H));Object.assign(rot.style,{width:D+'px',height:D+'px',left:(W/2-D/2)+'px',top:(visH/2-D/2)+'px'})}
-    else Object.assign(rot.style,{width:W+'px',height:H+'px',left:'0px',top:'0px'});
+    else Object.assign(rot.style,{width:'',height:'',left:'',top:''});
     rot.dataset.k='';applyRot();return;
   }
-  const c=on&&me&&nUserMoved?me:null;
-  rotRelayout(rot,nearMap,W,H,on,c,applyRot,visH);
-  if(!nUserMoved)fitRadius();
+  // 크기를 맞춘 뒤(지금과 0.4초 뒤 모두) 반경 원에 다시 맞추거나, 사용자가 옮긴 곳·내 위치를 가운데로
+  const c0=nearMap.center&&nearMap.center();
+  const refit=()=>{if(!nUserMoved)fitRadius();else{const c=on&&me?me:c0;if(c)nearMap.setView(c.lat,c.lng,nearMap.zoom())}};
+  rotRelayout(rot,nearMap,W,H,on,null,applyRot,visH,refit);
 }
 function applyRot(){
   const rot=$('#nearRot'), on=headUp&&heading!=null, a=on?rotA:0;
@@ -1724,19 +1725,22 @@ function onOrient(e){
 let mHead=false;
 /* 지도 크기를 바꿀 때는 회전을 잠깐 풀고(변환 없음) 재야 함:
    돌아간 상태에서 재면 네이버 지도가 돌아간 모양의 바깥 상자를 크기로 알아 가운데가 어긋남 */
-function rotRelayout(rot,api,W,H,on,center,after,top){
+function rotRelayout(rot,api,W,H,on,center,after,top,refit){
   const D=Math.ceil(Math.hypot(W,H)), k=[on?1:0,W,H,top||0].join(',');
   // 지도 크기 맞추기(setSize/invalidateSize)는 offsetWidth 기준이라 돌아간 채로 해도 안전 → 늘 하고, 조금 뒤 한 번 더
   //  (탭이 막 보일 때·지도가 늦게 뜰 때 지도가 옛 크기로 남아 한쪽만 그려지던 문제)
-  const late=()=>setTimeout(()=>{if(api&&rot.dataset.k===k&&rot.offsetWidth){try{api.resize()}catch(e){}}},400);
-  if(rot.dataset.k===k){if(api){try{api.resize()}catch(e){}if(center)api.setView(center.lat,center.lng,api.zoom())}after();late();return}
+  //  ※ 크기를 바꾸면 네이버 지도는 왼쪽 위를 기준으로 남아 가운데가 밀리므로, 맞춘 뒤 꼭 원래 가운데로 다시 옮김
+  const c0=center||(api&&api.center&&api.center());
+  const fix=()=>{if(!api)return;try{api.resize()}catch(e){}if(refit)refit();else if(c0)api.setView(c0.lat,c0.lng,api.zoom())};
+  const late=()=>setTimeout(()=>{if(api&&rot.dataset.k===k&&rot.offsetWidth)fix()},400);
+  if(rot.dataset.k===k){fix();after();late();return}
   rot.dataset.k=k;
   // 아래는 모두 한 번에 실행되어 중간 모습(돌아가지 않은 큰 지도)이 화면에 그려지지 않음
   rot.style.transition='none';rot.style.transform='none';
   if(on)Object.assign(rot.style,{width:D+'px',height:D+'px',left:(W/2-D/2)+'px',top:((top||H)/2-D/2)+'px'});
-  else Object.assign(rot.style,{width:W+'px',height:H+'px',left:'0px',top:'0px'});
+  else Object.assign(rot.style,{width:'',height:'',left:'',top:''});   // 안 돌릴 때는 CSS(화면 크기 100%)를 따름
   void rot.offsetWidth;
-  if(api){api.resize();if(center)api.setView(center.lat,center.lng,api.zoom())}
+  fix();
   after();void rot.offsetWidth;
   requestAnimationFrame(()=>{rot.style.transition=''});
   late();
