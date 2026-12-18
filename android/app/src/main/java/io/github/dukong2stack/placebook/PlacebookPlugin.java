@@ -315,9 +315,13 @@ public class PlacebookPlugin extends Plugin {
             call.reject("denied", "1");
             return;
         }
+        // fast: 기지국·와이파이 위치(GPS가 약한 KTX·실내에서도 몇 초), 아니면 GPS 정확한 위치
+        boolean fast = Boolean.TRUE.equals(call.getBoolean("fast", false));
+        int pr = fast ? com.google.android.gms.location.Priority.PRIORITY_BALANCED_POWER_ACCURACY
+                      : com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY;
         try {
             com.google.android.gms.location.FusedLocationProviderClient f = com.google.android.gms.location.LocationServices.getFusedLocationProviderClient(c);
-            f.getCurrentLocation(com.google.android.gms.location.Priority.PRIORITY_HIGH_ACCURACY, null)
+            f.getCurrentLocation(pr, null)
                 .addOnSuccessListener(l -> {
                     if (l != null) { call.resolve(locObj(l)); return; }
                     f.getLastLocation().addOnSuccessListener(l2 -> {

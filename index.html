@@ -639,6 +639,7 @@ button.ti-b{cursor:pointer}
 .cat-row .ce-n{font-size:12px;color:var(--muted);text-align:right}
 #toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-size:14px;z-index:3000;max-width:calc(100% - 32px);opacity:0;pointer-events:none;transition:opacity .2s}
 #toast.show{opacity:1}
+.xbtn[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -975,18 +976,26 @@ function locate(){
   locP=locate1().finally(()=>{locP=null});
   return locP;
 }
-async function natHere(){
+async function natHere(fast){
   if(!NAT)return null;
   try{
-    const r=await Promise.race([NAT.call('here'),new Promise((_,j)=>setTimeout(()=>j(new Error('t')),9000))]);
-    if(r&&r.lat!=null&&Date.now()-(r.t||0)<10*60000)return {coords:{latitude:r.lat,longitude:r.lng,accuracy:r.acc}};
+    const r=await Promise.race([NAT.call('here',{fast:!!fast}),new Promise((_,j)=>setTimeout(()=>j(new Error('t')),fast?6000:15000))]);
+    // 빠른 이동(KTX 등) 중에는 오래된 위치가 수십 km 틀리므로 빠른 위치는 2분, 정확한 위치는 10분 안의 것만
+    if(r&&r.lat!=null&&Date.now()-(r.t||0)<(fast?2:10)*60000)return {coords:{latitude:r.lat,longitude:r.lng,accuracy:r.acc},t:r.t||Date.now()};
   }catch(e){if(e&&String(e.message||e).includes('denied')){const x=new Error('denied');x.code=1;throw x}}
   return null;
 }
 async function locate1(){
   if(!('geolocation' in navigator)&&!NAT){locErr='이 브라우저는 위치 기능을 지원하지 않습니다.';throw new Error(locErr)}
   let pos=null;
-  try{pos=await natHere()}catch(e){}           // 안드로이드 앱: 폰 위치 서비스(빠르고 실내에서도 잘 잡힘)
+  if(NAT){
+    // 안드로이드 앱: 기지국·와이파이로 빠른 위치(KTX·실내에서도 몇 초)와 GPS 정확한 위치를 함께 요청
+    //  → 먼저 온 것으로 바로 표시하고, 정확한 위치가 나중에 오면 내 위치 점만 옮김
+    const hi=natHere(false).catch(()=>null), lo=natHere(true).catch(()=>null);
+    pos=await new Promise(res=>{let n=0;const done=p=>{if(p)res(p);else if(++n===2)res(null)};hi.then(done);lo.then(done)});
+    if(pos)hi.then(p=>{if(!p||p===pos||!me)return;
+      if((p.coords.accuracy||999)<(pos.coords.accuracy||999)||p.t>pos.t+30000){me={lat:p.coords.latitude,lng:p.coords.longitude};drawMe();renderNear()}});
+  }
   if(!pos)try{pos=await geoOnce(true,10000)}
   catch(e){
     if(e.code===1){locErr='위치 권한이 막혀 있습니다. '+(NAT?'폰 설정 → 애플리케이션 → 마이트립로그 → 권한 → 위치를 ‘앱 사용 중에만 허용’(또는 항상 허용)으로 바꾸세요.':'폰 설정 → 애플리케이션 → Chrome → 권한 → 위치를 ‘앱 사용 중에만 허용’으로 바꾸고, 크롬 주소창 왼쪽 아이콘에서도 위치를 허용하세요.');throw e}
@@ -1717,7 +1726,10 @@ let mHead=false;
    돌아간 상태에서 재면 네이버 지도가 돌아간 모양의 바깥 상자를 크기로 알아 가운데가 어긋남 */
 function rotRelayout(rot,api,W,H,on,center,after,top){
   const D=Math.ceil(Math.hypot(W,H)), k=[on?1:0,W,H,top||0].join(',');
-  if(rot.dataset.k===k){after();if(api&&center)api.setView(center.lat,center.lng,api.zoom());return}
+  // 지도 크기 맞추기(setSize/invalidateSize)는 offsetWidth 기준이라 돌아간 채로 해도 안전 → 늘 하고, 조금 뒤 한 번 더
+  //  (탭이 막 보일 때·지도가 늦게 뜰 때 지도가 옛 크기로 남아 한쪽만 그려지던 문제)
+  const late=()=>setTimeout(()=>{if(api&&rot.dataset.k===k&&rot.offsetWidth){try{api.resize()}catch(e){}}},400);
+  if(rot.dataset.k===k){if(api){try{api.resize()}catch(e){}if(center)api.setView(center.lat,center.lng,api.zoom())}after();late();return}
   rot.dataset.k=k;
   // 아래는 모두 한 번에 실행되어 중간 모습(돌아가지 않은 큰 지도)이 화면에 그려지지 않음
   rot.style.transition='none';rot.style.transform='none';
@@ -1727,6 +1739,7 @@ function rotRelayout(rot,api,W,H,on,center,after,top){
   if(api){api.resize();if(center)api.setView(center.lat,center.lng,api.zoom())}
   after();void rot.offsetWidth;
   requestAnimationFrame(()=>{rot.style.transition=''});
+  late();
 }
 function layoutMapRot(){
   const rot=$('#mapRot');if(!rot)return;
