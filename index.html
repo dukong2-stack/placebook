@@ -337,6 +337,7 @@ html[data-theme="dark"] .shi{color:#6FB6F5}
 #nearMap{position:absolute;inset:0}
 .upr{transform:rotate(var(--hd,0deg));transform-origin:17px 41px}
 #needle,#mNeedle{transition:transform .2s linear}
+#mCompass{display:none!important}
 #mCompass.on{border-color:var(--pine);box-shadow:0 0 0 2px color-mix(in srgb,var(--pine) 45%,transparent)}
 .nsheet{position:absolute;left:0;right:0;top:46%;bottom:0;z-index:1100;background:var(--paper);border-radius:22px 22px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.28);display:flex;flex-direction:column}
 .ns-head{padding:4px 16px 10px;touch-action:none;cursor:grab}
@@ -1119,7 +1120,8 @@ function naverMap(el,{lat,lng,z,mini}){
     center:()=>{const c=m.getCenter();return{lat:c.lat(),lng:c.lng()}},
     zoom:()=>m.getZoom(),
     // 지도를 돌린(transform) 상태에서는 네이버의 자동 크기 계산이 돌아간 모양의 바깥 상자로 재서 가운데가 어긋남 → 실제 크기(offset)로 직접 맞춤
-    resize:()=>{try{m.setSize(new N.Size(el.offsetWidth,el.offsetHeight))}catch(err){try{m.autoResize()}catch(e){}}},
+    // ※ setSize는 지도 요소에 px 크기를 박아 넣어, 그 뒤 상자를 키워도 지도가 옛 크기로 남음(돌릴 때 삼각형으로 잘리던 원인, v107~v122)
+    resize:()=>{try{m.autoResize()}catch(err){try{N.Event.trigger(m,'resize')}catch(e2){}}},
     pin:(a,b,hh,o={})=>{
       let cur=hh, op=1;
       const ic=()=>({content:`<div style="opacity:${op}">${cur}</div>`,anchor:new N.Point(...(o.anchor||[17,41]))});
@@ -1595,7 +1597,10 @@ function renderNear(){
 function bearing(a,b){const t=Math.PI/180,y=Math.sin((b.lng-a.lng)*t)*Math.cos(b.lat*t),x=Math.cos(a.lat*t)*Math.sin(b.lat*t)-Math.sin(a.lat*t)*Math.cos(b.lat*t)*Math.cos((b.lng-a.lng)*t);return (Math.atan2(y,x)/t+360)%360}
 const dir8=d=>['북','북동','동','남동','남','남서','서','북서'][Math.round(d/45)%8]+'쪽';
 let nearMap=null, nPins=[], nCircle=null, nMeH=null, heading=null, headOn=false;
-let headUp=S.settings.headUp!==false;   // 보는 방향이 위 (기본 켜짐)
+// 지도 돌리기(보는 방향이 위)는 끔: 네이버 지도는 회전을 지원하지 않아 CSS로 돌리면 폰에서 지도가 한쪽만 그려지거나
+// 내 위치가 밀리는 문제가 계속 생김(v104~v121). 지도는 늘 북쪽이 위, 보는 방향은 내 위치의 부채꼴로만 표시.
+const ROT_OK=false;                         // 지도 탭 돌리기만 끔
+let headUp=S.settings.headUp!==false;       // 내 주변: 보는 방향이 위 (기본 켜짐)
 let rotA=0, lastHd=null, nUserMoved=false, nWatch=null;
 function makeNearMap(el,o){
   if(naverOK&&inKorea(o))return naverMap(el,o);
@@ -1671,17 +1676,15 @@ function fitRadius(){
 }
 // 보는 방향 모드: 지도 상자를 대각선 크기로 키워 보이는 영역 가운데를 중심으로 돌림
 function layoutRot(relayout=true){
+  // 잘 되던 v97 방식: 보는 방향 모드면 상자를 대각선 크기로 키워 보이는 영역 가운데를 중심으로 돌리고, 지도 크기를 다시 잼
   const rot=$('#nearRot'), W=$('#p-near').clientWidth, H=$('#p-near').clientHeight;
-  const on=headUp&&heading!=null, visH=nY>40?nY:H;
-  if(!relayout||!nearMap){
-    if(on){const D=Math.ceil(Math.hypot(W,H));Object.assign(rot.style,{width:D+'px',height:D+'px',left:(W/2-D/2)+'px',top:(visH/2-D/2)+'px'})}
-    else Object.assign(rot.style,{width:'',height:'',left:'',top:''});
-    rot.dataset.k='';applyRot();return;
-  }
-  // 크기를 맞춘 뒤(지금과 0.4초 뒤 모두) 반경 원에 다시 맞추거나, 사용자가 옮긴 곳·내 위치를 가운데로
-  const c0=nearMap.center&&nearMap.center();
-  const refit=()=>{if(!nUserMoved)fitRadius();else{const c=on&&me?me:c0;if(c)nearMap.setView(c.lat,c.lng,nearMap.zoom())}};
-  rotRelayout(rot,nearMap,W,H,on,null,applyRot,visH,refit);
+  const on=headUp&&heading!=null;
+  if(on){
+    const visH=nY>40?nY:H, D=Math.ceil(Math.hypot(W,H));
+    Object.assign(rot.style,{width:D+'px',height:D+'px',left:(W/2-D/2)+'px',top:(visH/2-D/2)+'px'});
+  }else Object.assign(rot.style,{width:W+'px',height:H+'px',left:'0px',top:'0px'});
+  applyRot();
+  if(relayout&&nearMap){nearMap.resize();if(!nUserMoved)fitRadius();else if(on&&me)nearMap.setView(me.lat,me.lng,nearMap.zoom())}
 }
 function applyRot(){
   const rot=$('#nearRot'), on=headUp&&heading!=null, a=on?rotA:0;
@@ -1698,7 +1701,9 @@ function updHeadLbl(){
   $('#nCompass').setAttribute('aria-label',headUp?'북쪽이 위로 바꾸기':'보는 방향이 위로 바꾸기');
 }
 function setHeadUp(on,byDrag){
-  headUp=on;S.settings.headUp=on;save();
+  headUp=on;
+  S.settings.headUp=on;save();
+  if(!byDrag)nUserMoved=false;               // 나침반을 누르면 내 위치를 가운데로 (북쪽 위든 보는 방향 위든)
   layoutRot(true);
   if(byDrag)toast('지도를 움직여서 북쪽이 위로 바뀌었습니다. 나침반을 누르면 다시 보는 방향이 위로 옵니다.');
 }
@@ -1760,6 +1765,7 @@ function applyMapRot(){
   $('#mCompass').setAttribute('aria-label',mHead?'북쪽이 위로 바꾸기':'보는 방향이 위로 바꾸기');
 }
 function setMapHead(on,byDrag){
+  if(!ROT_OK)on=false;
   mHead=on;
   if(on)startHeading(true);
   layoutMapRot();
@@ -3164,7 +3170,15 @@ async function pageAction(act,el){
     setTimeout(()=>focusPlaces(listShown),340);
     return;
   }
-  if(act==='locate'){locate().then(()=>renderNear()).catch(()=>locFail())}
+  if(act==='locate'){
+    // 누르면 '확인 중…' 표시 → 새 위치로 지도를 다시 맞추고(옮겨 둔 지도도) 결과를 알려 줌
+    const old=el&&el.textContent;if(el){el.textContent='확인 중…';el.classList.add('busy')}
+    const t0=Date.now();
+    locate().then(m=>{renderNear();if(tab===2&&nearMap){nUserMoved=false;drawNear(true);layoutRot(true)}
+        toast(`위치를 새로 확인했습니다 (${((Date.now()-t0)/1000).toFixed(1)}초)`)})
+      .catch(()=>locFail())
+      .finally(()=>{if(el){el.textContent=old;el.classList.remove('busy')}});
+  }
   else if(act==='addcat'){addCat('새 분류');renderCatEd();const rows=$$('.cat-row');const last=rows[rows.length-2]||rows[rows.length-1];last&&$('.ce-name',last).select()}
   else if(act==='delcat'){
     const id=el.closest('.cat-row').dataset.cid;
