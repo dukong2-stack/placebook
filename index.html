@@ -563,6 +563,10 @@ button.ti-b{cursor:pointer}
 .d-head .nm{font-size:22px}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:16px 0 0;font-size:15px}
 .facts dt{color:var(--muted)}.facts dd{margin:0}
+.facts dd.addr-dd{display:flex;align-items:flex-start;gap:8px}.addr-dd>span{flex:1;min-width:0}
+.mapi{flex:none;width:34px;height:34px;margin:-6px 0 -6px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--pine);display:grid;place-items:center;cursor:pointer}.mapi svg{width:19px;height:19px}
+.poi-l{position:relative;max-width:150px;margin:0 auto;padding:3px 8px;border-radius:12px;background:rgba(255,255,255,.95);color:#1a2433;border:1.5px solid #6FB6F5;font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer}
+.poi-l.sel{background:#1E63B8;color:#fff;border-color:#fff}
 .facts a{color:var(--pine)}
 .memo-box{white-space:normal;background:var(--card);border:1px solid var(--line);border-left:3px solid var(--pine);border-radius:10px;padding:12px 14px;margin-top:16px;line-height:1.7}
 .ratings{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:12px}
@@ -2325,10 +2329,13 @@ function reviewLinks(p){
   const gq=p.region==='해외'?encodeURIComponent(p.address?(p.name+' '+p.address):(p.name+' '+p.lat+','+p.lng)):q;
   const out=[];
   if(p.region!=='해외'){
-    out.push(`<a class="btn" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 리뷰</a>`);
+    // 네이버는 플레이스 번호 없이는 리뷰 화면으로 바로 갈 수 없어서, '상호 지역 리뷰'로 검색 (방문자·블로그 리뷰가 나옴)
+    out.push(`<a class="btn" href="https://m.search.naver.com/search.naver?query=${encodeURIComponent(decodeURIComponent(q)+' 리뷰')}" target="_blank" rel="noopener">네이버 리뷰</a>`);
     out.push(`<a class="btn" href="${p.kakaoUrl?esc(p.kakaoUrl)+'#comment':'https://map.kakao.com/link/search/'+q}" target="_blank" rel="noopener">카카오 리뷰</a>`);
   }
-  out.push(`<a class="btn" href="https://www.google.com/maps/search/?api=1&query=${gq}" target="_blank" rel="noopener">구글 리뷰</a>`);
+  // 구글 장소 번호를 알면 리뷰 목록 화면으로 바로, 모르면 구글 검색(오른쪽 장소 카드에 리뷰)
+  const gid=p.ext&&p.ext.gId;
+  out.push(`<a class="btn" href="${gid?'https://search.google.com/local/reviews?placeid='+encodeURIComponent(gid):'https://www.google.com/search?q='+encodeURIComponent(decodeURIComponent(gq)+' 리뷰')}" target="_blank" rel="noopener">구글 리뷰</a>`);
   return out.join('');
 }
 async function sharePlace(p,withMemo){
@@ -2358,7 +2365,7 @@ function openDetail(id){
     ${isLodge(p)?`<div class="btns book-row"><button class="btn small" data-book="hotel" data-q="${esc(lodgeQ(p))}">🏨 이 숙소 예약하기</button></div>`:''}
     ${fameHTML(p)?`<div class="d-fame">${fameHTML(p)}</div>`:''}
     <dl class="facts">
-      <dt>주소</dt><dd>${esc(p.address||'없음')}</dd>
+      <dt>주소</dt><dd class="addr-dd"><span>${esc(p.address||'없음')}</span><button class="mapi" data-act="show" aria-label="지도에서 보기" title="지도에서 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Z"/><path d="M9 4v14M15 6v14"/></svg></button></dd>
       <dt>방문</dt><dd>${p.status==='wish'?'가 보고 싶은 곳':'가 봤음'+(p.visited?` (${esc(p.visited)})`:'')}</dd>
       ${p.phone?`<dt>전화</dt><dd><a href="tel:${esc(p.phone)}">${esc(p.phone)}</a></dd>`:''}
     </dl>
@@ -2372,11 +2379,11 @@ function openDetail(id){
     </div>
     ${e.gAt?`<p class="hint" style="margin-top:4px">${esc(e.gAt)} 기준</p>`:(!S.settings.googleKey?'<p class="hint" style="margin-top:4px">설정에 구글 지도 API 키를 넣으면 구글 평점을 자동으로 가져옵니다.</p>':'')}
     <div class="apps a3" style="margin-top:8px">${reviewLinks(p)}</div>
-    <p class="hint">버튼을 누르면 각 지도 앱의 방문자 리뷰 화면이 열립니다.</p>
+    <p class="hint">카카오는 리뷰 화면이 바로 열립니다. 네이버는 ‘상호 리뷰’ 검색(방문자·블로그 리뷰)이 열리고, 구글은 평점을 가져온 장소면 리뷰 목록이, 아니면 구글 검색이 열립니다.</p>
     <h3>길안내</h3>
     <div class="apps a3">${appLinks(p)}</div>
     ${(p.region==='해외'||!inKorea(p))?'<p class="hint">구글 내비·도보는 누르면 바로 안내가 시작되고, 폰이 향한 방향대로 지도가 돌아갑니다. 북쪽이 위로 고정돼 보이면 구글 지도 화면 오른쪽의 나침반을 한 번 누르세요.</p>':''}
-    <div class="btns end"><button class="btn danger" data-act="del">삭제</button><button class="btn" data-act="show">지도에서 보기</button><button class="btn primary" data-act="edit">수정</button></div>
+    <div class="btns end"><button class="btn danger" data-act="del">삭제</button><button class="btn primary" data-act="edit">수정</button></div>
   `);
 }
 
@@ -2817,7 +2824,7 @@ async function fetchGRating(p){
   await loadGoogle();
   const {Place}=await google.maps.importLibrary('places');
   const area=inKorea(p)?(p.address||'').split(' ').slice(0,2).join(' '):'';
-  const {places}=await Place.searchByText({textQuery:(p.name+' '+area).trim(),fields:['displayName','rating','userRatingCount','location'],
+  const {places}=await Place.searchByText({textQuery:(p.name+' '+area).trim(),fields:['id','displayName','rating','userRatingCount','location'],
     locationBias:{center:{lat:p.lat,lng:p.lng},radius:400},maxResultCount:5,language:'ko'});
   const a=normN(p.name);
   const hit=(places||[]).map(x=>({x,d:dist(p,{lat:x.location.lat(),lng:x.location.lng()})}))
@@ -2825,6 +2832,7 @@ async function fetchGRating(p){
     .sort((m,n)=>m.d-n.d)[0];
   if(!hit)return false;
   p.ext=p.ext||{};p.ext.g=String(hit.x.rating);p.ext.gCount=hit.x.userRatingCount||0;p.ext.gAt=new Date().toISOString().slice(0,10);
+  if(hit.x.id)p.ext.gId=hit.x.id;
   if(p.ext.google)delete p.ext.google;
   return true;
 }
@@ -3811,23 +3819,46 @@ function openStopEdit(t,sid){
   const s=sid&&t.stops.find(x=>x.id===sid);
   const defAt=s?s.at:(tripDay&&(t.end||tripDay!==dayNo(t,Date.now()))?day0(t.start)+(tripDay-1)*DAY+12*3600000:Math.min(Date.now(),tEnd(t)));
   stDraft=s?{...s}:{id:uid(),name:'',kind:'food',lat:null,lng:null,at:defAt,src:'manual'};stDraft._tid=t.id;stDraft._new=!s;stRes=[];
-  curTrip=t.id;
+  curTrip=t.id;stPois=[];
   sheet(`<h2 class="sh-title">${s?'머문 곳 고치기':'머문 곳 추가'}</h2>
     <p class="hint" style="margin-top:-6px">${esc(t.title)}</p>
     <label>장소 찾기<span class="st-row"><input id="st-q" placeholder="상호나 주소 (예: 여수 풍년마차)" value=""><button class="btn small" data-tact="stfind">찾기</button><button class="btn small" data-tact="sthere">지금 위치</button></span></label>
     <div id="st-res"></div>
     <div id="trkMap" class="trk-big trk-sheet"${stDraft.lat==null?' hidden':''}></div>
+    <p class="hint" id="st-poi"></p>
     <label>이름<input id="st-name" value="${esc(stDraft.name)}" placeholder="장소 이름"></label>
     <label>종류<select id="st-kind">${['food','cafe','sight','hotel','etc'].map(k=>`<option value="${k}"${stDraft.kind===k?' selected':''}>${KIND[k][0]} ${KIND[k][1]}</option>`).join('')}</select></label>
     <label>언제<input id="st-at" type="datetime-local" value="${toLocalInput(stDraft.at)}"></label>
     <div class="btns end"><button class="btn" data-tact="stcancel">취소</button><button class="btn primary" data-tact="stsave">저장</button></div>`);
   stDrawMap();
+  if(stDraft.lat!=null)stNearAt({lat:stDraft.lat,lng:stDraft.lng});
 }
-function stDrawMap(){
+let stPois=[], stTok=0;
+function stDrawMap(center){
   const el=$('#trkMap');if(!el||!stDraft||stDraft.lat==null)return;el.hidden=false;
-  if(trkMap){trkMap.destroy();trkMap=null}
-  setTimeout(()=>{if(!$('#trkMap')||!stDraft)return;trkMap=makeAnyMap($('#trkMap'),{lat:stDraft.lat,lng:stDraft.lng,z:16});trkMap.base(baseKey());
-    trkMap.pin(stDraft.lat,stDraft.lng,`<div class="tpin">${(KIND[stDraft.kind]||KIND.etc)[0]}</div>`,{size:[28,28],anchor:[14,14],z:500});trkMap.setView(stDraft.lat,stDraft.lng,16)},40);
+  const c=center||stDraft, tok=++stTok;
+  setTimeout(()=>{if(tok!==stTok||!$('#trkMap')||!stDraft)return;if(trkMap){trkMap.destroy();trkMap=null}trkMap=makeAnyMap($('#trkMap'),{lat:c.lat,lng:c.lng,z:17});trkMap.base(baseKey());
+    trkMap.pin(stDraft.lat,stDraft.lng,`<div class="tpin">${(KIND[stDraft.kind]||KIND.etc)[0]}</div>`,{size:[28,28],anchor:[14,14],z:500});
+    stPois.forEach((r,i)=>{const sel=normN(r.name)===normN(($('#st-name')||{}).value||'')&&dist(r,stDraft)<30;
+      trkMap.pin(r.lat,r.lng,`<div class="poi-l${sel?' sel':''}">${(KIND[r.kind]||KIND.etc)[0]} ${esc(r.name)}</div>`,{size:[150,26],anchor:[75,34],z:sel?450:300-i,title:r.name,onClick:()=>stUsePoi(r)})});
+    trkMap.setView(c.lat,c.lng,17);
+    trkMap.onTap((a,b)=>stNearAt({lat:a,lng:b}));
+  },40);
+}
+function stUsePoi(r){
+  if(!stDraft)return;
+  stDraft.lat=r.lat;stDraft.lng=r.lng;stDraft.gid=r.gid||null;
+  if(r.name)$('#st-name').value=r.name;
+  const k=r.kind||kindFromCat(r.category);if(k&&KIND[k])$('#st-kind').value=k;
+  stDraft.kind=$('#st-kind').value;toast(`‘${r.name}’(으)로 바꿨습니다. 저장을 누르세요.`);stDrawMap(stDraft);
+}
+// 그 자리 주변 상호를 지도에 이름표로 (누르면 그 상호로 바꿈)
+async function stNearAt(m){
+  const h=$('#st-poi');if(h)h.textContent='주변 상호를 찾는 중…';
+  try{const l=await tripNearby(m,120);if(!stDraft)return;stPois=l.filter(x=>x.kind!=='rest').slice(0,12);
+    if(h)h.textContent=stPois.length?'지도의 상호 이름을 누르면 그 상호로 바뀝니다. 다른 곳을 누르면 그 주변 상호를 찾습니다.':'이 주변에서 상호를 찾지 못했습니다. 위의 장소 찾기로 검색하세요.';
+    stDrawMap(m)}
+  catch(e){if(h)h.textContent='주변 상호를 찾지 못했습니다.'}
 }
 function stShowRes(list,note){
   stRes=list;const box=$('#st-res');if(!box)return;
@@ -4017,7 +4048,7 @@ async function tripAct(e){
     stDraft.lat=r.lat;stDraft.lng=r.lng;stDraft.gid=r.gid||null;
     const nm=r.name||r.address||'';if(nm)$('#st-name').value=nm;
     const k=r.kind||kindFromCat(r.category);if(k&&KIND[k])$('#st-kind').value=k;
-    stDraft.kind=$('#st-kind').value;$('#st-res').innerHTML='';stDrawMap()}
+    stDraft.kind=$('#st-kind').value;$('#st-res').innerHTML='';stNearAt({lat:r.lat,lng:r.lng})}
   else if(a==='stcancel'){const tt=stDraft&&tripById(stDraft._tid);stDraft=null;backToTrip(tt)}
   else if(a==='stsave'&&stDraft){
     const tt=tripById(stDraft._tid);if(!tt)return;
