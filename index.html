@@ -1685,6 +1685,10 @@ function layoutRot(relayout=true){
   }else Object.assign(rot.style,{width:W+'px',height:H+'px',left:'0px',top:'0px'});
   applyRot();
   if(relayout&&nearMap){nearMap.resize();if(!nUserMoved)fitRadius();else if(on&&me)nearMap.setView(me.lat,me.lng,nearMap.zoom())}
+  // 보는 방향 ↔ 북쪽이 바뀌어 상자 크기가 바뀐 때: 네이버 지도는 새 크기를 한 박자 늦게 반영하므로 조금 뒤 한 번 더 맞춤
+  //  (나침반을 눌러 북쪽으로 바꾸면 내 위치가 오른쪽 아래로 밀리던 문제. 목록을 올리고 내리면 맞던 것과 같은 동작)
+  if(relayout&&nearMap&&rot._on!==on){clearTimeout(rot._t);rot._t=setTimeout(()=>{if(tab!==2||!nearMap)return;nearMap.resize();if(!nUserMoved)fitRadius();else if(on&&me)nearMap.setView(me.lat,me.lng,nearMap.zoom())},350)}
+  rot._on=on;
 }
 function applyRot(){
   const rot=$('#nearRot'), on=headUp&&heading!=null, a=on?rotA:0;
