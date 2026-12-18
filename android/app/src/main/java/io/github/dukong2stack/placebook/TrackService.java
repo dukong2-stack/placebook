@@ -160,12 +160,13 @@ public class TrackService extends Service {
                     // 위젯·알림 버튼: 앱을 열지 않고 여행 시작 (앱을 열 때 웹앱이 tripQueue 로 여행을 만듦)
                     androidx.core.app.NotificationManagerCompat.from(this).cancel(Store.N_ASK);
                     if (sp.getBoolean("tripOn", false)) break;
-                    boolean local = intent.getBooleanExtra("local", false);
-                    Store.tripQ(this, local ? "startlocal" : "start", now);
-                    ed.putBoolean("tripOn", true).putLong("tripOnAt", now).putBoolean("tripAbroad", false);
-                    Diag.log(this, "앱 없이 여행 시작" + (local ? " (국내)" : ""));
+                    boolean local = intent.getBooleanExtra("local", false), auto = intent.getBooleanExtra("auto", false);
+                    Store.tripQ(this, auto ? "autostart" : local ? "startlocal" : "start", now);
+                    ed.putBoolean("tripOn", true).putLong("tripOnAt", now).putBoolean("tripAbroad", false).putBoolean("tripAutoOn", auto);
+                    Diag.log(this, "앱 없이 여행 시작" + (local ? " (국내)" : auto ? " (공항 자동)" : ""));
                     Geo.activity(this, true);
-                    toast("✈️ 여행 기록을 시작했습니다");
+                    if (auto) GeoReceiver.autoNotice(this, intent.getStringExtra("name"));
+                    else toast("✈️ 여행 기록을 시작했습니다");
                 }
                 // 앱이 아직 정리하지 않은 여행 점이 있으면 지우지 않음
                 if (!sp.getBoolean("tripSvc", false) && !Store.tripQPending(this)) Store.clear(this, Store.TRIP_LOG);
@@ -179,7 +180,9 @@ public class TrackService extends Service {
                     ed.putBoolean("tripOn", false).putBoolean("tripAbroad", false).putBoolean("tripSvc", false);
                     Diag.log(this, "앱 없이 여행 마침 → 앱을 열면 정리");
                     Geo.activity(this, false);
-                    toast("여행 기록을 마쳤습니다. 앱을 열면 정리됩니다");
+                    ed.putBoolean("tripAutoOn", false);
+                    if (intent.getBooleanExtra("auto", false)) GeoReceiver.endNotice(this, intent.getStringExtra("name"));
+                    else toast("여행 기록을 마쳤습니다. 앱을 열면 정리됩니다");
                     break;   // 점은 앱이 정리할 때까지 남겨 둠
                 }
                 ed.putBoolean("tripSvc", false);

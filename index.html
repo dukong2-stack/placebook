@@ -305,6 +305,7 @@ html[data-theme="dark"] .shi{color:#6FB6F5}
 .trk-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .trk-head .btn{flex:none}
 .trk-sheet{height:min(260px,36vh);margin-top:10px}
+.st-row{display:flex;gap:6px;align-items:center}.st-row input{flex:1;min-width:0}.st-row .btn{flex:none}
 #recList [data-trk],#tripPane [data-trip]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .np-list{display:grid;gap:2px;margin:12px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .np-row{display:flex;align-items:center;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line)}
@@ -764,7 +765,9 @@ button.ti-b{cursor:pointer}
               <label class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M6.8 17.2c3-1 2.6-5.4 5.2-6.2s4.8-2.4 5.4-3.4"/></svg></span><span class="st">기본 기록 종류</span><span class="sv" id="v-rectype"></span><span class="chev" aria-hidden="true">›</span>
                 <select class="ovsel" id="s-rectype" aria-label="기본 기록 종류"><option value="walk">걷기</option><option value="run">조깅</option><option value="trek">트레킹</option><option value="bike">자전거</option></select></label>
               <label class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4c1.7 0 2.5 1.6 2.5 4S8.6 12 7 12s-2.5-1.5-2.5-4S5.3 4 7 4ZM5 15h4v2a2 2 0 0 1-4 0v-2ZM17 8c1.7 0 2.5 1.6 2.5 4s-.9 4-2.5 4-2.5-1.5-2.5-4S15.3 8 17 8ZM15 19h4v.5a2 2 0 0 1-4 0V19Z"/></svg></span><span class="st">걸음 수 센서로 세기<small>끄면 거리와 보폭으로만 계산 (배터리 절약)</small></span><input type="checkbox" class="sw" id="s-stepsens"></label>
-              <label class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 15.5 21 8.5c1-.4 1.6.9.7 1.5L9 18l-3 3-1-4-2.5-1.5Z"/><path d="m9 18-1.5-5.5L17 9.5"/></svg></span><span class="st">해외여행 자동 기록<small class="web-only">한국 공항이나 해외에서 앱을 열면 시작할지 물어봄</small><small class="nat-only">한국 공항에 3분 넘게 있으면 알림으로 시작할지, 돌아와 공항에 내리면 마칠지 물어봄</small></span><input type="checkbox" class="sw" id="s-tripask"></label>
+              <label class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 15.5 21 8.5c1-.4 1.6.9.7 1.5L9 18l-3 3-1-4-2.5-1.5Z"/><path d="m9 18-1.5-5.5L17 9.5"/></svg></span><span class="st">해외여행 자동 기록<small class="web-only">한국 공항이나 해외에서 앱을 열면 시작할지 물어봄</small><small class="nat-only">한국 공항에 3분 넘게 있으면 여행 기록을 시작하고, 해외에서 돌아와 공항에 내리면 바로 마침</small></span><input type="checkbox" class="sw" id="s-tripask"></label>
+              <label class="srow"><span class="sic">✈️</span><span class="st">해외여행 시작 방식<small>공항·해외에서 바로 기록하거나, 먼저 알림으로 물어봄</small></span><span class="sv" id="v-tripstart"></span><span class="chev" aria-hidden="true">›</span>
+                <select class="ovsel" id="s-tripstart" aria-label="해외여행 시작 방식"><option value="auto">알림 없이 바로 기록</option><option value="ask">시작할지 먼저 묻기</option></select></label>
               <label class="srow"><span class="sic">🧭</span><span class="st">국내 여행 자동 기록<small>집의 생활권 밖 여행·외박 때 시작할지, 돌아오면 마칠지 물어봄</small></span><input type="checkbox" class="sw" id="s-triplocal"></label>
               <div class="srow"><span class="sic">🏠</span><span class="st">집 위치<small id="homeTxt">국내 여행을 알아보는 기준</small></span><button class="btn small" data-act="sethome">지금 위치로</button></div>
               <label class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 7h4M8 11h4M8 15h4M8 19h4"/></svg></span><span class="st">키 (보폭 계산용)</span><span class="sv" id="v-height"></span><span class="chev" aria-hidden="true">›</span>
@@ -2949,7 +2952,7 @@ function renderSettings(){wbgShow();
   $('#s-maptype').value=baseKey();$('#v-maptype').textContent=SVAL.map[baseKey()];
   $('#s-phq').value=st.photoOrig?'o':'s';$('#v-phq').textContent=SVAL.phq[st.photoOrig?'o':'s'];
   $('#s-rectype').value=st.recType||'walk';$('#v-rectype').textContent=RTYPES[st.recType||'walk'];
-  $('#s-stepsens').checked=st.stepSensor!==false;$('#s-tripask').checked=st.tripAsk!==false;$('#s-triplocal').checked=st.tripAskLocal!==false;homeShow();
+  $('#s-stepsens').checked=st.stepSensor!==false;$('#s-tripask').checked=st.tripAsk!==false;$('#s-tripstart').value=st.tripStart==='ask'?'ask':'auto';$('#v-tripstart').textContent=st.tripStart==='ask'?'먼저 묻기':'바로 기록';$('#s-triplocal').checked=st.tripAskLocal!==false;homeShow();
   if(!$('#s-height').options.length)$('#s-height').innerHTML=Array.from({length:61},(_,i)=>140+i).map(v=>`<option value="${v}">${v}cm</option>`).join('');
   $('#s-height').value=st.height||170;$('#v-height').textContent=(st.height||170)+'cm';
   const cn=catsSorted().map(c=>c.name);$('#v-cats').textContent=cn.slice(0,4).join(', ')+(cn.length>4?` 외 ${cn.length-4}개`:'');
@@ -2984,6 +2987,7 @@ $('#s-rectype').addEventListener('change',e=>{S.settings.recType=e.target.value;
 $('#s-bkrem').addEventListener('change',e=>{S.settings.backupRemind=e.target.checked;save()});
 $('#s-stepsens').addEventListener('change',e=>{S.settings.stepSensor=e.target.checked;save()});
 $('#s-tripask').addEventListener('change',e=>{S.settings.tripAsk=e.target.checked;save();natTripSync()});
+$('#s-tripstart').addEventListener('change',e=>{S.settings.tripStart=e.target.value;save();natTripSync();$('#v-tripstart').textContent=e.target.value==='ask'?'먼저 묻기':'바로 기록';toast(e.target.value==='ask'?'해외여행은 시작할지 먼저 묻습니다.':'해외여행은 공항·해외에서 바로 기록합니다.')});
 $('#s-triplocal').addEventListener('change',e=>{S.settings.tripAskLocal=e.target.checked;save();natTripSync()});
 function homeShow(){const el=$('#homeTxt');if(!el)return;el.textContent=homeAt()?'정해짐 · 이사하면 새 집에서 ‘지금 위치로’를 다시 누르세요':homeCand()?'새벽 위치로 찾은 곳이 있습니다 · 앱에서 확인해 주세요':'아직 모름 · 새벽 위치로 찾아 물어보거나, 집에서 ‘지금 위치로’를 누르세요'}
 // 집 후보 확인: 하루에 한 번까지, 다른 창이 없을 때
@@ -3266,13 +3270,17 @@ function homeLearn(m,acc){
 function tripOnMe(m,acc){
   if(!m||VIEWER)return;
   if(!NAT)homeLearn(m,acc);
+  // 공항에서 바로 시작했는데 하루가 넘도록 해외에 안 간 빈 여행(국내선·배웅)은 조용히 정리
+  {const o=tripNow();if(o&&o.auto&&!o.abroad&&!o.local&&inKorea(m)&&Date.now()-o.start>DAY&&tripEmpty(o)){S.trips=S.trips.filter(x=>x!==o);S.tripOn=null;save();natTripSync();renderTripPane()}}
   const t=tripNow();
   if(!t){
     if(sheetOpen||Date.now()-(S.settings.tripAskAt||0)<6*3600000||Date.now()-tripLastAsk<60000)return;
     const ap=airportAt(m);
     // 해외: 최근 3일 안에 끝난 여행이 있으면 다시 묻지 않음
     const recent=S.trips.some(x=>x.end&&Date.now()-x.end<3*DAY);
-    if(S.settings.tripAsk!==false&&(ap||(!inKorea(m)&&!recent))){tripLastAsk=Date.now();tripAskStart(ap);return}
+    if(S.settings.tripAsk!==false&&(ap||(!inKorea(m)&&!recent))){tripLastAsk=Date.now();
+      if(S.settings.tripStart!=='ask'){const n=tripStart({auto:!!ap});S.settings.recMode='trip';save();natTripSync();renderTripPane();toast(`${ap?ap+'에 계셔서':'해외라서'} ‘${n.title}’ 여행 기록을 바로 시작했습니다. 아니면 기록 탭에서 마치세요.`);return}
+      tripAskStart(ap);return}
     if(S.settings.tripAskLocal===false)return;
     // 국내: 집에서 30km 넘게 떨어진 곳 + 근처 500m 안에 관광지가 있으면 물음 (12시간에 한 번)
     const hm=homeAt();
@@ -3302,8 +3310,11 @@ function tripOnMe(m,acc){
     if(S.settings.tripAskLocal!==false&&hm&&dist(hm,m)<3000&&Date.now()-t.start>3*3600000&&!sheetOpen&&Date.now()-(S.settings.tripEndAskAt||0)>6*3600000&&Date.now()-tripLastAsk>60000){
       tripLastAsk=Date.now();S.settings.tripEndAskAt=Date.now();save();tripAskEnd(t,'home');
     }
-  }else if(t.abroad&&!sheetOpen&&Date.now()-(S.settings.tripEndAskAt||0)>3*3600000&&Date.now()-tripLastAsk>60000){
-    tripLastAsk=Date.now();tripAskEnd(t,airportAt(m));
+  }else if(t.abroad&&(acc==null||acc<300)){
+    // 해외 다녀와 한국에 들어옴 → 묻지 않고 마침 (앱에서는 남은 위치를 먼저 정리)
+    (async()=>{if(NAT){NT.live=true;try{await tripDrain()}catch(e){}}
+      if(tripNow()!==t)return;const ap=airportAt(m),title=t.title;tripEnd(t);
+      if(S.trips.includes(t))toast(`${ap?ap+' 도착. ':'한국에 돌아오셨네요. '}‘${title}’ 여행 기록을 마쳤습니다.`)})();
   }
 }
 // 밤(새벽 6시 전은 전날 밤)의 날짜
@@ -3408,8 +3419,9 @@ function tripObserve(pt,now){
   tripCountryOf(t,pt);
   const ps=[], done=()=>Promise.all(ps).catch(()=>{});
   const hr=new Date(now).getHours();
-  if(hr>=21||hr<6)ps.push(tripNightHotel(t,pt,now));
-  const near=t.stops.find(s=>dist(s,pt)<100);
+  if((hr>=2&&hr<6)||(hr>=6&&hr<10&&tripMorningFirst(t,pt,now)))ps.push(tripNightHotel(t,pt,now));
+  t.lastPt={lat:pt.lat,lng:pt.lng,at:now};
+  const near=t.stops.find(s=>s.kind!=='hotel'&&dist(s,pt)<50);   // 숙소 근처라도 식당·카페는 따로 판단
   let c=t.cand;
   if(near){if(c)ps.push(tripFinal(t,c));t.cand=null;save();return done()}
   if(!c){t.cand={lat:pt.lat,lng:pt.lng,at:now,last:now,pts:[[pt.lat,pt.lng,now]]};save();return done()}
@@ -3449,9 +3461,17 @@ async function tripEval(t,c,final){
   c.done=true;save();
   if(pick)tripAdd(t,pick,c.at,'stay',{pending:rest});
 }
-// 밤 숙소 확인: 하룻밤에 숙소가 잡히면 끝, 못 잡았으면 300m 넘게 옮긴 곳에서만 다시
+// 아침 첫 위치: 지난밤 숙소를 못 잡았고, 새벽 이후 처음 받은 위치이며, 밤사이 마지막 위치와 300m 안 (= 잔 곳에서 깬 것)
+function tripMorningFirst(t,pt,now){
+  const lp=t.lastPt;if(!lp)return false;
+  const nk=dayKey(now-DAY);
+  if(t.nightTry&&t.nightTry.nk===nk&&t.nightTry.found)return false;
+  if(dayKey(lp.at)===dayKey(now)&&new Date(lp.at).getHours()>=6)return false;   // 오늘 아침에 이미 받은 위치가 있음
+  return now-lp.at<14*3600000&&dist(lp,pt)<300;
+}
+// 밤 숙소 확인: 새벽 2~6시(또는 아침 첫 위치)에 있던 곳 150m 안의 숙소. 하룻밤에 잡히면 끝, 못 잡았으면 300m 넘게 옮긴 곳에서만 다시
 async function tripNightHotel(t,pt,now){
-  const nk=nightKey(now);
+  const nk=new Date(now).getHours()<6?nightKey(now):dayKey(now-DAY);
   if(!t.nightTry||t.nightTry.nk!==nk)t.nightTry={nk,found:false,pts:[]};
   const nt=t.nightTry;
   if(nt.found||nt.pts.some(p=>dist(p,pt)<300))return;
@@ -3511,7 +3531,7 @@ async function tripCollect(pt,src,at,t){
   t=t||tripNow();if(!t)return null;
   tripBusy=true;
   try{
-    const hr=new Date(at).getHours(), night=hr>=21||hr<6;
+    const hr=new Date(at).getHours(), night=hr>=2&&hr<6;
     const list=(await tripLook(t,pt,night?150:80,false))||[];
     let c=night?list.find(x=>x.kind==='hotel'&&x.d<=150):null;
     if(!c)c=list.find(x=>x.kind!=='rest'&&x.d<=(x.kind==='hotel'?120:(src==='photo'?70:50)));
@@ -3553,9 +3573,10 @@ function autoHelp(){
   sheet(`<h2 class="sh-title">여행 자동 기록은 이렇게 작동합니다</h2>
     <div class="ah">
     <h3>✈️ 해외여행</h3>
-    <ul><li>한국 공항(인천·김포·김해·제주·대구·청주·무안·양양)에 3분 넘게 있으면 여행 기록을 시작할지 알림으로 묻습니다. 앱을 열지 않아도 됩니다.</li>
-    <li>해외에서 앱을 열었을 때도 묻습니다.</li>
-    <li>여행 중 한국 공항에 내리면 마칠지 묻습니다.</li></ul>
+    <ul><li>한국 공항(인천·김포·김해·제주·대구·청주·무안·양양)에 3분 넘게 있으면 여행 기록을 <b>바로 시작</b>합니다(알림의 ‘취소’로 취소). 앱을 열지 않아도 됩니다. <b>설정 → 기록 → 해외여행 시작 방식</b>에서 ‘먼저 묻기’로 바꿀 수 있습니다.</li>
+    <li>해외에서 앱을 열었을 때도 같은 방식으로 시작합니다.</li>
+    <li>공항에서 시작했는데 하루가 넘도록 해외에 가지 않은 빈 여행(국내선·배웅)은 저절로 정리됩니다.</li>
+    <li>해외에 다녀와 한국 공항에 내리면 <b>묻지 않고 마치고</b>, 마쳤다는 알림만 보냅니다.</li></ul>
     <h3>🧭 국내 여행 <small>집 위치가 정해져 있어야 작동</small></h3>
     <ul><li><b>집의 생활권 안에서는 묻지 않습니다.</b> 수도권(서울·경기·인천), 부울경(부산·울산·경남), 그 밖은 집이 있는 시·도입니다. 출퇴근·출장으로 묻지 않게 하려는 것입니다.</li>
     <li>생활권 밖의 <b>읍·면 지역</b>에 1시간 넘게 머물거나 돌아다니면 묻습니다. 도심(동)에서는 묻지 않습니다.</li>
@@ -3563,7 +3584,7 @@ function autoHelp(){
     <li>집에서 30km 넘게 떨어진 곳에서 <b>자면</b>, 다음 날 아침 지역과 상관없이 묻습니다.</li>
     <li>여행 중 <b>집 3km 안</b>으로 돌아오면 마칠지 묻습니다.</li></ul>
     <h3>📍 여행 중 자동으로 모으는 것</h3>
-    <ul><li>밤을 보낸 숙소, 한동안 머문 관광지·식당·카페</li><li>그날 찍은 사진의 위치</li><li>여행 기간의 트레킹 기록과 직접 저장한 장소</li></ul>
+    <ul><li>밤을 보낸 숙소 (새벽 2~6시나 아침에 일어난 곳 기준), 한동안 머문 관광지·식당·카페</li><li>그날 찍은 사진의 위치</li><li>여행을 시작한 때부터 마친 때까지의 트레킹 기록과 직접 저장한 장소</li><li>빠진 곳은 여행 상세의 <b>+ 머문 곳</b>으로 직접 넣고, 담긴 곳을 누르면 지도로 보거나 고칠 수 있습니다.</li></ul>
     <p class="hint">🏠 집 위치: ${homeAt()?'정해짐':'아직 안 정함'} · 이사하면 새 집에서 <b>설정 → 기록 → 집 위치 → ‘지금 위치로’</b>를 다시 눌러 주세요.</p>
     <p class="hint">묻기는 12시간에 한 번까지입니다. 자동으로 묻지 않게 하려면 위의 ‘켜짐’을 눌러 끄세요. 꺼 두어도 ‘직접 여행 시작’으로 직접 시작할 수 있습니다.</p>
     </div><div class="btns end"><button class="btn primary" data-act="close">알겠어요</button></div>`);
@@ -3593,6 +3614,7 @@ function tripAskEnd(t,ap){
 function tripStart(opt={}){
   const now=Date.now();
   const t={id:'v'+uid(),title:opt.title||`여행 ${tYM({start:opt.start||now})}`,titleAuto:!opt.title,start:opt.start||now,end:opt.end||null,stops:[],eps:[],hide:[],abroad:!!(me&&!inKorea(me)),local:!!opt.local};
+  if(opt.auto)t.auto=true;
   S.trips.unshift(t);
   if(!t.end)S.tripOn=t.id;
   save();
@@ -3621,8 +3643,11 @@ function placeAt(p){
   return p.createdAt||0;
 }
 const inTrip=(t,ms)=>ms>=day0(t.start)&&ms<day0(tEnd(t))+DAY;
-const tripPlaces=t=>S.places.filter(p=>p.status!=='wish'&&inTrip(t,placeAt(p))&&!(t.hide||[]).includes('p:'+p.id));
-const tripTracks=t=>(S.tracks||[]).filter(x=>inTrip(t,x.start)&&!(t.hide||[]).includes('t:'+x.id));
+// 저장 시각을 아는 것은 여행 시작~마친 시각 안에 있을 때만 담음 (날짜만 있는 것은 날짜로)
+const inTripAt=(t,ms)=>ms>=t.start-60000&&ms<=tEnd(t)+60000;
+const placeExact=p=>!p.visited||(p.createdAt&&dayKey(p.createdAt)===p.visited);
+const tripPlaces=t=>S.places.filter(p=>p.status!=='wish'&&(placeExact(p)?inTripAt(t,placeAt(p)):inTrip(t,placeAt(p)))&&!(t.hide||[]).includes('p:'+p.id));
+const tripTracks=t=>(S.tracks||[]).filter(x=>inTripAt(t,x.start)&&!(t.hide||[]).includes('t:'+x.id));
 function tripItems(t){
   const ps=tripPlaces(t);
   const stops=t.stops.filter(s=>!ps.some(p=>normN(p.name)===normN(s.name)&&dist(p,s)<200));   // 내 장소로 옮긴 곳은 한 번만
@@ -3702,8 +3727,8 @@ function openTrip(id,keepDay,restoring){
     if(i.k==='night'){return `<div class="ti tnight" data-kd="hotel"><span class="ti-ic">🌙</span><span class="ti-b"><b>${esc(i.h.name)}</b><small>이 날 숙소 · ${i.n}박째</small></span></div>`}
     if(i.k==='stop'&&i.s.pending){const [ic,lb]=KIND[i.s.kind]||KIND.etc;return `<div class="ti tpend"><span class="ti-ic">${ic}</span><span class="ti-b"><b>${esc(i.s.name)}</b><small>${hm(i.at)} · ${lb} · 휴게소·주유소 근처 · 들르셨나요?</small></span>
       <span class="ti-a"><button class="btn small" data-tact="stopok" data-id="${esc(i.s.id)}">담기</button><button class="btn small" data-tact="stopdel" data-id="${esc(i.s.id)}">빼기</button></span></div>`}
-    if(i.k==='stop'){const [ic,lb]=KIND[i.s.kind]||KIND.etc, nt=i.s.kind==='hotel'?nightsTxt(NT.runs['s:'+i.s.id]):'';return `<div class="ti" data-kd="${esc(i.s.kind||'etc')}"><span class="ti-ic">${ic}</span>${NAT?`<button class="ti-b" data-tact="sph" data-k="s" data-id="${esc(i.s.id)}">`:'<span class="ti-b">'}<b>${esc(i.s.name)}${NAT?` <span class="ph-cam" data-phc="s:${esc(i.s.id)}">${phMark('s:'+i.s.id,t)}</span>`:''}</b><small>${hm(i.at)} · ${lb}${nt?' · '+nt:''} · 자동${i.s.src==='photo'?' (사진)':i.s.src==='stay'?' (머문 곳)':''}</small>${NAT?'</button>':'</span>'}
-      <span class="ti-a">${i.s.kind==='hotel'?`<button class="btn small" data-book="hotel" data-q="${esc(i.s.name+' '+(tripCity(t)||''))}">예약</button>`:''}<button class="btn small" data-tact="stop2place" data-id="${esc(i.s.id)}">내 장소로</button><button class="xbtn" data-tact="stopdel" data-id="${esc(i.s.id)}" aria-label="빼기">×</button></span></div>${phBox('s',i.s.id)}`}
+    if(i.k==='stop'){const [ic,lb]=KIND[i.s.kind]||KIND.etc, nt=i.s.kind==='hotel'?nightsTxt(NT.runs['s:'+i.s.id]):'';return `<div class="ti" data-kd="${esc(i.s.kind||'etc')}"><span class="ti-ic">${ic}</span><button class="ti-b" data-tact="sview" data-id="${esc(i.s.id)}"><b>${esc(i.s.name)}</b><small>${hm(i.at)} · ${lb}${nt?' · '+nt:''} · ${stopSrc(i.s)}</small></button>
+      <span class="ti-a">${NAT?`<button class="xbtn ph-pb" data-tact="sph" data-k="s" data-id="${esc(i.s.id)}" data-phc="s:${esc(i.s.id)}" aria-label="그때 찍은 사진"${phMark('s:'+i.s.id,t)?'':' hidden'}>${phMark('s:'+i.s.id,t)}</button>`:''}${i.s.kind==='hotel'?`<button class="btn small" data-book="hotel" data-q="${esc(i.s.name+' '+(tripCity(t)||''))}">예약</button>`:''}<button class="btn small" data-tact="stop2place" data-id="${esc(i.s.id)}">내 장소로</button><button class="xbtn" data-tact="stopdel" data-id="${esc(i.s.id)}" aria-label="빼기">×</button></span></div>${phBox('s',i.s.id)}`}
     if(i.k==='place'){const c=cat(i.p.cat);return `<div class="ti" data-kd="${placeKind(i.p)}"><span class="ti-ic">${esc(c.emoji)}</span><button class="ti-b" data-tact="popen" data-id="${esc(i.p.id)}"><b>${esc(i.p.name)}</b><small>${i.p.visited&&dayKey(i.p.createdAt||0)!==i.p.visited?'':hm(i.at)+' · '}${esc(c.name)}${NT.runs['p:'+i.p.id]?' · '+nightsTxt(NT.runs['p:'+i.p.id]):''} · 내 장소</small></button>
       <span class="ti-a">${(isLodge(i.p)||NT.runs['p:'+i.p.id])?`<button class="btn small" data-book="hotel" data-q="${esc(i.p.name+' '+(lodgeCity(i.p)||tripCity(t)||''))}">예약</button>`:''}${NAT?`<button class="xbtn ph-pb" data-tact="sph" data-k="p" data-id="${esc(i.p.id)}" data-at="${i.at||0}" data-phc="p:${esc(i.p.id)}" aria-label="그때 찍은 사진"${phMark('p:'+i.p.id,t)?'':' hidden'}>${phMark('p:'+i.p.id,t)}</button>`:''}<button class="xbtn" data-tact="hide" data-id="p:${esc(i.p.id)}" aria-label="이 여행에서 빼기">×</button></span></div>${phBox('p',i.p.id)}`}
     if(i.k==='track'){const x=i.x;return `<div class="ti"><span class="ti-ic">${{walk:'🚶',run:'🏃',trek:'🥾',bike:'🚴'}[x.type]||'📈'}</span><button class="ti-b" data-tact="topen" data-id="${esc(x.id)}"><b>${esc(RTYPES[x.type]||'기록')} ${fmtKm(x.dist)}km</b><small>${hm(i.at)} · ${durShort(x.dur)}${x.type!=='bike'?' · '+stepTxt(x)+'걸음':''}</small></button>
@@ -3726,7 +3751,7 @@ function openTrip(id,keepDay,restoring){
     <div class="rec-sum four"><div><b>${st.days}</b><span>일</span></div><div><b>${st.spots}</b><span>장소</span></div><div><b>${fmtKm(st.km).replace(/\.\d+$/,m=>m.slice(0,2))}</b><span>걸은 km</span></div><div><b>${st.steps>=10000?Math.round(st.steps/1000)+'천':st.steps.toLocaleString()}</b><span>걸음</span></div></div>
     <div id="trkMap" class="trk-big trk-sheet"></div>
     <div class="chips trip-days"><button class="chip" data-tday="0" aria-pressed="${!tripDay}">전체</button>${days.map(d=>`<button class="chip" data-tday="${d}" aria-pressed="${tripDay===d}">Day ${d} <small>${md(t.start+(d-1)*DAY)}</small></button>`).join('')}</div>
-    <div class="btns"><button class="btn soft" data-tact="epnew" data-id="${esc(t.id)}">+ 에피소드</button><button class="btn" data-tact="phfind" data-id="${esc(t.id)}">사진에서 장소 찾기</button></div>
+    <div class="btns"><button class="btn soft" data-tact="stopnew" data-id="${esc(t.id)}">+ 머문 곳</button><button class="btn soft" data-tact="epnew" data-id="${esc(t.id)}">+ 에피소드</button><button class="btn" data-tact="phfind" data-id="${esc(t.id)}">사진에서 장소 찾기</button></div>
     ${bookRow(tripCity(t))}
     <div class="trip-tl">${Object.keys(byDay).length?Object.keys(byDay).sort((a,b)=>a-b).map(d=>`<h3 class="grp"><span class="gname">Day ${d}</span><span>${md(t.start+(d-1)*DAY)}</span></h3>${byDay[d].map(rowOf).join('')}`).join(''):'<p class="hint">이 날짜에는 아직 담긴 것이 없습니다.</p>'}</div>
     ${goneHTML(t)}
@@ -3758,10 +3783,70 @@ async function drawTripMap(t,items,tok){
   trkMap=makeAnyMap($('#trkMap'),{lat:c.lat,lng:c.lng,z:13});trkMap.base(baseKey());keepSheetTop(null,tripScrollTo);
   trks.forEach(r=>r.segs.forEach(s=>{if(s.length>1)trkMap.line(thin(s,300).map(q=>[q[0],q[1]]),TCOL[r.type]||'#6FB6F5',4)}));
   items.forEach(i=>{
-    if(i.k==='stop')trkMap.pin(i.s.lat,i.s.lng,`<div class="tpin">${(KIND[i.s.kind]||KIND.etc)[0]}</div>`,{size:[28,28],anchor:[14,14],z:500,title:i.s.name});
+    if(i.k==='stop')trkMap.pin(i.s.lat,i.s.lng,`<div class="tpin">${(KIND[i.s.kind]||KIND.etc)[0]}</div>`,{size:[28,28],anchor:[14,14],z:500,title:i.s.name,onClick:()=>{const sn=tripSnap(t);openStopView(t,i.s.id);sheetRet=sn}});
     if(i.k==='place')trkMap.pin(i.p.lat,i.p.lng,`<div class="tpin mine">${esc(cat(i.p.cat).emoji)}</div>`,{size:[28,28],anchor:[14,14],z:600,title:i.p.name,onClick:()=>{const sn=tripSnap(t);openDetail(i.p.id);sheetRet=sn}});
   });
   if(pts.length>1)trkMap.fit(pts,16,30);else if(pts.length)trkMap.setView(pts[0][0],pts[0][1],15);
+}
+
+/* 머문 곳 보기·직접 추가·고치기 */
+const stopSrc=s=>s.src==='manual'?'직접 추가':'자동'+(s.src==='photo'?' (사진)':s.src==='stay'?' (머문 곳)':s.src==='night'?' (밤 숙소)':'')+(s.edited?' · 고침':'');
+function backToTrip(t){const r=sheetRet;sheetRet=null;if(r&&tripById(r.id))tripRestore(r);else if(t)openTrip(t.id,true);else closeSheet()}
+function openStopView(t,sid){
+  const s=t.stops.find(x=>x.id===sid);if(!s)return;
+  const [ic,lb]=KIND[s.kind]||KIND.etc, d=me?fmtD(dist(me,s)):null;
+  curTrip=t.id;
+  sheet(`<div class="d-head"><span class="em big">${ic}</span><div style="flex:1;min-width:0"><h2 class="nm">${esc(s.name)}</h2>
+    <div class="meta"><span>${lb}</span><span>${md(s.at)} ${hm(s.at)}</span><span class="tag">${stopSrc(s)}</span>${d?`<span class="tag">여기서 ${d}</span>`:''}</div></div></div>
+    <div id="trkMap" class="trk-big trk-sheet"></div>
+    <div class="btns"><button class="btn soft" data-tact="stopedit" data-id="${esc(s.id)}">✎ 고치기</button><button class="btn" data-tact="stop2place" data-id="${esc(s.id)}">내 장소로</button></div>
+    <div class="btns wrap">${appLinks({name:s.name,lat:s.lat,lng:s.lng,region:inKorea(s)?'국내':'해외'})}</div>
+    <div class="btns end"><button class="btn danger" data-tact="stopdel" data-id="${esc(s.id)}">이 여행에서 빼기</button><button class="btn" data-tact="stopback">뒤로</button></div>`);
+  setTimeout(()=>{if(!$('#trkMap'))return;trkMap=makeAnyMap($('#trkMap'),{lat:s.lat,lng:s.lng,z:16});trkMap.base(baseKey());
+    trkMap.pin(s.lat,s.lng,`<div class="tpin">${ic}</div>`,{size:[28,28],anchor:[14,14],z:500,title:s.name});trkMap.setView(s.lat,s.lng,16)},60);
+}
+let stDraft=null, stRes=[];
+const kindFromCat=c=>{c=String(c||'');return /숙박|호텔|모텔|게스트|펜션|리조트|민박|hotel|lodging|hostel/i.test(c)?'hotel':/카페|커피|베이커리|디저트|cafe|coffee|bakery/i.test(c)?'cafe':/음식|식당|술집|맛집|restaurant|food|bar/i.test(c)?'food':/관광|명소|공원|박물관|미술관|해수욕장|attraction|museum|park|beach/i.test(c)?'sight':''};
+function openStopEdit(t,sid){
+  const s=sid&&t.stops.find(x=>x.id===sid);
+  const defAt=s?s.at:(tripDay&&(t.end||tripDay!==dayNo(t,Date.now()))?day0(t.start)+(tripDay-1)*DAY+12*3600000:Math.min(Date.now(),tEnd(t)));
+  stDraft=s?{...s}:{id:uid(),name:'',kind:'food',lat:null,lng:null,at:defAt,src:'manual'};stDraft._tid=t.id;stDraft._new=!s;stRes=[];
+  curTrip=t.id;
+  sheet(`<h2 class="sh-title">${s?'머문 곳 고치기':'머문 곳 추가'}</h2>
+    <p class="hint" style="margin-top:-6px">${esc(t.title)}</p>
+    <label>장소 찾기<span class="st-row"><input id="st-q" placeholder="상호나 주소 (예: 여수 풍년마차)" value=""><button class="btn small" data-tact="stfind">찾기</button><button class="btn small" data-tact="sthere">지금 위치</button></span></label>
+    <div id="st-res"></div>
+    <div id="trkMap" class="trk-big trk-sheet"${stDraft.lat==null?' hidden':''}></div>
+    <label>이름<input id="st-name" value="${esc(stDraft.name)}" placeholder="장소 이름"></label>
+    <label>종류<select id="st-kind">${['food','cafe','sight','hotel','etc'].map(k=>`<option value="${k}"${stDraft.kind===k?' selected':''}>${KIND[k][0]} ${KIND[k][1]}</option>`).join('')}</select></label>
+    <label>언제<input id="st-at" type="datetime-local" value="${toLocalInput(stDraft.at)}"></label>
+    <div class="btns end"><button class="btn" data-tact="stcancel">취소</button><button class="btn primary" data-tact="stsave">저장</button></div>`);
+  stDrawMap();
+}
+function stDrawMap(){
+  const el=$('#trkMap');if(!el||!stDraft||stDraft.lat==null)return;el.hidden=false;
+  if(trkMap){trkMap.destroy();trkMap=null}
+  setTimeout(()=>{if(!$('#trkMap')||!stDraft)return;trkMap=makeAnyMap($('#trkMap'),{lat:stDraft.lat,lng:stDraft.lng,z:16});trkMap.base(baseKey());
+    trkMap.pin(stDraft.lat,stDraft.lng,`<div class="tpin">${(KIND[stDraft.kind]||KIND.etc)[0]}</div>`,{size:[28,28],anchor:[14,14],z:500});trkMap.setView(stDraft.lat,stDraft.lng,16)},40);
+}
+function stShowRes(list,note){
+  stRes=list;const box=$('#st-res');if(!box)return;
+  box.innerHTML=(note?`<p class="hint">${note}</p>`:'')+(list.length?`<div class="res">${list.slice(0,10).map((r,i)=>`<button class="res-i" data-tact="stpick" data-sri="${i}"><b>${esc(r.name||r.address||'')}</b>${r.address&&r.name?`<span>${esc(r.address)}</span>`:''}${r.category||r.kind?`<small>${esc(r.category||(KIND[r.kind]||KIND.etc)[1])}${r.d!=null?' · '+fmtD(r.d):''}</small>`:''}</button>`).join('')}</div>`:'<p class="hint">찾지 못했습니다. 지역 이름을 붙여 다시 찾아보세요.</p>');
+}
+async function stFind(){
+  const q=($('#st-q')||{}).value;if(!q||!q.trim())return;
+  $('#st-res').innerHTML='<p class="hint">찾는 중…</p>';
+  try{
+    let r=[];
+    if(/[가-힣]/.test(q)&&S.settings.kakaoKey){try{r=await searchKakao(q.trim())}catch(e){r=[]}}
+    if(!r.length)r=await searchWorld(q.trim());
+    stShowRes(r.filter(x=>isFinite(x.lat)&&isFinite(x.lng)));
+  }catch(e){$('#st-res').innerHTML='<p class="hint">검색하지 못했습니다. 인터넷 연결을 확인하세요.</p>'}
+}
+async function stHere(){
+  $('#st-res').innerHTML='<p class="hint">지금 위치 주변을 찾는 중…</p>';
+  try{const m=await locate();const l=await tripNearby(m,150);stShowRes(l.filter(x=>x.kind!=='rest'),l.length?'가까운 순서입니다.':'')}
+  catch(e){$('#st-res').innerHTML='<p class="hint">위치를 찾지 못했습니다.</p>'}
 }
 
 /* 에피소드 쓰기·고치기 (사진 3장까지) */
@@ -3871,6 +3956,7 @@ function openTripEdit(t){
 }
 
 /* 버튼 처리 */
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='st-q'){e.preventDefault();stFind()}});
 async function tripAct(e){
   const dv=e.target.closest('[data-tday]');if(dv&&curTrip){tripDay=+dv.dataset.tday;openTrip(curTrip,true);return}
   const b=e.target.closest('[data-tact]');if(!b)return;
@@ -3909,7 +3995,7 @@ async function tripAct(e){
   else if(a==='stopok'&&t){const s=t.stops.find(x=>x.id===id);if(s){delete s.pending;save();openTrip(t.id,true)}}
   else if(a==='stopdel'&&t){const st=t.stops.find(s=>s.id===id);if(!st)return;
     if(!confirm(`‘${st.name}’을(를) 이 여행에서 뺄까요?\n뺀 곳은 여행 상세 맨 아래 ‘이 여행에서 뺀 곳’에서 다시 넣을 수 있습니다.`))return;
-    t.stops=t.stops.filter(s=>s.id!==id);t.gone=t.gone||[];t.gone.push(st);save();openTrip(t.id,true)}
+    t.stops=t.stops.filter(s=>s.id!==id);t.gone=t.gone||[];t.gone.push(st);save();backToTrip(t)}
   else if(a==='ungone'&&t){const st=(t.gone||[]).find(s=>s.id===id);if(st){t.gone=t.gone.filter(s=>s.id!==id);t.stops.push(st);save();toast(`‘${st.name}’을(를) 다시 넣었습니다.`);openTrip(t.id,true)}}
   else if(a==='unhide'&&t){t.hide=(t.hide||[]).filter(x=>x!==id);save();toast('다시 넣었습니다.');openTrip(t.id,true)}
   else if(a==='hide'&&t){const p=id.startsWith('p:')&&S.places.find(x=>'p:'+x.id===id), nm=p?p.name:'이 기록';
@@ -3921,6 +4007,35 @@ async function tripAct(e){
     openForm(null,{name:s.name,lat:s.lat,lng:s.lng,address:'',region:inKorea(s)?'국내':'해외',status:'visited',visited:dayKey(s.at),cat:S.cats.find(c=>c.id===ci)?ci:'etc'});
     reverse(s.lat,s.lng).then(r=>{if(r&&r.address&&draft&&draft.name===s.name&&$('#f-addr')&&!$('#f-addr').value){$('#f-addr').value=r.address;draft.address=r.address}}).catch(()=>{})}
   else if(a==='popen'){const sn=t&&tripSnap(t);openDetail(id);sheetRet=sn}
+  else if(a==='sview'&&t){const sn=tripSnap(t);openStopView(t,id);sheetRet=sn}
+  else if(a==='stopback'){backToTrip(t)}
+  else if(a==='stopnew'&&t){sheetRet=tripSnap(t);openStopEdit(t,null)}
+  else if(a==='stopedit'&&t){openStopEdit(t,id)}
+  else if(a==='stfind'){stFind()}
+  else if(a==='sthere'){stHere()}
+  else if(a==='stpick'&&stDraft){const r=stRes[+b.dataset.sri];if(!r)return;
+    stDraft.lat=r.lat;stDraft.lng=r.lng;stDraft.gid=r.gid||null;
+    const nm=r.name||r.address||'';if(nm)$('#st-name').value=nm;
+    const k=r.kind||kindFromCat(r.category);if(k&&KIND[k])$('#st-kind').value=k;
+    stDraft.kind=$('#st-kind').value;$('#st-res').innerHTML='';stDrawMap()}
+  else if(a==='stcancel'){const tt=stDraft&&tripById(stDraft._tid);stDraft=null;backToTrip(tt)}
+  else if(a==='stsave'&&stDraft){
+    const tt=tripById(stDraft._tid);if(!tt)return;
+    const name=$('#st-name').value.trim();if(!name){toast('이름을 넣으세요.');return}
+    if(stDraft.lat==null){toast('장소 찾기로 위치를 먼저 고르세요.');return}
+    const v=$('#st-at').value, at=v?new Date(v).getTime():Date.now(), kind=$('#st-kind').value;
+    let s=tt.stops.find(x=>x.id===stDraft.id);
+    if(!s){s={id:stDraft.id,src:'manual'};tt.stops.push(s)}
+    else if(s.src!=='manual')s.edited=true;
+    Object.assign(s,{name,kind,lat:stDraft.lat,lng:stDraft.lng,at});
+    if(stDraft.gid!==undefined)s.gid=stDraft.gid;
+    delete s.pending;
+    if(kind==='hotel'){s.nights=s.nights&&s.nights.length?s.nights:[nightKey(at)]}else delete s.nights;
+    tripCountryOf(tt,s);tt.stops.sort((x,y)=>x.at-y.at);save();
+    if(!inTripAt(tt,at)&&!inTrip(tt,at))toast('여행 기간 밖의 시각이라 목록에 보이지 않습니다. 기간이나 시각을 고치세요.');
+    else toast(stDraft._new?`‘${name}’을(를) 담았습니다.`:'고쳤습니다.');
+    stDraft=null;backToTrip(tt);
+  }
   else if(a==='topen'){openTrack(id)}
   else if(a==='epnew'&&t)openEp(t.id);
   else if(a==='epedit'&&curTrip)openEp(curTrip,id);
@@ -4097,10 +4212,10 @@ async function recSaveTrack(tr){
 function natTripSync(force){
   if(!NAT)return;
   try{
-    const t=tripNow(), ask=S.settings.tripAsk!==false, askLocal=S.settings.tripAskLocal!==false;
-    const key=JSON.stringify([t&&t.id,!!(t&&t.abroad),ask,askLocal]);
+    const t=tripNow(), ask=S.settings.tripAsk!==false, askLocal=S.settings.tripAskLocal!==false, autoStart=S.settings.tripStart!=='ask';
+    const key=JSON.stringify([t&&t.id,!!(t&&t.abroad),ask,askLocal,autoStart]);
     if(!force&&key===natTripSent)return;natTripSent=key;
-    NAT.call('setAirports',{list:AIRPORTS,ask,askLocal,tripOn:!!t,abroad:!!(t&&t.abroad)}).then(r=>{NT.geo=!!(r&&r.geofence)}).catch(()=>{});
+    NAT.call('setAirports',{list:AIRPORTS,ask,askLocal,autoStart,tripOn:!!t,abroad:!!(t&&t.abroad)}).then(r=>{NT.geo=!!(r&&r.geofence)}).catch(()=>{});
     if(t)NAT.call('tripStart').then(()=>{NT.live=true;tripDrain()}).catch(()=>{NT.live=false});
     else{NT.live=false;NAT.call('tripStop').catch(()=>{})}
   }catch(e){}
@@ -4216,9 +4331,9 @@ function natTripQ(){
     if(!q.length)return;
     const msg=[];
     for(const e of q){
-      if(e.a==='start'||e.a==='startlocal'){
+      if(e.a==='start'||e.a==='startlocal'||e.a==='autostart'){
         if(tripNow())continue;
-        const n=tripStart({start:e.t,local:e.a==='startlocal'});msg.push(`‘${n.title}’ 여행을 시작했습니다`);
+        const n=tripStart({start:e.t,local:e.a==='startlocal',auto:e.a==='autostart'});msg.push(`‘${n.title}’ 여행을 시작했습니다`);
       }else if(e.a==='end'){
         const t=tripNow();if(!t)continue;
         NT.live=true;await tripDrain();

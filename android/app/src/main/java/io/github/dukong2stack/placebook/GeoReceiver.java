@@ -59,11 +59,82 @@ public class GeoReceiver extends BroadcastReceiver {
         SharedPreferences sp = Store.p(c);
         boolean on = sp.getBoolean("tripOn", false), abroad = sp.getBoolean("tripAbroad", false);
         long now = System.currentTimeMillis();
+        boolean auto = sp.getBoolean("tripAuto", true) && TrackService.hasFine(c);
+        // 공항에서 자동으로 시작했는데 하루가 넘도록 해외에 안 간 여행(국내선·배웅 등)은 조용히 정리하고 새로 판단
+        if (on && !abroad && sp.getBoolean("tripAutoOn", false) && now - sp.getLong("tripOnAt", now) > 24 * 3600_000L) {
+            Store.tripQ(c, "end", now);
+            sp.edit().putBoolean("tripOn", false).putBoolean("tripAbroad", false).putBoolean("tripAutoOn", false).commit();
+            Diag.log(c, "공항 자동 시작 후 하루 넘게 국내 → 그 여행 정리");
+            on = false;
+        }
         String why = !sp.getBoolean("tripAsk", true) ? "묻기 꺼짐" : now - sp.getLong("askAt", 0) < 6 * 3600_000L ? "6시간 안에 이미 물음" : on && !abroad ? "출국 전(여행 이미 시작)" : "";
         Diag.log(c, "공항 도착 감지: " + name + (tr == Geofence.GEOFENCE_TRANSITION_DWELL ? " (3분 머묾)" : "") + " · 여행 " + (on ? (abroad ? "중(해외 다녀옴)" : "중") : "아님") + (why.isEmpty() ? " → 알림 보냄" : " → 안 물음: " + why));
         if (!why.isEmpty()) return;
         sp.edit().putLong("askAt", now).apply();
+        if (!on && auto) { autoStart(c, name); return; }
+        if (on && abroad && TrackService.hasFine(c)) { autoEnd(c, name); return; }   // 해외 다녀와 한국 공항 도착 → 묻지 않고 마침
         ask(c, name, on);
+    }
+
+    /** 해외여행: 묻지 않고 바로 시작 (설정 '해외여행 시작 방식 = 바로 기록') */
+    static void autoStart(Context c, String name) {
+        Intent i = new Intent(c, TrackService.class).setAction(TrackService.A_TRIP_START)
+            .putExtra("w", true).putExtra("auto", true).putExtra("name", name);
+        try {
+            androidx.core.content.ContextCompat.startForegroundService(c, i);
+            Diag.log(c, "공항 도착 → 여행 기록 바로 시작");
+        } catch (Exception e) {
+            Diag.log(c, "바로 시작 실패 → 묻기 알림: " + e.getClass().getSimpleName());
+            ask(c, name, false);
+        }
+    }
+
+    /** 귀국: 묻지 않고 마침 */
+    static void autoEnd(Context c, String name) {
+        Intent i = new Intent(c, TrackService.class).setAction(TrackService.A_TRIP_STOP)
+            .putExtra("w", true).putExtra("auto", true).putExtra("name", name);
+        try {
+            androidx.core.content.ContextCompat.startForegroundService(c, i);
+            Diag.log(c, "귀국 공항 도착 → 여행 기록 바로 마침");
+        } catch (Exception e) {
+            Diag.log(c, "바로 마치기 실패 → 묻기 알림: " + e.getClass().getSimpleName());
+            ask(c, name, true);
+        }
+    }
+
+    /** 마쳤다는 알림 */
+    static void endNotice(Context c, String name) {
+        Store.channels(c);
+        String text = "여행 기록을 마쳤습니다. 앱을 열면 기록 탭에서 날짜별로 볼 수 있습니다.";
+        NotificationCompat.Builder b = new NotificationCompat.Builder(c, Store.CH_TRIP)
+            .setSmallIcon(R.drawable.ic_stat_pb)
+            .setColor(0xFF1E63B8)
+            .setContentTitle("🇰🇷 " + (name == null ? "한국" : name) + " 도착")
+            .setContentText(text)
+            .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
+            .setAutoCancel(true)
+            .setContentIntent(Store.openApp(c, "open:trip", 310));
+        try {
+            NotificationManagerCompat.from(c).notify(Store.N_ASK, b.build());
+        } catch (SecurityException ignored) {}
+    }
+
+    /** 바로 시작했다는 조용한 알림 + 취소 버튼 */
+    static void autoNotice(Context c, String name) {
+        Store.channels(c);
+        String text = "여행 기록을 바로 시작했습니다. 여행이 아니면 '취소'를 누르세요.";
+        NotificationCompat.Builder b = new NotificationCompat.Builder(c, Store.CH_TRIP)
+            .setSmallIcon(R.drawable.ic_stat_pb)
+            .setColor(0xFF1E63B8)
+            .setContentTitle("✈️ " + (name == null ? "공항" : name))
+            .setContentText(text)
+            .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
+            .setAutoCancel(true)
+            .setContentIntent(Store.openApp(c, "open:trip", 309))
+            .addAction(0, "취소", Store.tripPI(c, false, false, 308));
+        try {
+            NotificationManagerCompat.from(c).notify(Store.N_ASK, b.build());
+        } catch (SecurityException ignored) {}
     }
 
     /** 국내 여행 시작·종료 묻기 알림 (집 위치 기준) */

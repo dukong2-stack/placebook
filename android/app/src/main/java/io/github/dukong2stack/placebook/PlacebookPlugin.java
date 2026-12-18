@@ -293,6 +293,7 @@ public class PlacebookPlugin extends Plugin {
         ed.putString("airports", list.toString());
         ed.putBoolean("tripAsk", call.getBoolean("ask", true));
         ed.putBoolean("tripAskLocal", call.getBoolean("askLocal", true));
+        ed.putBoolean("tripAuto", call.getBoolean("autoStart", true));
         boolean on = call.getBoolean("tripOn", false);
         // 해외 다녀옴: 웹앱이 아는 것 + 서비스가 앱 없이 알아낸 것 (여행이 끝나면 지움)
         boolean abroad = on && (call.getBoolean("abroad", false) || Store.p(getContext()).getBoolean("tripAbroad", false));
