@@ -305,6 +305,7 @@ html[data-theme="dark"] .shi{color:#6FB6F5}
 .trk-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .trk-head .btn{flex:none}
 .trk-sheet{height:min(260px,36vh);margin-top:10px}
+.trk-big.d-map{height:min(190px,28vh);margin-top:14px}
 .st-row{display:flex;gap:6px;align-items:center}.st-row input{flex:1;min-width:0}.st-row .btn{flex:none}
 #recList [data-trk],#tripPane [data-trip]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .np-list{display:grid;gap:2px;margin:12px 0 4px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
@@ -2329,13 +2330,10 @@ function reviewLinks(p){
   const gq=p.region==='해외'?encodeURIComponent(p.address?(p.name+' '+p.address):(p.name+' '+p.lat+','+p.lng)):q;
   const out=[];
   if(p.region!=='해외'){
-    // 네이버는 플레이스 번호 없이는 리뷰 화면으로 바로 갈 수 없어서, '상호 지역 리뷰'로 검색 (방문자·블로그 리뷰가 나옴)
-    out.push(`<a class="btn" href="https://m.search.naver.com/search.naver?query=${encodeURIComponent(decodeURIComponent(q)+' 리뷰')}" target="_blank" rel="noopener">네이버 리뷰</a>`);
+    out.push(`<a class="btn" href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener">네이버 리뷰</a>`);
     out.push(`<a class="btn" href="${p.kakaoUrl?esc(p.kakaoUrl)+'#comment':'https://map.kakao.com/link/search/'+q}" target="_blank" rel="noopener">카카오 리뷰</a>`);
   }
-  // 구글 장소 번호를 알면 리뷰 목록 화면으로 바로, 모르면 구글 검색(오른쪽 장소 카드에 리뷰)
-  const gid=p.ext&&p.ext.gId;
-  out.push(`<a class="btn" href="${gid?'https://search.google.com/local/reviews?placeid='+encodeURIComponent(gid):'https://www.google.com/search?q='+encodeURIComponent(decodeURIComponent(gq)+' 리뷰')}" target="_blank" rel="noopener">구글 리뷰</a>`);
+  out.push(`<a class="btn" href="https://www.google.com/maps/search/?api=1&query=${gq}" target="_blank" rel="noopener">구글 리뷰</a>`);
   return out.join('');
 }
 async function sharePlace(p,withMemo){
@@ -2372,6 +2370,7 @@ function openDetail(id){
     ${(p.photos&&p.photos.length)?`<div class="phs">${p.photos.map(id=>`<button class="pht" data-view="${esc(id)}" aria-label="사진 크게 보기"><img data-ph="${esc(id)}" alt=""></button>`).join('')}</div>`:''}
     ${p.memo?`<div class="memo-box">${esc(p.memo).replace(/\n/g,'<br>')}</div>`:''}
     ${tagsOf(p).length?`<div class="d-tags">${tagsHTML(p,true)}</div><p class="hint">키워드를 누르면 같은 키워드의 장소를 모아 봅니다.</p>`:''}
+    ${isFinite(p.lat)&&isFinite(p.lng)?'<div id="trkMap" class="trk-big d-map" role="button" aria-label="지도 탭에서 크게 보기"></div>':''}
     <h3>평점·방문자 리뷰</h3>
     <div class="grow">
       <span class="gbig"><i class="rl rl-g">G</i> 구글 평점 <b>${gRate(e)?esc(gRate(e)):'–'}</b>${e.gCount?` <small>리뷰 ${Number(e.gCount).toLocaleString()}개</small>`:''}</span>
@@ -2379,12 +2378,19 @@ function openDetail(id){
     </div>
     ${e.gAt?`<p class="hint" style="margin-top:4px">${esc(e.gAt)} 기준</p>`:(!S.settings.googleKey?'<p class="hint" style="margin-top:4px">설정에 구글 지도 API 키를 넣으면 구글 평점을 자동으로 가져옵니다.</p>':'')}
     <div class="apps a3" style="margin-top:8px">${reviewLinks(p)}</div>
-    <p class="hint">카카오는 리뷰 화면이 바로 열립니다. 네이버는 ‘상호 리뷰’ 검색(방문자·블로그 리뷰)이 열리고, 구글은 평점을 가져온 장소면 리뷰 목록이, 아니면 구글 검색이 열립니다.</p>
+    <p class="hint">버튼을 누르면 각 지도 앱의 방문자 리뷰 화면이 열립니다.</p>
     <h3>길안내</h3>
     <div class="apps a3">${appLinks(p)}</div>
     ${(p.region==='해외'||!inKorea(p))?'<p class="hint">구글 내비·도보는 누르면 바로 안내가 시작되고, 폰이 향한 방향대로 지도가 돌아갑니다. 북쪽이 위로 고정돼 보이면 구글 지도 화면 오른쪽의 나침반을 한 번 누르세요.</p>':''}
     <div class="btns end"><button class="btn danger" data-act="del">삭제</button><button class="btn primary" data-act="edit">수정</button></div>
   `);
+  // 상세 작은 지도: 이 장소 핀 (누르면 지도 탭에서 크게)
+  if($('#trkMap'))setTimeout(()=>{if(cur!==id||!$('#trkMap')||trkMap)return;
+    trkMap=makeAnyMap($('#trkMap'),{lat:p.lat,lng:p.lng,z:16});trkMap.base(baseKey());
+    trkMap.pin(p.lat,p.lng,`<div class="tpin mine">${esc(c.emoji)}</div>`,{size:[28,28],anchor:[14,14],z:500,title:p.name});
+    trkMap.setView(p.lat,p.lng,16);
+    trkMap.onTap(()=>{const q=S.places.find(x=>x.id===id);if(q){closeSheet();go(0);setTimeout(()=>focusPlaces([q]),340)}});
+  },60);
 }
 
 /* ---------- 외부 연동: 카카오 ---------- */
