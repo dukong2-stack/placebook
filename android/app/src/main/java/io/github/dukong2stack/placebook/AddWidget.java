@@ -7,7 +7,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.widget.RemoteViews;
 
-/** 1×1 여기 저장 위젯: 지금 있는 곳의 상호·거리 + ↻ + ＋ 저장 (상호 찾기는 Here, 여행·지금 여기 위젯과 같은 결과를 씀) */
+/** 2×1 장소 추가 위젯: 지금 있는 곳의 상호·거리 + ↻ + ＋ 저장 (상호 찾기는 Here, 여행·지금 여기 위젯과 같은 결과를 씀) */
 public class AddWidget extends AppWidgetProvider {
 
     @Override
@@ -25,7 +25,7 @@ public class AddWidget extends AppWidgetProvider {
             RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_add);
             Store.widgetBg(c, v, R.drawable.w_bg, null, new int[] { R.id.w_adist });
             String dist = sp.getString("hDist", "");
-            v.setTextViewText(R.id.w_adist, dist.isEmpty() ? "지금" : dist);
+            v.setTextViewText(R.id.w_adist, dist.isEmpty() ? "지금 여기" : "지금 여기 · " + dist);
             v.setTextViewText(R.id.w_aname, PlaceWidget.hereName(sp).replace("↻를 눌러 찾기", "↻ 눌러 찾기"));
             v.setOnClickPendingIntent(R.id.w_aref, PlaceWidget.refreshIntent(c, 451));
             v.setOnClickPendingIntent(R.id.w_add, PlaceWidget.saveIntent(c, 452));

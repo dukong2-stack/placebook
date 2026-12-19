@@ -100,7 +100,7 @@
 
         <receiver
             android:name=".AddWidget"
-            android:label="마이트립로그 여기 저장"
+            android:label="마이트립로그 장소 추가"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />

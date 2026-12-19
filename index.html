@@ -333,7 +333,9 @@ html[data-theme="dark"] .shi{color:#6FB6F5}
 .dkmap.leaflet-container,.dkmap{background:#121a17}
 #mapRot{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 50%;transition:transform .2s linear}
 #mapRot.off{transition:none}
-#nearRot{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 50%;transition:transform .2s linear}
+#nearRot{position:absolute;left:0;top:0;width:100%;height:100%;transform-origin:50% 50%;transition:transform .2s linear,opacity .25s ease}
+#nearRot.nwait{opacity:0;transition:none}
+#nearRot:not(.nwait){transition:transform .2s linear,opacity .15s ease}
 #nearMap{position:absolute;inset:0}
 .upr{transform:rotate(var(--hd,0deg));transform-origin:17px 41px}
 #needle,#mNeedle{transition:transform .2s linear}
@@ -833,7 +835,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v136 (2026.12.19)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v138 (2026.12.19)</span></div>
             </div>
           </div>
 
@@ -1413,6 +1415,10 @@ const TORD=[0,1,3,2,4], tpos=i=>TORD.indexOf(i);
 {const tr=$('#track'),secs=[...tr.children];if(secs.length===5)TORD.forEach(i=>tr.append(secs[i]));
  const tb=$('#tabs'),bs=TORD.map(i=>tb.querySelector(`[data-tab="${i}"]`));bs.forEach(b=>b&&tb.append(b))}
 let navStack=[];
+// 내 주변 지도는 위치·회전·크기가 자리 잡을 때까지 가렸다가 보여 줌(처음에 번쩍이며 움직이는 모습 대신)
+let nWaitT=0;
+function nHide(){const r=$('#nearRot');if(!r)return;r.classList.add('nwait');clearTimeout(nWaitT);nWaitT=setTimeout(nShow,1200)}
+function nShow(){clearTimeout(nWaitT);const r=$('#nearRot');if(r)r.classList.remove('nwait')}
 function go(i,fromBack){
   sheetRet=null;
   i=Math.max(0,Math.min(4,i));
@@ -1428,9 +1434,17 @@ function go(i,fromBack){
   if(tab===0)setTimeout(()=>map&&map.resize(),320);
   if(tab===2){
     nUserMoved=false;
+    // 다른 탭에서 오면 방향 센서가 꺼져 있어 '북쪽이 위'로 그렸다가 첫 방향이 오는 순간 상자를 키우고 돌리며 번쩍였음
+    //  → 마지막으로 본 방향으로 미리 돌려 두고(바로 실제 방향으로 0.2초 동안 부드럽게 돎), 센서는 바로 켬
+    if(headUp&&heading==null){
+      if(headKeep&&isFinite(headKeep.h)){   // 오래된 값이어도 시작 모양으로만 쓰고 곧 실제 방향으로 돎
+        heading=headKeep.h;lastHd=headKeep.h;rotA=headKeep.a}
+      else nHide();                                    // 기억한 방향이 없을 때(앱을 켜고 처음)만 첫 방향이 올 때까지 잠깐 가림
+    }
+    startHeading(false);
     setTimeout(()=>{snapTo(nSnap,false);initNear();if(nearMap){nearResize();drawNear(true)}startHeading(false);startWatch();updHeadLbl()},320);
     // 탭을 열 때마다 현재 위치를 새로 잡아 가운데에 두고 반경에 맞춤
-    locate().then(async()=>{if(!krMap(me)&&S.settings.googleKey&&!googleOK){try{await loadGoogle()}catch(e){}}ensureNearEngine();nUserMoved=false;drawNear(true)}).catch(()=>{if(!me)locFail()});
+    locate().then(async()=>{if(!krMap(me)&&S.settings.googleKey&&!googleOK){try{await loadGoogle()}catch(e){}}ensureNearEngine();nUserMoved=false;drawNear(true)}).catch(()=>{nShow();if(!me)locFail()});
   }
   if(tab===3)recShow();
   if(typeof R!=='undefined'){recBarUpd();document.body.classList.toggle('recLive',R.on&&tab===3)}
@@ -1646,7 +1660,7 @@ let nearMap=null, nPins=[], nCircle=null, nMeH=null, heading=null, headOn=false;
 // 내 위치가 밀리는 문제가 계속 생김(v104~v121). 지도는 늘 북쪽이 위, 보는 방향은 내 위치의 부채꼴로만 표시.
 const ROT_OK=false;                         // 지도 탭 돌리기만 끔
 let headUp=S.settings.headUp!==false;       // 내 주변: 보는 방향이 위 (기본 켜짐)
-let rotA=0, lastHd=null, nUserMoved=false, nWatch=null;
+let rotA=0, lastHd=null, nUserMoved=false, nWatch=null, headKeep=(()=>{try{return JSON.parse(localStorage.getItem('placebook.hk'))}catch(e){return null}})();
 function makeNearMap(el,o){
   if(naverOK&&krMap(o))return naverMap(el,o);
   if(googleOK)return googleMap(el,o);
@@ -1774,7 +1788,7 @@ function onOrient(e){
   const cones=document.querySelectorAll('.me-cone');
   if(first||!cones.length){if(nMeH)nMeH.html(meHeadHTML());if(meH&&tab===0)meH.html(meHeadHTML())}
   else{const t=`rotate(${Math.round(hd)}deg)`;cones.forEach(c=>{if(c.style.transform!==t)c.style.transform=t})}
-  if(first&&tab===2)layoutRot(true);else applyRot();
+  if(first&&tab===2){layoutRot(true);if($('#nearRot').classList.contains('nwait')){clearTimeout(nWaitT);nWaitT=setTimeout(nShow,400)}}else applyRot();
   if(mHead){if(first)layoutMapRot();else applyMapRot()}
 }
 /* 지도 탭: 나침반을 누르면 보는 방향이 위 (기본은 북쪽이 위, 손으로 끌면 다시 북쪽) */
@@ -1832,6 +1846,7 @@ $('#mCompass').onclick=()=>setMapHead(!mHead);
 function stopHeading(){
   if(!headOn)return;
   removeEventListener('deviceorientationabsolute',onOrient);removeEventListener('deviceorientation',onOrient);
+  if(heading!=null){headKeep={h:heading,a:rotA%360,t:Date.now()};try{localStorage.setItem('placebook.hk',JSON.stringify(headKeep))}catch(e){}}   // 다음에 내 주변을 열 때 처음부터 돌린 모양으로 시작하려고 기억
   headOn=false;heading=null;lastHd=null;
 }
 function startHeading(fromTap){
@@ -2385,7 +2400,7 @@ function backStep(){
   if(tab===4&&curSub){showSub(curSub==='main'?null:'main');return true}
   while(navStack.length&&navStack[navStack.length-1]===tab)navStack.pop();
   if(navStack.length){go(navStack.pop(),true);return true}
-  if(tab!==0){go(0,true);return true}
+  if(tab!==3){go(3,true);return true}
   if(Date.now()-backAt>2000){backAt=Date.now();toast(NAT?'뒤로 버튼을 한 번 더 누르면 앱이 닫힙니다. (기록은 계속됩니다)':'뒤로 버튼을 한 번 더 누르면 앱이 닫힙니다.');return 'root'}
   return false;
 }
@@ -3811,9 +3826,22 @@ async function openHomes(){
   const L=homesAll(),nm=['집','두 번째 집','세 번째 집'];
   const names=await Promise.all(L.map(h=>fetchArea(h).then(a=>a?a.filter(Boolean).join(' '):'').catch(()=>'')));
   sheet(`<h2 class="sh-title">🏠 집 위치</h2>
-    <p class="hint" style="margin-top:-6px">주말부부·본가처럼 자주 자는 집이 여러 곳이면 모두 넣어 두세요(최대 3곳). 어느 집에서 자든 여행으로 보지 않고, 여행 중 아무 집이든 3km 안으로 돌아오면 마칠지 묻습니다.</p>
+    <p class="hint" style="margin-top:-6px">주말부부·본가처럼 자주 자는 집이 여러 곳이면 모두 넣어 두세요(최대 3곳). 그 집에 있을 때 ‘지금 위치’로 넣거나, 주소로 찾아 넣을 수 있습니다. 어느 집에서 자든 여행으로 보지 않고, 여행 중 아무 집이든 3km 안으로 돌아오면 마칠지 묻습니다.</p>
     ${L.length?`<div class="list">${L.map((h,i)=>`<div class="row-item"><span class="ri"><span class="nm">${nm[i]}</span><span class="meta">${esc(names[i]||`${h.lat.toFixed(4)}, ${h.lng.toFixed(4)}`)}</span></span><button class="btn small" data-hl="del" data-i="${i}">빼기</button></div>`).join('')}</div>`:'<p class="empty">아직 정한 집이 없습니다.</p>'}
+    ${L.length<3?`<label style="margin-top:12px">주소로 추가 <small class="hint">(도로명·지번·아파트 이름)</small><span class="st-row"><input id="hl-q" placeholder="예: 미사강변대로 200" enterkeyhint="search"><button class="btn small" data-hl="find">찾기</button></span></label><div id="hl-res"></div>`:''}
     <div class="btns end"><button class="btn" data-act="close">닫기</button>${L.length<3?`<button class="btn primary" data-hl="add">지금 위치를 ${L.length?'집으로 추가':'집으로'}</button>`:''}</div>`);
+  const q=$('#hl-q');if(q)q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();hlFind()}});
+}
+let HLR=[];
+async function hlFind(){
+  const q=(($('#hl-q')||{}).value||'').trim(),box=$('#hl-res');if(!q||!box)return;
+  box.innerHTML='<p class="hint">찾는 중…</p>';
+  try{let r=[];
+    if(/[가-힣]/.test(q)&&S.settings.kakaoKey){try{r=await searchKakao(q)}catch(e){r=[]}}
+    if(!r.length)r=await searchWorld(q);
+    HLR=r.filter(x=>isFinite(x.lat)&&isFinite(x.lng)).slice(0,6);
+    box.innerHTML=HLR.length?`<div class="list">${HLR.map((x,i)=>`<button class="row-item" data-hl="pick" data-i="${i}" style="width:100%;text-align:left"><span class="ri"><span class="nm">${esc(x.name||x.address||'')}</span><span class="meta">${esc(x.address||'')}</span></span></button>`).join('')}</div>`:'<p class="hint">찾은 곳이 없습니다. 주소를 조금 다르게 적어 보세요.</p>';
+  }catch(e){box.innerHTML='<p class="hint">찾지 못했습니다. 인터넷 연결을 확인하세요.</p>'}
 }
 async function home2Ask(force){
   const c=home2Cand();if(!c||sheetOpen)return;
@@ -3832,6 +3860,10 @@ document.addEventListener('click',async e=>{
     else{S.settings.homeNos=(S.settings.homeNos||[]).concat([c]).slice(-10);S.settings.home2Cand=null;S.settings.nightPts=[];save();if(NAT){try{await NAT.call('home2Reject');NT.home2Cand=null}catch(e){}}toast('알겠습니다. 그곳은 다시 묻지 않습니다.')}
     return}
   const h=e.target.closest('[data-hl]');if(!h)return;
+  if(h.dataset.hl==='find'){hlFind();return}
+  if(h.dataset.hl==='pick'){const x=HLR[+h.dataset.i];if(!x)return;const L=homesAll();
+    if(L.some(y=>dist(y,x)<1500)){toast('이미 넣어 둔 집 근처입니다.');return}
+    await homesSave([...L,{lat:+x.lat.toFixed(5),lng:+x.lng.toFixed(5)}]);openHomes();toast('집으로 넣었습니다.');return}
   if(h.dataset.hl==='del'){const L=homesAll();L.splice(+h.dataset.i,1);await homesSave(L);openHomes();return}
   if(h.dataset.hl==='add'){let m;try{m=await locate()}catch(er){locFail();return}
     const L=homesAll();if(L.some(x=>dist(x,m)<1500)){toast('이미 넣어 둔 집 근처입니다.');return}
@@ -5428,7 +5460,7 @@ async function natInit(){
 }
 
 /* ---------- 시작 ---------- */
-go(0);
+go(3,true);   // 첫 화면은 기록 탭
 renderChips();renderList();renderNear();
 (async()=>{
   if(S.settings.naverId){
