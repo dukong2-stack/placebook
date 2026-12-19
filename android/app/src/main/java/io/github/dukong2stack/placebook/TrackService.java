@@ -211,6 +211,7 @@ public class TrackService extends Service {
         if (want.isEmpty()) {
             stopLocation();
             stepSensor(false);
+            baroSensor(false);
             stopForegroundCompat();
             stopSelf();
             RecWidget.update(this);
@@ -220,6 +221,7 @@ public class TrackService extends Service {
         if (!a.equals(A_SYNC) || !want.equals(mode)) Diag.log(this, "서비스 " + a.replace("pb.", "") + " → " + want);
         applyMode(want);
         stepSensor("rec".equals(want) && !"bike".equals(sp.getString("recType", "walk")) && hasActivity(this));
+        baroSensor("rec".equals(want));
         RecWidget.update(this);
         PlacebookPlugin.ping("changed");
         return START_STICKY;
@@ -283,8 +285,19 @@ public class TrackService extends Service {
         float spd = l.hasSpeed() ? l.getSpeed() : -1;
 
         if (sp.getBoolean("recOn", false) && sp.getBoolean("recRunning", false)) {
+            // 높이(오르막 계산용): 해수면 높이가 있으면 그것을, 없으면 GPS 높이
+            String hs = "";
+            if (l.hasAltitude()) {
+                double h = l.getAltitude();
+                try {
+                    if (Build.VERSION.SDK_INT >= 34 && (Boolean) Location.class.getMethod("hasMslAltitude").invoke(l))
+                        h = (Double) Location.class.getMethod("getMslAltitudeMeters").invoke(l);
+                } catch (Exception ignore) {}
+                hs = String.format(Locale.US, ",\"h\":%.1f", h);
+            }
+            if (baro > 0) hs += String.format(Locale.US, ",\"b\":%.2f", baro);
             Store.append(this, Store.REC_LOG,
-                String.format(Locale.US, "{\"k\":\"p\",\"a\":%.6f,\"o\":%.6f,\"c\":%.0f,\"t\":%d}", lat, lng, acc, t));
+                String.format(Locale.US, "{\"k\":\"p\",\"a\":%.6f,\"o\":%.6f,\"c\":%.0f,\"t\":%d", lat, lng, acc, t) + hs + "}");
             // 알림에 보여 줄 거리 (웹앱과 같은 거름: 정확도 35m, 4m 미만 무시, 튄 점 무시)
             if (acc <= 35) {
                 if (lastRec != null) {
@@ -325,6 +338,35 @@ public class TrackService extends Service {
             RecWidget.update(this);
         }
         PlacebookPlugin.ping("changed");
+    }
+
+    /* ---------- 기압 센서 (오르막 계산용, 있는 폰만) ---------- */
+    private SensorEventListener baroL;
+    private float baro = 0;            // 최근 기압 hPa (평균)
+
+    private void baroSensor(boolean on) {
+        if (sm == null) return;
+        if (on && baroL == null) {
+            Sensor s = sm.getDefaultSensor(Sensor.TYPE_PRESSURE);
+            if (s == null) return;
+            baro = 0;
+            baroL = new SensorEventListener() {
+                @Override
+                public void onSensorChanged(SensorEvent e) {
+                    float v = e.values[0];
+                    if (v < 300 || v > 1100) return;
+                    baro = baro == 0 ? v : baro * 0.8f + v * 0.2f;   // 잔떨림 줄이기
+                }
+
+                @Override
+                public void onAccuracyChanged(Sensor sensor, int accuracy) {}
+            };
+            sm.registerListener(baroL, s, SensorManager.SENSOR_DELAY_NORMAL);
+        } else if (!on && baroL != null) {
+            sm.unregisterListener(baroL);
+            baroL = null;
+            baro = 0;
+        }
     }
 
     /* ---------- 만보기 센서 ---------- */
@@ -438,6 +480,7 @@ public class TrackService extends Service {
     public void onDestroy() {
         stopLocation();
         stepSensor(false);
+        baroSensor(false);
         super.onDestroy();
     }
 }

@@ -177,7 +177,7 @@ final class Store {
 
     static String typeName(String t) {
         if ("run".equals(t)) return "조깅";
-        if ("trek".equals(t)) return "트레킹";
+        if ("trek".equals(t)) return "등산·트레킹";
         if ("bike".equals(t)) return "자전거";
         return "걷기";
     }

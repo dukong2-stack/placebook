@@ -437,15 +437,28 @@ public class PlacebookPlugin extends Plugin {
     @PluginMethod
     public void shareImage(PluginCall call) {
         try {
-            byte[] png = android.util.Base64.decode(call.getString("data", ""), android.util.Base64.DEFAULT);
             java.io.File dir = new java.io.File(getContext().getCacheDir(), "share");
             dir.mkdirs();
-            java.io.File f = new java.io.File(dir, call.getString("name", "mytriplog.png"));
-            try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write(png); }
-            android.net.Uri u = androidx.core.content.FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", f);
-            Intent s = new Intent(Intent.ACTION_SEND);
+            com.getcapacitor.JSArray ds = call.getArray("datas"), ns = call.getArray("names");
+            java.util.ArrayList<android.net.Uri> us = new java.util.ArrayList<>();
+            int n = ds != null ? ds.length() : 0;
+            for (int i = 0; i < Math.max(n, 1); i++) {
+                String d = n > 0 ? ds.getString(i) : call.getString("data", "");
+                String nm = (ns != null && i < ns.length()) ? ns.getString(i) : call.getString("name", "mytriplog-" + (i + 1) + ".png");
+                byte[] png = android.util.Base64.decode(d, android.util.Base64.DEFAULT);
+                java.io.File f = new java.io.File(dir, nm);
+                try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write(png); }
+                us.add(androidx.core.content.FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", f));
+            }
+            Intent s;
+            if (us.size() > 1) {
+                s = new Intent(Intent.ACTION_SEND_MULTIPLE);
+                s.putParcelableArrayListExtra(Intent.EXTRA_STREAM, us);
+            } else {
+                s = new Intent(Intent.ACTION_SEND);
+                s.putExtra(Intent.EXTRA_STREAM, us.get(0));
+            }
             s.setType("image/png");
-            s.putExtra(Intent.EXTRA_STREAM, u);
             String text = call.getString("text", "");
             if (!text.isEmpty()) s.putExtra(Intent.EXTRA_TEXT, text);
             s.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);

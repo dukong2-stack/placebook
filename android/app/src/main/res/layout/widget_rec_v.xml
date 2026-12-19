@@ -8,8 +8,8 @@
     <LinearLayout android:id="@+id/w_idle" android:layout_width="match_parent" android:layout_height="match_parent"
         android:orientation="vertical" android:paddingTop="4dp" android:paddingBottom="4dp">
         <LinearLayout android:id="@+id/w_trek" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
-            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_w_trek_c" android:contentDescription="트레킹" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="트레킹" android:textColor="@color/w_ink" android:textSize="10sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" />
+            <ImageView android:layout_width="20dp" android:layout_height="20dp" android:src="@drawable/ic_w_trek_c" android:contentDescription="등산·트레킹" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="등산·트레킹" android:textColor="@color/w_ink" android:textSize="10sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" />
         </LinearLayout>
         <FrameLayout android:layout_width="28dp" android:layout_height="1dp" android:layout_gravity="center_horizontal" android:background="@drawable/w_div" />
         <LinearLayout android:id="@+id/w_walk" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:orientation="vertical">

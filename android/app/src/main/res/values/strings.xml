@@ -12,7 +12,7 @@
     <string name="sc_add_long">새 장소 추가</string>
     <string name="sc_near">내 주변</string>
     <string name="sc_near_long">내 주변 장소 보기</string>
-    <string name="widget_desc">트레킹·걷기·조깅·자전거 기록을 바로 시작하고, 기록 중에는 시간·거리·걸음을 보여 줍니다</string>
+    <string name="widget_desc">등산·트레킹·걷기·조깅·자전거 기록을 바로 시작하고, 기록 중에는 시간·거리·걸음을 보여 줍니다</string>
     <string name="widget_place_desc">여행 중 일정에 담기, 지금 있는 곳의 상호를 내 장소로 저장</string>
     <string name="widget_add_desc">지금 위치로 장소 추가</string>
     <string name="widget_walk_desc">앱을 열지 않고 걷기 기록 시작</string>
