@@ -815,7 +815,7 @@ button.ti-b{cursor:pointer}
               <label class="srow"><span class="sic">✈️</span><span class="st">해외여행 시작 방식<small>공항·해외에서 바로 기록하거나, 먼저 알림으로 물어봄</small></span><span class="sv" id="v-tripstart"></span><span class="chev" aria-hidden="true">›</span>
                 <select class="ovsel" id="s-tripstart" aria-label="해외여행 시작 방식"><option value="auto">알림 없이 바로 기록</option><option value="ask">시작할지 먼저 묻기</option></select></label>
               <label class="srow"><span class="sic">🧭</span><span class="st">국내 여행 자동 기록<small>집의 생활권 밖 여행·외박 때 시작할지, 돌아오면 마칠지 물어봄</small></span><input type="checkbox" class="sw" id="s-triplocal"></label>
-              <div class="srow"><span class="sic">🏠</span><span class="st">집 위치<small id="homeTxt">국내 여행을 알아보는 기준</small></span><button class="btn small" data-act="sethome">지금 위치로</button></div>
+              <div class="srow"><span class="sic">🏠</span><span class="st">집 위치<small id="homeTxt">국내 여행을 알아보는 기준</small></span><button class="btn small" data-act="sethome">관리</button></div>
               <label class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 7h4M8 11h4M8 15h4M8 19h4"/></svg></span><span class="st">키 (보폭 계산용)</span><span class="sv" id="v-height"></span><span class="chev" aria-hidden="true">›</span>
                 <select class="ovsel" id="s-height" aria-label="키"></select></label>
             </div>
@@ -833,7 +833,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v135 (2026.12.19)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v136 (2026.12.19)</span></div>
             </div>
           </div>
 
@@ -976,17 +976,18 @@ async function shrinkPhoto(file){
   return await new Promise(res=>c.toBlob(res,'image/jpeg',0.78));
 }
 const MAXPH=3;
-/* 화면 모드: dark(기본) | light | auto(폰 설정 따라) */
+/* 화면 모드: auto(기본, 폰 설정 따라) | dark | light
+   폰 설정 따라일 때도 지금 폰 모드를 data-theme에 적어 두어 어두운/밝은 전용 모양이 그대로 적용되게 함 */
 function applyTheme(){
-  const t=S.settings.theme||'dark', r=document.documentElement;
-  if(t==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',t);
+  const t=S.settings.theme||'auto', r=document.documentElement;
   const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
+  r.setAttribute('data-theme',dark?'dark':'light');
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?'#0B1626':'#1E63B8';
   if(NAT)NAT.sys('SystemBars','setStyle',{style:dark?'DARK':'LIGHT'}).catch(()=>{});
   // 지도도 화면 모드에 맞춰 다시 그림 (어두운 지도)
   try{if(typeof map!=='undefined'&&map)map.base(baseKey());if(typeof nearMap!=='undefined'&&nearMap)nearMap.base(baseKey());if(typeof mm!=='undefined'&&mm)mm.base(baseKey())}catch(e){}
 }
-const isDark=()=>{const t=S.settings.theme||'dark';return t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)};
+const isDark=()=>{const t=S.settings.theme||'auto';return t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches)};
 applyTheme();
 try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',applyTheme)}catch(e){}
 const CF={map:'all',list:'all',near:'all'};   // 화면별 분류 선택 (서로 독립)
@@ -3063,7 +3064,7 @@ function keyBadge(set,ok){return !set?'<span class="kb no">없음</span>':ok?'<s
 function renderSettings(){wbgShow();
   renderCatEd();
   const st=S.settings;
-  $('#s-theme').value=st.theme||'dark';$('#v-theme').textContent=SVAL.theme[st.theme||'dark'];
+  $('#s-theme').value=st.theme||'auto';$('#v-theme').textContent=SVAL.theme[st.theme||'auto'];
   $('#s-maptype').value=baseKey();$('#v-maptype').textContent=SVAL.map[baseKey()];
   $('#s-phq').value=st.photoOrig?'o':'s';$('#v-phq').textContent=SVAL.phq[st.photoOrig?'o':'s'];
   $('#s-rectype').value=st.recType||'walk';$('#v-rectype').textContent=RTYPES[st.recType||'walk'];
@@ -3509,7 +3510,7 @@ $('#s-stepsens').addEventListener('change',e=>{S.settings.stepSensor=e.target.ch
 $('#s-tripask').addEventListener('change',e=>{S.settings.tripAsk=e.target.checked;save();natTripSync()});
 $('#s-tripstart').addEventListener('change',e=>{S.settings.tripStart=e.target.value;save();natTripSync();$('#v-tripstart').textContent=e.target.value==='ask'?'먼저 묻기':'바로 기록';toast(e.target.value==='ask'?'해외여행은 시작할지 먼저 묻습니다.':'해외여행은 공항·해외에서 바로 기록합니다.')});
 $('#s-triplocal').addEventListener('change',e=>{S.settings.tripAskLocal=e.target.checked;save();natTripSync()});
-function homeShow(){const el=$('#homeTxt');if(!el)return;el.textContent=homeAt()?'정해짐 · 이사하면 새 집에서 ‘지금 위치로’를 다시 누르세요':homeCand()?'새벽 위치로 찾은 곳이 있습니다 · 앱에서 확인해 주세요':'아직 모름 · 새벽 위치로 찾아 물어보거나, 집에서 ‘지금 위치로’를 누르세요'}
+function homeShow(){const el=$('#homeTxt');if(!el)return;const n=homesAll().length;el.textContent=n?`${n}곳 정해짐 · 주말부부·본가 등 집이 여러 곳이면 추가하세요`:homeCand()?'새벽 위치로 찾은 곳이 있습니다 · 앱에서 확인해 주세요':'아직 모름 · 새벽 위치로 찾아 물어보거나, 집에서 ‘지금 위치로’를 누르세요'}
 // 집 후보 확인: 하루에 한 번까지, 다른 창이 없을 때
 async function homeAsk(force){
   const c=homeCand();if(!c||sheetOpen)return;
@@ -3536,7 +3537,7 @@ function homeDone(){
   homeShow();renderTripPane();
   sheet(`<h2 class="sh-title">🏠 집 위치를 정했습니다</h2>
     <p class="hint">이제 국내 여행도 자동으로 기록을 시작·마칠지 물어봅니다. 조건은 여행 기록 탭의 <b>?</b>에서 볼 수 있습니다.</p>
-    <p class="hint"><b>이사하거나 집이 바뀌면</b> 새 집에서 <b>설정 → 기록 → 집 위치 → ‘지금 위치로’</b>를 다시 눌러 주세요. 앱이 집을 저절로 바꾸지는 않습니다.</p>
+    <p class="hint"><b>주말부부·본가처럼 집이 여러 곳</b>이면 그 집에서 <b>설정 → 기록 → 집 위치 → 관리</b>로 추가하세요. 다른 곳에서 여러 밤 자면 앱이 먼저 물어보기도 합니다. 이사하면 같은 곳에서 옛 집을 빼고 새 집을 넣으세요.</p>
     <div class="btns end"><button class="btn primary" data-act="close">알겠어요</button></div>`);
 }
 async function setHomeHere(){
@@ -3629,7 +3630,7 @@ $('#catEd').addEventListener('change',e=>{
 });
 async function pageAction(act,el){
   if(act==='recstart'){recStart();return}
-  if(act==='sethome'){setHomeHere();return}
+  if(act==='sethome'){openHomes();return}
   if(act==='recmap'){openAllTracks();return}
   if(act==='recpause'){recPause();return}
   if(act==='recstop'){if(confirm('기록을 끝내고 저장할까요?'))recStop();return}
@@ -3786,10 +3787,64 @@ const homeAt=()=>(NT&&NT.home)||(S.settings.homeSet?S.settings.home:null)||null;
 const lifeZone=sd=>{const k=provShort(sd||'');return /^(서울|경기|인천)/.test(k)?'수도권':/^(부산|울산|경남)/.test(k)?'부울경':k};
 async function homeZone(){const h=homeAt();if(!h)return '';if(S.settings.homeZone&&S.settings.homeZoneAt===h.lat+','+h.lng)return S.settings.homeZone;
   const a=await fetchArea(h).catch(()=>null);if(!a||!a[0])return '';S.settings.homeZone=lifeZone(a[0]);S.settings.homeZoneAt=h.lat+','+h.lng;save();return S.settings.homeZone}
+
+// 집이 여러 곳(주말부부·본가 등): 첫 집 + 추가 집 최대 2곳. 여행 판단은 가장 가까운 집 기준
+const homeExtra=()=>((NAT&&NT&&NT.homes2)||S.settings.homes2||[]).slice(0,2);
+const homesAll=()=>{const h=homeAt();return h?[h,...homeExtra()]:[]};
+const homeDist=m=>{const L=homesAll();return L.length?Math.min(...L.map(h=>dist(h,m))):Infinity};
+async function homeZones(){
+  const L=homesAll(),Z=S.settings.homeZones=S.settings.homeZones||{},out=[];
+  for(const h of L){const k=h.lat.toFixed(3)+','+h.lng.toFixed(3);
+    if(!Z[k]){const a=await fetchArea(h).catch(()=>null);if(a&&a[0]){Z[k]=lifeZone(a[0]);save()}}
+    if(Z[k])out.push(Z[k])}
+  return out;
+}
+const home2Cand=()=>homeAt()&&homesAll().length<3?((NAT&&NT&&NT.home2Cand)||S.settings.home2Cand||null):null;
+async function homesSave(L){
+  L=L.slice(0,3);
+  if(L.length){S.settings.home={lat:L[0].lat,lng:L[0].lng};S.settings.homeSet=true}else{S.settings.home=null;S.settings.homeSet=false}
+  S.settings.homes2=L.slice(1).map(h=>({lat:h.lat,lng:h.lng}));S.settings.home2Cand=null;save();
+  if(NAT){try{await NAT.call('setHomes',{list:L});NT.home=L[0]||null;NT.homes2=S.settings.homes2;NT.home2Cand=null}catch(e){}}
+  homeShow();renderTripPane();
+}
+async function openHomes(){
+  const L=homesAll(),nm=['집','두 번째 집','세 번째 집'];
+  const names=await Promise.all(L.map(h=>fetchArea(h).then(a=>a?a.filter(Boolean).join(' '):'').catch(()=>'')));
+  sheet(`<h2 class="sh-title">🏠 집 위치</h2>
+    <p class="hint" style="margin-top:-6px">주말부부·본가처럼 자주 자는 집이 여러 곳이면 모두 넣어 두세요(최대 3곳). 어느 집에서 자든 여행으로 보지 않고, 여행 중 아무 집이든 3km 안으로 돌아오면 마칠지 묻습니다.</p>
+    ${L.length?`<div class="list">${L.map((h,i)=>`<div class="row-item"><span class="ri"><span class="nm">${nm[i]}</span><span class="meta">${esc(names[i]||`${h.lat.toFixed(4)}, ${h.lng.toFixed(4)}`)}</span></span><button class="btn small" data-hl="del" data-i="${i}">빼기</button></div>`).join('')}</div>`:'<p class="empty">아직 정한 집이 없습니다.</p>'}
+    <div class="btns end"><button class="btn" data-act="close">닫기</button>${L.length<3?`<button class="btn primary" data-hl="add">지금 위치를 ${L.length?'집으로 추가':'집으로'}</button>`:''}</div>`);
+}
+async function home2Ask(force){
+  const c=home2Cand();if(!c||sheetOpen)return;
+  if(!force&&Date.now()-(S.settings.home2AskAt||0)<DAY)return;
+  S.settings.home2AskAt=Date.now();save();
+  const a=await fetchArea(c).catch(()=>null),nm=a?a.filter(Boolean).join(' '):'';
+  if(sheetOpen&&!force)return;
+  sheet(`<h2 class="sh-title">🏠 여기도 집인가요?</h2>
+    <p class="hint">최근 새벽에 여러 번${nm?` <b>${esc(nm)}</b> 근처에`:' 집이 아닌 곳에'} 계셨어요. 주말부부·본가처럼 자주 자는 집이면 집으로 추가하세요. 그러면 여기서 자도 여행으로 묻지 않습니다.</p>
+    <div class="btns end"><button class="btn" data-hm2="no">아니요, 여행·출장</button><button class="btn" data-hm2="later">나중에</button><button class="btn primary" data-hm2="yes">집으로 추가</button></div>`);
+}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-hm2]');
+  if(b){const v=b.dataset.hm2,c=home2Cand();closeSheet();if(!c||v==='later')return;
+    if(v==='yes'){await homesSave([...homesAll(),c]);toast('집으로 넣었습니다. 설정 → 기록 → 집 위치에서 바꿀 수 있습니다.')}
+    else{S.settings.homeNos=(S.settings.homeNos||[]).concat([c]).slice(-10);S.settings.home2Cand=null;S.settings.nightPts=[];save();if(NAT){try{await NAT.call('home2Reject');NT.home2Cand=null}catch(e){}}toast('알겠습니다. 그곳은 다시 묻지 않습니다.')}
+    return}
+  const h=e.target.closest('[data-hl]');if(!h)return;
+  if(h.dataset.hl==='del'){const L=homesAll();L.splice(+h.dataset.i,1);await homesSave(L);openHomes();return}
+  if(h.dataset.hl==='add'){let m;try{m=await locate()}catch(er){locFail();return}
+    const L=homesAll();if(L.some(x=>dist(x,m)<1500)){toast('이미 넣어 둔 집 근처입니다.');return}
+    await homesSave([...L,{lat:+m.lat.toFixed(5),lng:+m.lng.toFixed(5)}]);openHomes();toast('집으로 넣었습니다.')}
+});
 const homeCand=()=>homeAt()?null:((NT&&NT.homeCand)||S.settings.homeCand||null);       // 새벽 위치로 알아낸 후보 (확인 전)
 function homeLearn(m,acc){
-  if(S.settings.homeSet)return;
-  const h=new Date().getHours();if(h<1||h>5||(acc!=null&&acc>300))return;
+  const h=new Date().getHours();if(h<1||h>5||(acc!=null&&acc>300)||tripNow())return;
+  if(S.settings.homeSet){   // 집이 정해진 뒤: 다른 곳에서 3밤 넘게 자면 두 번째 집 후보
+    if(homeDist(m)<1500||homesAll().length>=3||(S.settings.homeNos||[]).some(q=>dist(q,m)<1500))return;
+    const a=(S.settings.nightPts=(S.settings.nightPts||[]).concat([[+m.lat.toFixed(5),+m.lng.toFixed(5)]]).slice(-20));
+    let best=null,bn=0;a.forEach(p=>{const n=a.filter(q=>dist({lat:p[0],lng:p[1]},{lat:q[0],lng:q[1]})<1500).length;if(n>bn){bn=n;best=p}});
+    if(best&&bn>=3)S.settings.home2Cand={lat:best[0],lng:best[1]};save();return}
   const a=(S.settings.nightPts=(S.settings.nightPts||[]).concat([[+m.lat.toFixed(5),+m.lng.toFixed(5)]]).slice(-20));
   let best=null,bn=0;a.forEach(p=>{const n=a.filter(q=>dist({lat:p[0],lng:p[1]},{lat:q[0],lng:q[1]})<1500).length;if(n>bn){bn=n;best=p}});
   const no=S.settings.homeNo;
@@ -3813,17 +3868,17 @@ function tripOnMe(m,acc){
     // 국내: 집에서 30km 넘게 떨어진 곳 + 근처 500m 안에 관광지가 있으면 물음 (12시간에 한 번)
     const hm=homeAt();
     // 웹앱: 집이 아닌 곳에서 잤으면(새벽 1~5시에 집에서 30km 넘게) 아침에 물음 (안드로이드 앱은 앱이 알아서 알림으로 물음)
-    if(!NAT&&hm&&inKorea(m)&&dist(hm,m)>30000){const hh=new Date().getHours(),dk=dayKey(Date.now());
+    if(!NAT&&hm&&inKorea(m)&&homeDist(m)>30000){const hh=new Date().getHours(),dk=dayKey(Date.now());
       if(hh>=1&&hh<=5){S.settings.nightAway=dk;save()}
-      else if(hh>=6&&S.settings.nightAway===dk&&S.settings.nightAsked!==dk&&!recent&&!sheetOpen){S.settings.nightAsked=dk;S.settings.tripLocalAskAt=Date.now();save();tripLastAsk=Date.now();tripAskLocal('',Math.round(dist(hm,m)/1000),true);return}}
+      else if(hh>=6&&S.settings.nightAway===dk&&S.settings.nightAsked!==dk&&!recent&&!sheetOpen){S.settings.nightAsked=dk;S.settings.tripLocalAskAt=Date.now();save();tripLastAsk=Date.now();tripAskLocal('',Math.round(homeDist(m)/1000),true);return}}
     // 집의 생활권(수도권·부울경·시·도) 안은 묻지 않음 (출퇴근·출장). 밖에서는 관광지 500m 안이거나 도심(동)이 아닌 읍·면이면 물음
-    if(hm&&inKorea(m)&&dist(hm,m)>30000&&!recent&&Date.now()-(S.settings.tripLocalAskAt||0)>12*3600000&&S.settings.kakaoKey){
+    if(hm&&inKorea(m)&&homeDist(m)>30000&&!recent&&Date.now()-(S.settings.tripLocalAskAt||0)>12*3600000&&S.settings.kakaoKey){
       tripLastAsk=Date.now();
       (async()=>{
-        const a=await fetchArea(m).catch(()=>null), hz=await homeZone();if(!a||!a[0]||!hz||lifeZone(a[0])===hz)return;
+        const a=await fetchArea(m).catch(()=>null), hz=await homeZones();if(!a||!a[0]||!hz.length||hz.includes(lifeZone(a[0])))return;
         const r=await tripNearbyKakao(m,500).catch(()=>[]), sp=(r||[]).find(x=>x.kind==='sight'), rural=/[읍면]$/.test(a[2]||'');
         if((!sp&&!rural)||tripNow()||sheetOpen)return;
-        S.settings.tripLocalAskAt=Date.now();save();tripAskLocal(sp?sp.name:[a[1],a[2]].filter(Boolean).join(' '),Math.round(dist(hm,m)/1000));
+        S.settings.tripLocalAskAt=Date.now();save();tripAskLocal(sp?sp.name:[a[1],a[2]].filter(Boolean).join(' '),Math.round(homeDist(m)/1000));
       })();
     }
     return;
@@ -3835,7 +3890,7 @@ function tripOnMe(m,acc){
     if((acc==null||acc<60)&&!(NAT&&NT.live))tripObserve(m,Date.now());
     // 국내 여행 중 집 3km 안으로 돌아오면 마칠지 물음 (시작 3시간 뒤부터, 6시간에 한 번)
     const hm=homeAt();
-    if(S.settings.tripAskLocal!==false&&hm&&dist(hm,m)<3000&&Date.now()-t.start>3*3600000&&!sheetOpen&&Date.now()-(S.settings.tripEndAskAt||0)>6*3600000&&Date.now()-tripLastAsk>60000){
+    if(S.settings.tripAskLocal!==false&&hm&&homeDist(m)<3000&&Date.now()-t.start>3*3600000&&!sheetOpen&&Date.now()-(S.settings.tripEndAskAt||0)>6*3600000&&Date.now()-tripLastAsk>60000){
       tripLastAsk=Date.now();S.settings.tripEndAskAt=Date.now();save();tripAskEnd(t,'home');
     }
   }else if(t.abroad&&(acc==null||acc<300)){
@@ -4113,7 +4168,7 @@ function autoHelp(){
     <li>여행 중 <b>집 3km 안</b>으로 돌아오면 마칠지 묻습니다.</li></ul>
     <h3>📍 여행 중 자동으로 모으는 것</h3>
     <ul><li>밤을 보낸 숙소 (새벽 2~6시나 아침에 일어난 곳 기준), 한동안 머문 관광지·식당·카페</li><li>그날 찍은 사진의 위치</li><li>여행을 시작한 때부터 마친 때까지의 트레킹 기록과 직접 저장한 장소</li><li>빠진 곳은 여행 상세의 <b>+ 머문 곳</b>으로 직접 넣고, 담긴 곳을 누르면 지도로 보거나 고칠 수 있습니다.</li></ul>
-    <p class="hint">🏠 집 위치: ${homeAt()?'정해짐':'아직 안 정함'} · 이사하면 새 집에서 <b>설정 → 기록 → 집 위치 → ‘지금 위치로’</b>를 다시 눌러 주세요.</p>
+    <p class="hint">🏠 집 위치: ${homesAll().length?homesAll().length+'곳 정해짐':'아직 안 정함'} · 주말부부·본가처럼 집이 여러 곳이면 <b>설정 → 기록 → 집 위치 → 관리</b>에서 모두 넣으세요(최대 3곳). 집 근처는 모두 가장 가까운 집 기준으로 판단합니다. 이사하면 같은 곳에서 옛 집을 빼고 새 집을 넣으세요.</p>
     <p class="hint">묻기는 12시간에 한 번까지입니다. 자동으로 묻지 않게 하려면 위의 ‘켜짐’을 눌러 끄세요. 꺼 두어도 ‘직접 여행 시작’으로 직접 시작할 수 있습니다.</p>
     </div><div class="btns end"><button class="btn primary" data-act="close">알겠어요</button></div>`);
 }
@@ -5354,7 +5409,9 @@ async function natHome(){try{const h=await NAT.call('home');
   if(h&&h.known){NT.home={lat:h.lat,lng:h.lng};NT.homeCand=null}
   else if(S.settings.home&&S.settings.homeSet){await NAT.call('setHome',S.settings.home);NT.home=S.settings.home}
   else NT.homeCand=h&&h.cand?{lat:h.lat,lng:h.lng}:null;
-  homeShow();if(tab===3)renderTripPane();setTimeout(homeAsk,2500)}catch(e){}}
+  if(h){NT.homes2=(h.homes2||[]).map(x=>({lat:x.lat,lng:x.lng}));NT.home2Cand=h.cand2||null;
+    if(NT.home&&!NT.homes2.length&&(S.settings.homes2||[]).length){await NAT.call('setHomes',{list:homesAll().length?[NT.home,...S.settings.homes2]:[]});NT.homes2=S.settings.homes2}}
+  homeShow();if(tab===3)renderTripPane();setTimeout(()=>{homeAsk();home2Ask()},2500)}catch(e){}}
 async function natInit(){
   NAT.on('changed',()=>{recDrain();if(Date.now()-nsAt>3000)natRecSync();if(Date.now()-tdAt>60000)tripDrain()});
   NAT.on('resume',async()=>{await natTripQ();natRecSync().then(()=>recDrain());tripDrain();natAction();if(sheetOpen&&natPermOpen&&$('.np-list'))openNatPerm();natTripSync(true)});

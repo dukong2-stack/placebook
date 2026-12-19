@@ -31,6 +31,32 @@ public class Home {
         return new double[] { s.getFloat("homeLat", 0), s.getFloat("homeLng", 0) };
     }
 
+    /** 확정된 집 모두 (첫 집 + 주말부부·본가 같은 추가 집, 최대 3곳) */
+    static List<double[]> homes(Context c) {
+        List<double[]> L = new ArrayList<>();
+        double[] h = get(c);
+        if (h == null) return L;
+        L.add(h);
+        L.addAll(pts(Store.p(c).getString("homes2", "")));
+        return L;
+    }
+
+    static List<double[]> pts(String str) {
+        List<double[]> L = new ArrayList<>();
+        for (String p : str.split(";")) {
+            String[] a = p.split(",");
+            if (a.length >= 2) try { L.add(new double[] { Double.parseDouble(a[0]), Double.parseDouble(a[1]), a.length > 2 ? Double.parseDouble(a[2]) : 0 }); } catch (Exception ignored) {}
+        }
+        return L;
+    }
+
+    /** 가장 가까운 집까지 거리 (집이 없으면 -1) */
+    static float nearest(Context c, double lat, double lng) {
+        float best = -1;
+        for (double[] h : homes(c)) { float d = dist(h[0], h[1], lat, lng); if (best < 0 || d < best) best = d; }
+        return best;
+    }
+
     static float dist(double a1, double o1, double a2, double o2) {
         float[] d = new float[1];
         Location.distanceBetween(a1, o1, a2, o2, d);
@@ -54,11 +80,11 @@ public class Home {
         SharedPreferences s = Store.p(c);
         double lat = l.getLatitude(), lng = l.getLongitude();
         int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);
-        if (h >= 1 && h <= 5 && l.getAccuracy() < 300) learn(c, lat, lng, now);
         if (s.getBoolean("tripOn", false)) { s.edit().putInt("awayN", 0).apply(); return; }
+        if (h >= 1 && h <= 5 && l.getAccuracy() < 300) learn(c, lat, lng, now);
         double[] hm = get(c);
         if (hm == null || !Diag.inKorea(lat, lng)) return;
-        float d = dist(hm[0], hm[1], lat, lng);
+        float d = nearest(c, lat, lng);                         // 집이 여러 곳이면 가장 가까운 집 기준
         String today = StepLog.day(now);
         // 집이 아닌 곳에서 잠: 새벽에 멀리 있었으면 표시해 두고, 아침(6시~)에 물음
         if (h >= 1 && h <= 5 && d > AWAY_M) s.edit().putString("nightAway", today).apply();
@@ -72,7 +98,7 @@ public class Home {
             return;
         }
         String[] ar = d > AWAY_M ? area(c, lat, lng) : null;     // [시·도, 시·군, 주소 전체]
-        boolean far = ar != null && !ar[0].isEmpty() && !group(ar[0]).equals(homeGroup(c, hm)) && rural(ar[2]);
+        boolean far = ar != null && !ar[0].isEmpty() && !homeGroups(c).contains(group(ar[0])) && rural(ar[2]);
         int n = far ? s.getInt("awayN", 0) + 1 : 0;
         s.edit().putInt("awayN", n).apply();
         if (n < 2 || !s.getBoolean("tripAskLocal", true) || now - s.getLong("askLocalAt", 0) < 12 * 3600_000L) return;
@@ -88,8 +114,8 @@ public class Home {
     static void onTripPoint(Context c, double lat, double lng, long t) {
         SharedPreferences s = Store.p(c);
         if (s.getBoolean("tripAbroad", false) || !s.getBoolean("tripAskLocal", true)) return;
-        double[] hm = get(c);
-        if (hm == null || dist(hm[0], hm[1], lat, lng) > BACK_M) return;
+        float d = nearest(c, lat, lng);
+        if (d < 0 || d > BACK_M) return;
         if (t - s.getLong("tripOnAt", t) < 3 * 3600_000L) return;          // 막 시작한 여행은 묻지 않음
         if (t - s.getLong("askEndLocalAt", 0) < 6 * 3600_000L) return;
         s.edit().putLong("askEndLocalAt", t).apply();
@@ -100,8 +126,10 @@ public class Home {
 
     static void learn(Context c, double lat, double lng, long now) {
         SharedPreferences s = Store.p(c);
-        if (s.getBoolean("homeOK", false)) return;                       // 이미 확정됨
         if (s.contains("homeNoLat") && dist(s.getFloat("homeNoLat", 0), s.getFloat("homeNoLng", 0), lat, lng) < 1500) return;   // 집이 아니라고 한 곳
+        for (double[] q : pts(s.getString("homeNos", ""))) if (dist(q[0], q[1], lat, lng) < 1500) return;
+        boolean ok = s.getBoolean("homeOK", false);
+        if (ok && nearest(c, lat, lng) < 1500) return;                    // 이미 아는 집에서 잔 밤
         List<double[]> pts = new ArrayList<>();
         for (String p : s.getString("nightPts", "").split(";")) {
             String[] a = p.split(",");
@@ -118,7 +146,9 @@ public class Home {
             if (n > bn) { bn = n; best = p; }
         }
         SharedPreferences.Editor e = s.edit().putString("nightPts", sb.toString());
-        if (best != null && bn >= 2) e.putFloat("homeLat", (float) best[0]).putFloat("homeLng", (float) best[1]);
+        if (!ok) { if (best != null && bn >= 2) e.putFloat("homeLat", (float) best[0]).putFloat("homeLng", (float) best[1]); }
+        // 집이 정해진 뒤에도 다른 곳에서 3밤 넘게 자면(주말부부·본가) 두 번째 집 후보로 (여행 중인 밤은 빼고)
+        else if (best != null && bn >= 3 && homes(c).size() < 3) e.putFloat("home2CandLat", (float) best[0]).putFloat("home2CandLng", (float) best[1]);
         e.apply();
     }
 
@@ -153,6 +183,21 @@ public class Home {
         if (k.equals("서울") || k.equals("경기") || k.equals("인천")) return "수도권";
         if (k.equals("부산") || k.equals("울산") || k.equals("경남")) return "부울경";
         return k;
+    }
+
+    /** 집들의 생활권 모음 (한 번 알아내면 저장) */
+    static java.util.Set<String> homeGroups(Context c) {
+        SharedPreferences s = Store.p(c);
+        java.util.Set<String> G = new java.util.HashSet<>();
+        String g = s.getString("homeGroups", "");
+        if (!g.isEmpty()) { G.addAll(java.util.Arrays.asList(g.split(","))); return G; }
+        for (double[] h : homes(c)) {
+            String[] a = area(c, h[0], h[1]);
+            if (a == null || a[0].isEmpty()) return G;          // 못 읽으면 저장하지 않고 다음에 다시
+            G.add(group(a[0]));
+        }
+        if (!G.isEmpty()) s.edit().putString("homeGroups", android.text.TextUtils.join(",", G)).apply();
+        return G;
     }
 
     /** 집의 생활권 (한 번 알아내면 저장) */

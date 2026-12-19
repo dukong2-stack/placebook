@@ -626,13 +626,47 @@ public class PlacebookPlugin extends Plugin {
         o.put("known", ok);
         if (has) { o.put("lat", (double) s.getFloat("homeLat", 0)); o.put("lng", (double) s.getFloat("homeLng", 0)); }
         o.put("cand", has && !ok);
+        JSArray h2 = new JSArray();
+        for (double[] h : Home.pts(s.getString("homes2", ""))) { JSObject x = new JSObject(); x.put("lat", h[0]); x.put("lng", h[1]); h2.put(x); }
+        o.put("homes2", h2);
+        if (s.contains("home2CandLat")) { JSObject x = new JSObject(); x.put("lat", (double) s.getFloat("home2CandLat", 0)); x.put("lng", (double) s.getFloat("home2CandLng", 0)); o.put("cand2", x); }
         call.resolve(o);
+    }
+
+    /** 집 여러 곳 (첫 집 + 추가 집, 최대 3곳). 빈 목록이면 집 지움 */
+    @PluginMethod
+    public void setHomes(PluginCall call) {
+        SharedPreferences.Editor e = Store.p(getContext()).edit().remove("homeGroup").remove("homeGroups").remove("home2CandLat").remove("home2CandLng");
+        JSArray L = call.getArray("list");
+        StringBuilder sb = new StringBuilder();
+        int n = L == null ? 0 : Math.min(3, L.length());
+        try {
+            for (int i = 0; i < n; i++) {
+                org.json.JSONObject x = L.getJSONObject(i);
+                double la = x.getDouble("lat"), lo = x.getDouble("lng");
+                if (i == 0) e.putFloat("homeLat", (float) la).putFloat("homeLng", (float) lo).putBoolean("homeOK", true);
+                else sb.append(String.format(java.util.Locale.US, "%.5f,%.5f;", la, lo));
+            }
+        } catch (Exception ex) { call.reject("bad list"); return; }
+        if (n == 0) e.remove("homeLat").remove("homeLng").putBoolean("homeOK", false);
+        e.putString("homes2", sb.toString()).apply();
+        call.resolve();
+    }
+
+    /** 두 번째 집 후보가 아님(여행·출장): 그 근처는 다시 후보로 삼지 않음 */
+    @PluginMethod
+    public void home2Reject(PluginCall call) {
+        SharedPreferences s = Store.p(getContext());
+        String no = s.getString("homeNos", "");
+        if (s.contains("home2CandLat")) no += String.format(java.util.Locale.US, "%.5f,%.5f;", s.getFloat("home2CandLat", 0), s.getFloat("home2CandLng", 0));
+        s.edit().putString("homeNos", no).remove("home2CandLat").remove("home2CandLng").putString("nightPts", "").apply();
+        call.resolve();
     }
 
     @PluginMethod
     public void setHome(PluginCall call) {
         Store.p(getContext()).edit().putFloat("homeLat", call.getDouble("lat", 0.0).floatValue())
-            .putFloat("homeLng", call.getDouble("lng", 0.0).floatValue()).putBoolean("homeOK", true).remove("homeGroup").apply();
+            .putFloat("homeLng", call.getDouble("lng", 0.0).floatValue()).putBoolean("homeOK", true).remove("homeGroup").remove("homeGroups").apply();
         call.resolve();
     }
 
