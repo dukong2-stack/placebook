@@ -564,6 +564,20 @@ button.ti-b{cursor:pointer}
 .d-head{display:flex;gap:14px;align-items:center}
 .d-head .nm{font-size:22px}
 .facts{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:16px 0 0;font-size:15px}
+.tab4 #season{display:none}
+.my-h{display:flex;align-items:center;justify-content:space-between}
+.my-gear{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--muted);display:grid;place-items:center;cursor:pointer}.my-gear svg{width:22px;height:22px}
+.my-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:0 0 12px}
+.my-sum{display:flex;justify-content:space-between;text-align:center}
+.my-sum b{display:block;font-size:20px;color:var(--pine)}.my-sum span{font-size:12px;color:var(--muted)}
+.my-line{margin-top:10px;font-size:13px;line-height:1.7;color:var(--ink)}.my-line small{color:var(--muted);font-size:12px}
+.my-ttl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 8px;font-weight:700;font-size:15px}.my-ttl small{font-weight:400;color:var(--muted);font-size:12px}
+.my-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.my-chips button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:14px;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+.my-chips button[aria-pressed="true"]{background:#2B6FC4;color:#fff;border-color:#2B6FC4}
+.my-map svg{width:100%;height:auto;display:block}
+.my-lg{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:11.5px;color:var(--muted)}.my-lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.my-list{margin-top:6px;font-size:12.5px;line-height:1.6;color:var(--muted)}
 .facts dt{color:var(--muted)}.facts dd{margin:0}
 .facts dd.addr-dd{display:flex;align-items:flex-start;gap:8px}.addr-dd>span{flex:1;min-width:0}
 .mapi{flex:none;width:34px;height:34px;margin:-6px 0 -6px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--pine);display:grid;place-items:center;cursor:pointer}.mapi svg{width:19px;height:19px}
@@ -751,8 +765,12 @@ button.ti-b{cursor:pointer}
       <section class="page scroll" id="p-set" aria-label="설정">
         <div class="inner">
           <!-- 설정 첫 화면 -->
-          <div class="sp" id="sp-main">
-            <header class="ph"><h1>설정</h1></header>
+          <div class="sp" id="sp-my">
+            <header class="ph my-h"><h1>나의 기록</h1><button class="my-gear" data-sp="main" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button></header>
+            <div id="myBody"></div>
+          </div>
+          <div class="sp" id="sp-main" hidden>
+            <header class="ph sph"><button class="sback" data-sp="my" aria-label="나의 기록으로">‹</button><h1>설정</h1></header>
             <h2 class="sgh">화면</h2>
             <div class="sgrp">
               <label class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg></span><span class="st">화면 모드</span><span class="sv" id="v-theme"></span><span class="chev" aria-hidden="true">›</span>
@@ -794,7 +812,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v126 (2026.12.18)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v128 (2026.12.19)</span></div>
             </div>
           </div>
 
@@ -858,7 +876,7 @@ button.ti-b{cursor:pointer}
     <button data-tab="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>목록</button>
     <button data-tab="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>내 주변</button>
     <button data-tab="3"><img class="tab-app" src="icon-192.png" alt="">기록</button>
-    <button data-tab="4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>설정</button>
+    <button data-tab="4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>나의 기록</button>
   </nav>
   <button id="fab"><span class="lane" aria-hidden="true"><svg class="lg-hk walk a" viewBox="0 0 20 24" aria-hidden="true"><defs><linearGradient id="fabHkE" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#FF8A80"/><stop offset="0.25" stop-color="#FFD180"/><stop offset="0.5" stop-color="#FFFF8D"/><stop offset="0.7" stop-color="#B9F6CA"/><stop offset="0.85" stop-color="#80D8FF"/><stop offset="1" stop-color="#EA80FC"/></linearGradient></defs><circle cx="10.6" cy="3.1" r="2.6" fill="url(#fabHkE)"/><rect x="4.3" y="6.3" width="4.4" height="6.4" rx="1.3" fill="url(#fabHkE)"/><path d="M8.9 6.1 12.7 6.6 11.8 13.3 8.4 12.9Z" fill="url(#fabHkE)"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="hl1" d="M11.1 12.9 14 17.6 14.4 22.8" stroke="url(#fabHkE)" stroke-width="3.125"/><path class="hl2" d="M9.2 12.9 7.8 17.9 5.8 22.6" stroke="url(#fabHkE)" stroke-width="3.125"/><path class="ha" d="M12.1 7.7 14.8 11.1" stroke="url(#fabHkE)" stroke-width="2.375"/><path class="ha" d="M15.3 9.6 16.8 23.2" stroke="url(#fabHkE)" stroke-width="1.625"/></g></svg><svg class="lg-hk walk b" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10.6" cy="3.1" r="2.6" fill="#FF3B30"/><rect x="4.3" y="6.3" width="4.4" height="6.4" rx="1.3" fill="#FF9500"/><path d="M8.9 6.1 12.7 6.6 11.8 13.3 8.4 12.9Z" fill="#FFD60A"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="hl1" d="M11.1 12.9 14 17.6 14.4 22.8" stroke="#34C759" stroke-width="3.125"/><path class="hl2" d="M9.2 12.9 7.8 17.9 5.8 22.6" stroke="#0A84FF" stroke-width="3.125"/><path class="ha" d="M12.1 7.7 14.8 11.1" stroke="#3D5AFE" stroke-width="2.375"/><path class="ha" d="M15.3 9.6 16.8 23.2" stroke="#BF5AF2" stroke-width="1.625"/></g></svg></span><span class="fl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>장소 추가</span></button>
 </div>
@@ -1379,7 +1397,7 @@ function go(i,fromBack){
   if(!fromBack&&i!==tab){navStack.push(tab);if(navStack.length>20)navStack.shift()}
   // 기록 탭에 들어올 때는 늘 트레킹 기록부터 (여행 기록은 자동으로 되므로)
   if(i===3&&tab!==3){try{if(S.settings.recMode!=='trk'){S.settings.recMode='trk';save()}}catch(e){}}
-  tab=i;
+  tab=i;document.body.classList.toggle('tab4',i===4);
   $('#track').style.transform=`translateX(${-100*tpos(tab)}%)`;
   $$('#tabs button').forEach(b=>b.setAttribute('aria-current',+b.dataset.tab===tab?'page':'false'));
   $('#fab').hidden=tab>=3;
@@ -1394,7 +1412,7 @@ function go(i,fromBack){
   }
   if(tab===3)recShow();
   if(typeof R!=='undefined'){recBarUpd();document.body.classList.toggle('recLive',R.on&&tab===3)}
-  if(tab===4){renderSettings();if(!fromBack)showSub(null)}
+  if(tab===4){if(!fromBack||!curSub)showSub(null)}
   if(tab!==2)stopWatch();
   // 나침반 센서는 지도 탭(내 위치의 방향 부채꼴·보는 방향이 위)과 내 주변 탭에서만
   if(tab===0)startHeading(false);
@@ -2315,7 +2333,7 @@ function backStep(){
   if($('#allMap')){if(AM.trip){AM.trip=null;AM.day=0;amRender()}else closeAllMap();return true}
   if(sheetOpen){userClose();return true}
   const lm=$('#layerMenu');if(lm&&!lm.hidden){lm.hidden=true;return true}
-  if(tab===4&&curSub){showSub(null);return true}
+  if(tab===4&&curSub){showSub(curSub==='main'?null:'main');return true}
   while(navStack.length&&navStack[navStack.length-1]===tab)navStack.pop();
   if(navStack.length){go(navStack.pop(),true);return true}
   if(tab!==0){go(0,true);return true}
@@ -3020,9 +3038,174 @@ function renderSettings(){wbgShow();
 }
 /* 설정 하위 화면 이동 */
 let curSub=null;
+/* ───────── 나의 기록 탭: 한눈에 보기 + 색칠 지도 ─────────
+   지도 파일(앱 안에 들어 있음, 인터넷·키 불필요): geo-kr.json(시·군·구, 통계청 행정동 경계 2026.10.1 기준을 시·군·구로 합침 — vuski/admdongkor), geo-world.json(나라, Natural Earth 50m),
+   geo-adm1.json(나라별 주·성·도, Natural Earth 10m를 단순화). 그리는 도구 geolib.js(d3-geo·topojson, 처음 열 때만 불러옴) */
+const MYC={geo:null,geoP:null,map:'kr',tok:0};
+const CONT={Asia:'아시아',Europe:'유럽','North America':'북미','South America':'남미',Africa:'아프리카',Oceania:'오세아니아'};
+const MY_COL={sea:'#08111F',land:'#22374F',landB:'#3B5679',sub:'#2E4A6F',vis:'#4F9BE6',edge:'#0B1626'};
+const MY_SHORT={KR:'한국',KP:'북한',CN:'중국',US:'미국',AU:'호주',GB:'영국',TW:'대만',VN:'베트남',RU:'러시아',AE:'아랍에미리트',NZ:'뉴질랜드',PH:'필리핀',CZ:'체코',DE:'독일',FR:'프랑스',IT:'이탈리아',ES:'스페인',JP:'일본',TH:'태국'};
+// 칸 배치: 본토는 크게, 떨어진 섬·작은 곳은 작은 칸 (box=[[서,남],[동,북]])
+const MY_LAY={
+ kr:{H:330,P:[{nm:'대한민국',box:[[125.9,33.1],[129.6,38.62]],r:[0,0,300,330],ins:{nm:'울릉·독도',box:[[130.76,37.42],[131.9,37.6]],r:[226,10,68,40]}}]},
+ Asia:{H:508,P:[
+  {nm:'중국',box:[[74,18],[134,53]],r:[0,0,190,160]},
+  {nm:'한국',box:[[124.6,33.1],[130.9,38.6]],r:[196,0,104,160]},
+  {nm:'일본',box:[[129.4,31],[145.8,45.5]],r:[0,166,190,170],ins:{nm:'오키나와',box:[[126.6,25.9],[128.4,26.95]],r:[128,282,58,50]}},
+  {nm:'대만',box:[[119.9,21.9],[122.1,25.3]],r:[196,166,104,82]},
+  {nm:'홍콩·마카오',box:[[113.5,22.1],[114.42,22.56]],r:[196,254,104,82]},
+  {nm:'동남아',box:[[93,-10],[127,23]],r:[0,342,190,166]},
+  {nm:'남아시아·중동',box:[[35,6],[90,40]],r:[196,342,104,166]}]},
+ Europe:{H:280,P:[{nm:'유럽',box:[[-11,36],[31,60]],r:[0,0,300,280],ins:{nm:'아이슬란드',box:[[-24.5,63.3],[-13.5,66.6]],r:[6,214,70,58]}}]},
+ 'North America':{H:300,P:[
+  {nm:'미국 본토·캐나다·멕시코',box:[[-126,15],[-62,56]],r:[0,0,300,200]},
+  {nm:'알래스카',box:[[-169,52],[-131,71]],r:[0,206,147,94]},
+  {nm:'하와이',box:[[-160.5,18.8],[-154.7,22.3]],r:[153,206,147,94]}]},
+ 'South America':{H:330,P:[{nm:'남미',box:[[-82,-56],[-34,13]],r:[0,0,300,330]}]},
+ Africa:{H:320,P:[{nm:'아프리카',box:[[-18,-35],[52,37]],r:[0,0,300,320]}]},
+ Oceania:{H:300,P:[
+  {nm:'호주·뉴질랜드',box:[[112,-47],[178.6,-10]],r:[0,0,300,206]},
+  {nm:'파푸아뉴기니',box:[[140.8,-11.7],[156,-1]],r:[0,212,147,88]},
+  {nm:'피지·태평양 섬',box:[[176,-21],[-171,-12]],rot:[-180,0],r:[153,212,147,88]}]},
+ world:{H:170,P:[{nm:'세계',world:1,r:[0,0,300,170]}]}
+};
+function myLoadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function myFixRing(g){(g.type==='Polygon'?[g.coordinates]:g.type==='MultiPolygon'?g.coordinates:[]).forEach(p=>p.forEach(r=>{if(d3.geoArea({type:'Polygon',coordinates:[r]})>2*Math.PI)r.reverse()}))}
+function myBBox(f){let a=180,b=90,c=-180,d=-90;const walk=x=>{if(typeof x[0]==='number'){a=Math.min(a,x[0]);c=Math.max(c,x[0]);b=Math.min(b,x[1]);d=Math.max(d,x[1])}else x.forEach(walk)};walk(f.geometry.coordinates);return [a,b,c,d]}
+function myGeo(){
+  if(MYC.geo)return Promise.resolve(MYC.geo);
+  if(MYC.geoP)return MYC.geoP;
+  return MYC.geoP=(async()=>{
+    if(!window.d3||!d3.geoPath)await myLoadScript('geolib.js');
+    const get=async u=>{const j=await (await fetch(u)).json();const f=topojson.feature(j,j.objects[Object.keys(j.objects)[0]]).features;
+      f.forEach(x=>{if(x.geometry){myFixRing(x.geometry);x.bb=myBBox(x)}});return f.filter(x=>x.geometry)};
+    const [kr,world,adm]=await Promise.all([get('geo-kr.json'),get('geo-world.json'),get('geo-adm1.json')]);
+    MYC.get=get;
+    return MYC.geo={kr,world,adm};
+  })().catch(e=>{MYC.geoP=null;throw e});
+}
+// 좌표 → 어느 나라·주·시군구 (한 번 계산하면 저장해 둠)
+let MYGC=null;
+function myGC(){if(!MYGC){try{MYGC=JSON.parse(localStorage.getItem('placebook.geoc3')||'{}')}catch(e){MYGC={}}}return MYGC}
+function mySaveGC(){try{localStorage.setItem('placebook.geoc3',JSON.stringify(MYGC))}catch(e){}}
+function myHit0(list,lng,lat){
+  for(const f of list){const b=f.bb;if(b[0]<=b[2]&&(lng<b[0]||lng>b[2]||lat<b[1]||lat>b[3]))continue;if(d3.geoContains(f,[lng,lat]))return f}
+  return null;
+}
+// 해안가 장소는 경계를 단순하게 줄이면서 바다로 잡힐 수 있으므로, 못 찾으면 주변(최대 약 8km)을 둘러봄
+function myHit(list,lng,lat){
+  let f=myHit0(list,lng,lat);if(f)return f;
+  // 가장 가까운 둘레에서 가장 많이 걸리는 곳 (한쪽만 보면 강 건너 다른 주가 잡힐 수 있음)
+  for(const r of [.01,.025,.05,.08]){const n=new Map();
+    for(let a=0;a<360;a+=30){const t=a*Math.PI/180,h=myHit0(list,lng+r*Math.cos(t)/Math.cos(lat*Math.PI/180),lat+r*Math.sin(t));if(h)n.set(h,(n.get(h)||0)+1)}
+    if(n.size)return [...n.entries()].sort((x,y)=>y[1]-x[1])[0][0]}
+  return null;
+}
+// 저장할 때 받아 둔 주소의 주·성 이름이 있으면 그걸 먼저 (경계를 단순하게 줄여 생기는 오차를 피함)
+const myNm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s|특별자치|특별|광역|자치|(주|성|현|부|도|시|state|province|prefecture)$/g,'');
+function myByName(list,nm){const k=myNm(nm);if(!k||k.length<2)return null;return list.find(f=>myNm(f.properties.ko)===k||myNm(f.properties.n)===k)||null}
+const myKrN=n=>String(n||'').replace(/^(.+?시)(.+[구])$/,'$1 $2');   // 수원시장안구 → 수원시 장안구
+function myClassify(G,lat,lng,hint){
+  const k=lat.toFixed(3)+','+lng.toFixed(3),gc=myGC();if(gc[k])return gc[k];
+  const kr0=inKorea({lat,lng});
+  const w=kr0?G.world.find(x=>x.properties.a2==='KR'):myHit(G.world,lng,lat);
+  const a2=w?w.properties.a2:(kr0?'KR':'');
+  const al=a2?(G.admHD||G.adm).filter(x=>x.properties.a2===a2):[];
+  const ad=(hint&&myByName(al,hint))||(a2?myHit(al,lng,lat):null);
+  const kr=a2==='KR'?myHit(G.kr,lng,lat):null;
+  const r={a2,ct:w?w.properties.ct:(a2==='KR'?'Asia':''),ad:ad?ad.properties.n:'',adk:ad?(ad.properties.ko||ad.properties.n):'',kr:kr?kr.properties.c:'',krn:kr?myKrN(kr.properties.n):''};
+  gc[k]=r;return r;
+}
+function myPoints(){
+  const pts=[];
+  S.places.forEach(p=>{if(p.status!=='wish'&&isFinite(p.lat)&&isFinite(p.lng)){const a=Array.isArray(p.area)&&!p.areaGuess?p.area:null;pts.push({lat:p.lat,lng:p.lng,p,h:a&&a[1]?(inKorea(p)?a[0]:a[1]):''})}});
+  (S.trips||[]).forEach(t=>(t.stops||[]).forEach(s=>{if(isFinite(s.lat)&&isFinite(s.lng))pts.push({lat:s.lat,lng:s.lng,s})}));
+  return pts;
+}
+async function myStats(G){
+  const pts=myPoints(),V={a2:new Set(),ad:{},kr:new Set(),krn:{},ct:{},cnt:{}};
+  // 아직 판단 안 한 곳이 있을 때만 자세한 주·성 경계(geo-adm1-hd.json, 약 3MB)를 불러와 정확히 판단
+  const gc=myGC();
+  if(!G.admHD&&pts.some(x=>!gc[x.lat.toFixed(3)+','+x.lng.toFixed(3)])){try{G.admHD=await MYC.get('geo-adm1-hd.json')}catch(e){}}
+  for(const x of pts){
+    const c=myClassify(G,x.lat,x.lng,x.h);if(!c.a2)continue;
+    V.a2.add(c.a2);if(c.ct)V.ct[c.ct]=(V.ct[c.ct]||0)+1;
+    if(c.ad){(V.ad[c.a2]=V.ad[c.a2]||new Set()).add(c.ad)}
+    if(c.kr){V.kr.add(c.kr);V.krn[c.kr]=c.krn}
+    const key=c.kr?c.krn:(c.adk||c.a2);V.cnt[key]=(V.cnt[key]||0)+1;
+  }
+  mySaveGC();return V;
+}
+function myPanel(G,p,id,layers,sub){
+  const [x,y,w,h]=p.r,top=sub?12:16;
+  const pj=p.world?d3.geoNaturalEarth1():d3.geoMercator();if(p.rot)pj.rotate(p.rot);
+  if(p.world)pj.fitExtent([[x+4,y+top],[x+w-4,y+h-4]],{type:'Sphere'});
+  else{const [[a,b],[c,d]]=p.box;pj.fitExtent([[x+4,y+top],[x+w-4,y+h-4]],{type:'MultiPoint',coordinates:[[a,b],[c,d],[a,d],[c,b]]})}
+  const g=d3.geoPath(pj);let o=`<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${sub?5:8}"/></clipPath><g clip-path="url(#${id})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${MY_COL.sea}"/>`;
+  for(const L of layers)for(const f of L.f){const d=g(f);if(d)o+=`<path d="${d}" fill="${L.fill(f)}" stroke="${L.st}" stroke-width="${L.sw}"/>`}
+  const lw=p.nm.length*(sub?8:10)+8;
+  o+=`</g><rect x="${x+.5}" y="${y+.5}" width="${w-1}" height="${h-1}" rx="${sub?5:8}" fill="none" stroke="${sub?'#4A6688':'#22385A'}"/>`+
+     `<rect x="${x+4}" y="${y+3}" width="${lw}" height="${sub?11:15}" rx="6" fill="${MY_COL.sea}" opacity=".8"/><text x="${x+8}" y="${y+(sub?11:14)}" fill="#C9D7E8" font-size="${sub?8:10}">${esc(p.nm)}</text>`;
+  return o;
+}
+function myMapSVG(G,V,k){
+  const C=MY_COL,lay=MY_LAY[k];
+  const wl={f:G.world,st:C.landB,sw:.5,fill:f=>V.a2.has(f.properties.a2)&&!(V.ad[f.properties.a2]&&k!=='world')?C.vis:C.land};
+  let layers;
+  if(k==='kr')layers=[{f:G.world,st:C.landB,sw:.5,fill:()=>C.land},{f:G.kr,st:'#3B5679',sw:.3,fill:f=>V.kr.has(f.properties.c)?C.vis:C.land}];
+  else if(k==='world')layers=[wl];
+  else{const vs=[...V.a2].filter(a=>V.ad[a]);layers=[wl,{f:G.adm.filter(f=>vs.includes(f.properties.a2)),st:C.edge,sw:.45,fill:f=>V.ad[f.properties.a2].has(f.properties.n)?C.vis:C.sub}]}
+  const t=++MYC.tok;let o='';
+  lay.P.forEach((p,i)=>{o+=myPanel(G,p,`my${t}_${i}`,layers,false);if(p.ins)o+=myPanel(G,p.ins,`my${t}_i${i}`,layers,true)});
+  return `<svg viewBox="0 0 300 ${lay.H}" role="img" aria-label="색칠 지도">${o}</svg>`;
+}
+function myMapInfo(G,V,k){
+  if(k==='kr'){const n=[...V.kr].map(c=>V.krn[c]);return [`시·군·구 ${G.kr.length}곳 중 ${n.length}곳`,n.join(' · ')]}
+  const nm=a=>{if(MY_SHORT[a])return MY_SHORT[a];const f=G.world.find(x=>x.properties.a2===a);return f?(f.properties.ko||f.properties.n):a};
+  const adk=(a,n)=>{const f=G.adm.find(x=>x.properties.a2===a&&x.properties.n===n);return f?(f.properties.ko||n):n};
+  const as=[...V.a2].filter(a=>k==='world'||(G.world.find(x=>x.properties.a2===a)||{properties:{}}).properties.ct===k||(a==='KR'&&k==='Asia'));
+  if(k==='world')return [`${as.length}개 나라`,as.map(nm).join(' · ')];
+  let nr=0;const txt=as.map(a=>{const s=V.ad[a];if(!s)return nm(a);nr+=s.size;return `${nm(a)}(${[...s].map(n=>adk(a,n)).join(', ')})`});
+  return [`${as.length}개 나라 · ${nr}개 지역`,txt.join(' · ')];
+}
+async function renderMy(){
+  const box=$('#myBody');if(!box)return;
+  // 1) 한눈에 보기: 지도 파일 없이 바로
+  const vis=S.places.filter(p=>p.status!=='wish');
+  const trips=(S.trips||[]).filter(t=>t.end||t===tripNow());
+  const km=(S.tracks||[]).reduce((a,t)=>a+(t.dist||0),0)/1000;
+  const byCat={};vis.forEach(p=>{byCat[p.cat]=(byCat[p.cat]||0)+1});
+  const catTxt=Object.entries(byCat).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([id,n])=>`${cat(id).name} ${n}`).join(' · ');
+  const trek=(S.tracks||[]).filter(t=>t.type==='trek').length;
+  const sumHTML=(V)=>`<div class="my-card"><div class="my-sum">
+     <div><b>${V?V.a2.size:'…'}</b><span>나라</span></div>
+     <div><b>${V?(V.kr.size+Object.values(V.ad).reduce((a,s)=>a+(s?s.size:0),0)-(V.ad.KR?V.ad.KR.size:0)):'…'}</b><span>지역</span></div>
+     <div><b>${vis.length}</b><span>장소</span></div><div><b>${trips.length}</b><span>여행</span></div>
+     <div><b>${km>=100?Math.round(km):km.toFixed(1)}</b><span>기록 km</span></div></div>
+     <div class="my-line">${catTxt||'아직 저장한 장소가 없습니다'}${trek?` · 트레킹 ${trek}회`:''}${V&&Object.keys(V.cnt).length?`<br><small>가장 많이 간 곳: ${esc(Object.entries(V.cnt).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]).join(' · '))}</small>`:''}</div></div>`;
+  box.innerHTML=sumHTML(null)+`<div class="my-card"><div class="my-ttl">색칠 지도<small>지도를 준비하는 중…</small></div></div>`;
+  // 2) 색칠 지도
+  let G,V;
+  try{G=await myGeo();V=await myStats(G)}catch(e){box.innerHTML=sumHTML(null)+`<div class="my-card"><div class="my-ttl">색칠 지도</div><p class="hint">지도 파일을 불러오지 못했습니다. 앱을 다시 열어 보세요.</p></div>`;return}
+  if(tab!==4||curSub)return;
+  const conts=Object.keys(CONT).filter(c=>V.ct[c]||(c==='Asia'&&V.a2.size>1));
+  if(MYC.map!=='kr'&&MYC.map!=='world'&&!conts.includes(MYC.map))MYC.map='kr';
+  const chips=[['kr','국내'],...conts.map(c=>[c,CONT[c]]),['world','세계']];
+  const k=MYC.map,[info,list]=myMapInfo(G,V,k);
+  box.innerHTML=sumHTML(V)+`<div class="my-card"><div class="my-ttl">색칠 지도<small>${esc(info)}</small></div>
+    <div class="my-chips">${chips.map(([id,l])=>`<button data-mymap="${id}" aria-pressed="${id===k}">${l}</button>`).join('')}</div>
+    <div class="my-map">${myMapSVG(G,V,k)}</div>
+    <div class="my-lg"><span><i style="background:${MY_COL.vis}"></i>다녀온 곳</span>${k!=='world'&&k!=='kr'?`<span><i style="background:${MY_COL.sub}"></i>다녀온 나라의 다른 지역</span>`:''}<span><i style="background:${MY_COL.land}"></i>안 가 본 곳</span></div>
+    ${k==='kr'?'<div class="my-list" style="font-size:11px;margin-top:2px">행정구역 경계 2026년 10월 1일 기준</div>':''}
+    <div class="my-list">${esc(list)||'아직 다녀온 곳이 없습니다. 장소를 저장하거나 여행을 기록하면 칠해집니다.'}</div></div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mymap]');if(!b)return;MYC.map=b.dataset.mymap;renderMy()});
+
 function showSub(id){
-  curSub=id&&id!=='main'?id:null;
-  $$('#p-set .sp').forEach(x=>x.hidden=x.id!==('sp-'+(curSub||'main')));
+  curSub=id&&id!=='my'?id:null;                 // 기본 화면은 '나의 기록', 설정 첫 화면은 'main'
+  $$('#p-set .sp').forEach(x=>x.hidden=x.id!==('sp-'+(curSub||'my')));
+  if(!curSub&&tab===4)renderMy();
+  if(curSub==='main')renderSettings();
   $('#p-set').scrollTop=0;
 }
 $('#p-set').addEventListener('click',e=>{
