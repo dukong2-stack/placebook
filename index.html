@@ -838,7 +838,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v142 (2026.12.19)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v143 (2026.12.19)</span></div>
             </div>
           </div>
 
@@ -4952,6 +4952,12 @@ function fabWalk(){
 var wsT=0,wsLast='';
 document.addEventListener('input',e=>{if(e.target.id==='s-wbg'){const v=+e.target.value;$('#v-wbg').textContent=v+'%';S.settings.wbg=v;save();widgetSync()}});
 function wbgShow(){const v=S.settings.wbg==null?95:S.settings.wbg;const i=$('#s-wbg');if(i){i.value=v;$('#v-wbg').textContent=v+'%'}}
+// 위젯 칸이 좁아 여행 이름을 짧게: '관문동 여행 2026.12' → '관문동 12월', '여행 2026.12' → '12월 여행'
+function wShortT(t){
+  t=String(t||'').trim();const m=t.match(/^(.*?)\s*여행\s*(\d{4})\.(\d{1,2})$/);
+  if(m)return m[1]?`${m[1]} ${+m[3]}월`:`${+m[3]}월 여행`;
+  return t.replace(/\s*여행$/,'')||t;
+}
 function widgetSync(now){
   if(!NAT)return;clearTimeout(wsT);
   wsT=setTimeout(()=>{
@@ -4965,7 +4971,7 @@ function widgetSync(now){
           .concat(tripPlaces(t).filter(p=>dayKey(placeAt(p))===today).map(p=>({at:placeAt(p),t:cat(p.cat).emoji+' '+p.name}))).sort((a,b)=>a.at-b.at);
         trip={title:t.title||'여행',day:Math.max(1,day),n:td.length,tot:stops.length+tripPlaces(t).length,chips:td.slice(-3).map(x=>x.t)}}
       const done=S.trips.filter(x=>x.end).sort((a,b)=>b.end-a.end);
-      const last=done[0]?{title:done[0].title||'여행',m:new Date(done[0].start).getMonth()+1}:null;
+      const last=done[0]?{title:wShortT(done[0].title||'여행'),m:new Date(done[0].start).getMonth()+1}:null;
       const d={trip,last,cats:S.cats.map(c=>[c.id,c.emoji,c.name]),trips:S.trips.length,places:S.places.length,g:st.googleKey||'',kr:st.kakaoRest||'',wa:st.wbg==null?95:st.wbg};
       const j=JSON.stringify(d);if(j===wsLast&&!now)return;wsLast=j;
       NAT.call('widgetData',{json:j}).catch(()=>{});

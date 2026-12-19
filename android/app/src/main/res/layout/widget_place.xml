@@ -1,9 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- 여행·지금 여기 위젯(4×1): 왼쪽 동그라미(평소 파랑 ✈ 여행 시작 / 여행 중 빨강 ■ 두 번 눌러 마치기, 앱을 열지 않음) + 여행 요약 + 여행 중 '일정에 담기',
-     오른쪽 지금 여기 상호·거리·↻ + 주황 ＋(내 장소 저장) -->
+     오른쪽 ↻(동그라미, 상호 왼쪽) + 지금 여기 상호·거리 + 주황 ＋(내 장소 저장). 바닥 주황 점선 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent">
     <ImageView android:id="@+id/w_bgimg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_bg" android:contentDescription="@null" />
+    <ImageView android:layout_width="match_parent" android:layout_height="4dp" android:layout_gravity="bottom" android:layout_marginStart="14dp" android:layout_marginEnd="14dp" android:layout_marginBottom="5dp" android:src="@drawable/w_dash_or" android:scaleType="fitXY" android:layerType="software" android:contentDescription="@null" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center_vertical" android:orientation="horizontal"
         android:paddingStart="10dp" android:paddingEnd="8dp">
         <FrameLayout android:id="@+id/w_pmain" android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/w_circle_blue">
@@ -22,11 +23,14 @@
             <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/ic_w_tripadd" android:contentDescription="일정에 담기" />
         </FrameLayout>
         <FrameLayout android:layout_width="1dp" android:layout_height="40dp" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:background="@drawable/w_div" />
+        <FrameLayout android:id="@+id/w_href" android:layout_width="30dp" android:layout_height="30dp" android:layout_marginEnd="8dp" android:contentDescription="다시 찾기">
+            <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_circle" android:contentDescription="@null" />
+            <ImageView android:layout_width="15dp" android:layout_height="15dp" android:layout_gravity="center" android:src="@drawable/ic_w_refresh" android:contentDescription="@null" />
+        </FrameLayout>
         <LinearLayout android:id="@+id/w_hbox" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
                 <ImageView android:layout_width="11dp" android:layout_height="11dp" android:src="@drawable/ic_w_pin" android:contentDescription="@null" />
                 <TextView android:id="@+id/w_hcap" android:layout_height="wrap_content" android:text="지금 여기" android:textColor="@color/w_mu" android:textSize="10sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="2dp" android:ellipsize="end" />
-                <ImageView android:id="@+id/w_href" android:layout_width="22dp" android:layout_height="22dp" android:padding="4dp" android:src="@drawable/ic_w_refresh" android:contentDescription="다시 찾기" />
             </LinearLayout>
             <TextView android:id="@+id/w_hname" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="↻를 눌러 찾기" android:textColor="@color/w_ink" android:textSize="13sp" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:maxLines="2" android:ellipsize="end" android:textStyle="bold" android:lineBreakWordStyle="phrase" />
         </LinearLayout>
