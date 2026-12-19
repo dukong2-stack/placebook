@@ -1,27 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 2×1 장소 추가: 왼쪽 끝 ↻(다시 찾기) · 가운데 지금 있는 곳의 상호·거리 · 오른쪽 끝 ＋ 저장
-     ↻와 ＋를 양 끝에 두어 잘못 누르지 않게 함 -->
+<!-- 2×1 장소 추가: 왼쪽에 '지금 여기 · 거리'와 상호(넓게), 오른쪽 끝에 위 ↻(다시 찾기)·아래 주황 ＋(저장)를 세로로 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent">
     <ImageView android:id="@+id/w_bgimg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_bg" android:contentDescription="@null" />
     <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:gravity="center_vertical"
-        android:paddingStart="6dp" android:paddingEnd="6dp">
-        <FrameLayout android:id="@+id/w_aref" android:layout_width="34dp" android:layout_height="34dp" android:contentDescription="다시 찾기">
-            <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_circle" android:contentDescription="@null" />
-            <ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_gravity="center" android:src="@drawable/ic_w_refresh" android:contentDescription="@null" />
-        </FrameLayout>
+        android:paddingStart="12dp" android:paddingEnd="6dp">
         <LinearLayout android:id="@+id/w_add" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:orientation="vertical" android:gravity="center_vertical"
-            android:paddingStart="8dp" android:paddingEnd="10dp">
+            android:paddingEnd="6dp">
             <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
                 <ImageView android:layout_width="10dp" android:layout_height="10dp" android:src="@drawable/ic_w_pin" android:contentDescription="@null" />
                 <TextView android:id="@+id/w_adist" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="2dp" android:text="지금 여기" android:textColor="@color/w_mu" android:textSize="10sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" />
             </LinearLayout>
-            <TextView android:id="@+id/w_aname" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="↻ 눌러 찾기" android:textColor="@color/w_ink" android:textSize="12sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" android:lineSpacingMultiplier="0.95" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" />
+            <TextView android:id="@+id/w_aname" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="1dp" android:text="↻ 눌러 찾기" android:textColor="@color/w_ink" android:textSize="13sp" android:textStyle="bold" android:maxLines="2" android:ellipsize="end" android:lineSpacingMultiplier="0.95" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" />
         </LinearLayout>
-        <LinearLayout android:id="@+id/w_asave" android:layout_width="wrap_content" android:layout_height="34dp" android:orientation="horizontal" android:gravity="center"
-            android:background="@drawable/w_pill_or" android:paddingStart="9dp" android:paddingEnd="12dp">
-            <ImageView android:layout_width="15dp" android:layout_height="15dp" android:src="@drawable/ic_w_plus" android:contentDescription="@null" />
-            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="3dp" android:text="추가" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold" />
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal">
+            <FrameLayout android:id="@+id/w_aref" android:layout_width="28dp" android:layout_height="28dp" android:contentDescription="다시 찾기">
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_circle" android:contentDescription="@null" />
+                <ImageView android:layout_width="14dp" android:layout_height="14dp" android:layout_gravity="center" android:src="@drawable/ic_w_refresh" android:contentDescription="@null" />
+            </FrameLayout>
+            <FrameLayout android:id="@+id/w_asave" android:layout_width="30dp" android:layout_height="30dp" android:layout_marginTop="7dp" android:background="@drawable/w_circle_or" android:contentDescription="내 장소 저장">
+                <ImageView android:layout_width="15dp" android:layout_height="15dp" android:layout_gravity="center" android:src="@drawable/ic_w_plus" android:contentDescription="@null" />
+            </FrameLayout>
         </LinearLayout>
     </LinearLayout>
 </FrameLayout>

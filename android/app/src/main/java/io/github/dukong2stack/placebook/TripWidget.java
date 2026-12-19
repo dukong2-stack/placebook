@@ -11,7 +11,7 @@ import org.json.JSONObject;
 
 /**
  * 여행 시작 위젯 두 가지 (A안 1×1 버튼, D안 4×1 출발 티켓).
- *  - 평소: 누르면 앱을 열지 않고 바로 여행 시작(Store.tripPI, 국내도 수집).
+ *  - 평소: ✈·'여행 시작하기'를 누르면 앱을 열지 않고 바로 여행 시작(Store.tripPI, 국내도 수집). 4×1 주황 버튼은 내 장소 저장.
  *  - 여행 중: Day·여행 이름·담긴 곳. ■는 한 번 누르면 확인 상태, 6초 안에 한 번 더 누르면 마침(PlaceWidget.A_END_ASK 공유).
  *  - 4×1 여행 중 '＋ 내 장소': 지금 있는 곳 상호를 채운 장소 추가 창(PlaceWidget.saveIntent). 여행 기간에 저장한 장소는 여행에도 담김.
  *  - 여행 정보는 웹앱이 widgetData로 넘긴 wData.trip, 여행 중인지는 폰의 tripOn이 기준.
@@ -83,15 +83,16 @@ public class TripWidget {
                     v.setOnClickPendingIntent(R.id.t4_icon, open);
                 } else {
                     JSONObject last = d.optJSONObject("last");
-                    v.setTextViewText(R.id.t4_cap, "MyTripLog");
+                    // 평소: ✈와 '여행 시작하기'를 누르면 여행 시작, 주황 버튼은 내 장소 저장(확인 창)
+                    v.setTextViewText(R.id.t4_cap, "MyTripLog · ✈ 누르면 출발");
                     v.setTextViewText(R.id.t4_title, "여행 시작하기");
                     v.setTextViewText(R.id.t4_sub, last != null ? "지난 여행 · " + last.optString("title") : "공항에선 알아서 시작돼요");
-                    v.setViewVisibility(R.id.t4_btnic, View.GONE);
-                    v.setTextViewText(R.id.t4_btntx, "출발 ▸");
-                    v.setOnClickPendingIntent(R.id.t4_btn, start);
+                    v.setViewVisibility(R.id.t4_btnic, View.VISIBLE);
+                    v.setTextViewText(R.id.t4_btntx, "내 장소");
+                    v.setOnClickPendingIntent(R.id.t4_btn, PlaceWidget.confirmIntent(c, 487));
                     v.setOnClickPendingIntent(R.id.t4_icon, start);
                     v.setViewVisibility(R.id.t4_stop, View.GONE);
-                    v.setOnClickPendingIntent(R.id.t4_info, Store.openApp(c, "open:trip", 486));
+                    v.setOnClickPendingIntent(R.id.t4_info, start);
                 }
                 m.updateAppWidget(four, v);
             }
