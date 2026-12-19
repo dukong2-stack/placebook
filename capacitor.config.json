@@ -8,8 +8,7 @@
     "appStartPath": "/placebook/index.html"
   },
   "android": {
-    "allowMixedContent": false,
-    "captureInput": true
+    "allowMixedContent": false
   },
   "plugins": {
     "SystemBars": {
