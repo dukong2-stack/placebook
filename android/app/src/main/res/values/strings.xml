@@ -16,4 +16,6 @@
     <string name="widget_place_desc">여행 중 일정에 담기, 지금 있는 곳의 상호를 내 장소로 저장</string>
     <string name="widget_add_desc">장소 추가 (지금 있는 곳 상호로 바로 추가)</string>
     <string name="widget_walk_desc">앱을 열지 않고 걷기 기록 시작</string>
+    <string name="widget_trip1_desc">누르면 바로 여행 기록 시작 (여행 중엔 Day와 마치기)</string>
+    <string name="widget_trip4_desc">출발 티켓: 여행 시작, 여행 중엔 내 장소 저장·마치기</string>
 </resources>

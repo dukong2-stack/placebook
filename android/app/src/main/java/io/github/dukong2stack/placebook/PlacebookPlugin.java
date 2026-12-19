@@ -633,6 +633,17 @@ public class PlacebookPlugin extends Plugin {
         call.resolve(o);
     }
 
+    /** 위젯에서 앱을 열지 않고 저장한 내 장소 대기열을 꺼내고 비움 */
+    @PluginMethod
+    public void placeQueue(PluginCall call) {
+        SharedPreferences s = Store.p(getContext());
+        String q = s.getString("placeQ", "[]");
+        s.edit().putString("placeQ", "[]").apply();
+        JSObject o = new JSObject();
+        try { o.put("list", new JSArray(q)); } catch (Exception e) { o.put("list", new JSArray()); }
+        call.resolve(o);
+    }
+
     /** 집 여러 곳 (첫 집 + 추가 집, 최대 3곳). 빈 목록이면 집 지움 */
     @PluginMethod
     public void setHomes(PluginCall call) {

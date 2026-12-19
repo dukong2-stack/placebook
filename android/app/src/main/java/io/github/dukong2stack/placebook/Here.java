@@ -86,13 +86,13 @@ class Here {
                 SharedPreferences.Editor ed = sp.edit();
                 ed.putFloat("hFromLat", (float) l.getLatitude()).putFloat("hFromLng", (float) l.getLongitude());
                 if (hit != null) {
-                    ed.putString("hIsPlace", "1").putString("hCat", hit[1]).putString("hAddr", hit[3])
+                    ed.putString("hIsPlace", "1").putString("hCat", hit[1]).putString("hAddr", hit[3]).putString("hKind", kindOf(hit))
                         .putFloat("hLat", Float.parseFloat(hit[4])).putFloat("hLng", Float.parseFloat(hit[5]));
                     ed.apply();
                     done(c, pr, hit[0], hit[1], hit[2]);
                 } else {
                     String addr = address(c, l);
-                    ed.putString("hIsPlace", "").putString("hCat", "").putString("hAddr", addr)
+                    ed.putString("hIsPlace", "").putString("hCat", "").putString("hKind", "").putString("hAddr", addr)
                         .putFloat("hLat", (float) l.getLatitude()).putFloat("hLng", (float) l.getLongitude());
                     ed.apply();
                     done(c, pr, addr.isEmpty() ? "주변 상호 없음" : shortAddr(addr), kr.isEmpty() && g.isEmpty() ? "주소 기준 · 키 없음" : "주변 상호를 못 찾음", "");
@@ -126,7 +126,24 @@ class Here {
         return true;
     }
 
-    /** 결과: {이름, 종류, 거리, 주소, 위도, 경도} */
+    /** 앱 기본 분류(food·cafe·sight·etc)로 짐작: 카카오는 분류 코드, 구글은 종류 이름으로 */
+    static String kindOf(String[] hit) {
+        if (hit.length > 6) {
+            switch (hit[6]) {
+                case "FD6": return "food";
+                case "CE7": return "cafe";
+                case "AT4": case "CT1": return "sight";
+                default: return "etc";
+            }
+        }
+        String t = hit[1] == null ? "" : hit[1].toLowerCase();
+        if (t.matches(".*(카페|커피|베이커리|빵|디저트|cafe|coffee|bakery).*")) return "cafe";
+        if (t.matches(".*(식당|음식|레스토랑|요리|맛집|바|펍|주점|restaurant|food|bar|pub|grill|diner).*")) return "food";
+        if (t.matches(".*(관광|명소|박물관|미술관|공원|궁|사찰|성당|전망|museum|gallery|park|landmark|attraction).*")) return "sight";
+        return "etc";
+    }
+
+    /** 결과: {이름, 종류, 거리, 주소, 위도, 경도[, 카카오 분류 코드]} */
     private static String[] kakao(Location l, String key) {
         String[] best = null;
         int bestD = 1 << 30;
@@ -145,7 +162,7 @@ class Here {
                     int k = cat.lastIndexOf('>');
                     String addr = o.optString("road_address_name", "");
                     if (addr.isEmpty()) addr = o.optString("address_name", "");
-                    best = new String[] { o.optString("place_name"), (k >= 0 ? cat.substring(k + 1) : cat).trim(), dist + "m", addr, o.optString("y"), o.optString("x") };
+                    best = new String[] { o.optString("place_name"), (k >= 0 ? cat.substring(k + 1) : cat).trim(), dist + "m", addr, o.optString("y"), o.optString("x"), cg };
                 }
             } catch (Exception ignored) {}
         }

@@ -838,7 +838,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v140 (2026.12.19)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v142 (2026.12.19)</span></div>
             </div>
           </div>
 
@@ -4963,10 +4963,10 @@ function widgetSync(now){
         const day=Math.floor((new Date(today).getTime()-d0)/86400000)+1;
         const td=stops.filter(x=>dayKey(x.at)===today).map(x=>({at:x.at,t:(KIND[x.kind]||KIND.etc)[0]+' '+x.name}))
           .concat(tripPlaces(t).filter(p=>dayKey(placeAt(p))===today).map(p=>({at:placeAt(p),t:cat(p.cat).emoji+' '+p.name}))).sort((a,b)=>a.at-b.at);
-        trip={title:t.title||'여행',day:Math.max(1,day),n:td.length,chips:td.slice(-3).map(x=>x.t)}}
+        trip={title:t.title||'여행',day:Math.max(1,day),n:td.length,tot:stops.length+tripPlaces(t).length,chips:td.slice(-3).map(x=>x.t)}}
       const done=S.trips.filter(x=>x.end).sort((a,b)=>b.end-a.end);
       const last=done[0]?{title:done[0].title||'여행',m:new Date(done[0].start).getMonth()+1}:null;
-      const d={trip,last,trips:S.trips.length,places:S.places.length,g:st.googleKey||'',kr:st.kakaoRest||'',wa:st.wbg==null?95:st.wbg};
+      const d={trip,last,cats:S.cats.map(c=>[c.id,c.emoji,c.name]),trips:S.trips.length,places:S.places.length,g:st.googleKey||'',kr:st.kakaoRest||'',wa:st.wbg==null?95:st.wbg};
       const j=JSON.stringify(d);if(j===wsLast&&!now)return;wsLast=j;
       NAT.call('widgetData',{json:j}).catch(()=>{});
     }catch(e){}
@@ -4974,6 +4974,32 @@ function widgetSync(now){
 }
 /* 위젯·알림으로 앱을 열지 않고 한 여행 시작·마침·일정에 담기를 순서대로 반영 (앱을 열 때 맨 먼저) */
 let tqBusy=null;
+/* 위젯 ＋에서 확인 창으로 앱을 열지 않고 저장한 내 장소를 목록에 넣음 (여행 기간이면 여행에도 담김) */
+let pqBusy=false;
+async function natPlaceQ(){
+  if(!NAT||pqBusy)return;pqBusy=true;
+  try{
+    const r=await NAT.call('placeQueue');const L=(r&&r.list)||[];if(!L.length)return;
+    const added=[];
+    for(const o of L){
+      if(!isFinite(o.lat)||!isFinite(o.lng))continue;
+      if(S.places.some(p=>p.name===o.n&&dist(p,o)<60&&Math.abs((p.createdAt||0)-o.t)<600000))continue;   // 두 번 눌러 겹친 것
+      const k=S.cats.some(c=>c.id===o.k)?o.k:(S.cats.find(c=>c.id==='etc')||S.cats[S.cats.length-1]).id;
+      const p={id:uid(),name:o.n||'이름 없는 곳',lat:o.lat,lng:o.lng,address:o.a||'',region:inKorea(o)?'국내':'해외',status:'visited',
+        cat:k,sub:'',visited:dayKey(o.t),createdAt:o.t,updatedAt:o.t,photos:[],src:'widget'};
+      const c=cat(k);if(o.s&&(c.subs||[]).includes(o.s))p.sub=o.s;
+      S.places.push(p);added.push(p);
+    }
+    if(!added.length)return;
+    save();renderAll();widgetSync();
+    toast(added.length===1?`위젯에서 저장한 ‘${added[0].name}’을(를) 내 장소에 넣었습니다.`:`위젯에서 저장한 ${added.length}곳을 내 장소에 넣었습니다.`);
+    for(const p of added){
+      fetchArea(p).then(a=>{if(a&&a[0]){p.area=a;delete p.areaGuess;save();renderList()}else p.areaGuess=true}).catch(()=>{});
+      if(S.settings.googleKey)fetchGRating(p).then(ok=>{if(ok){save();renderAll()}}).catch(()=>{});
+    }
+    fameAuto(added).then(n=>{if(n){save();renderAll()}});
+  }catch(e){}finally{pqBusy=false}
+}
 function natTripQ(){
   if(!NAT)return Promise.resolve();
   if(tqBusy)return tqBusy;
@@ -5459,9 +5485,10 @@ async function natHome(){try{const h=await NAT.call('home');
     if(NT.home&&!NT.homes2.length&&(S.settings.homes2||[]).length){await NAT.call('setHomes',{list:homesAll().length?[NT.home,...S.settings.homes2]:[]});NT.homes2=S.settings.homes2}}
   homeShow();if(tab===3)renderTripPane();setTimeout(()=>{homeAsk();home2Ask()},2500)}catch(e){}}
 async function natInit(){
-  NAT.on('changed',()=>{recDrain();if(Date.now()-nsAt>3000)natRecSync();if(Date.now()-tdAt>60000)tripDrain()});
-  NAT.on('resume',async()=>{await natTripQ();natRecSync().then(()=>recDrain());tripDrain();natAction();if(sheetOpen&&natPermOpen&&$('.np-list'))openNatPerm();natTripSync(true)});
+  NAT.on('changed',()=>{recDrain();natPlaceQ();if(Date.now()-nsAt>3000)natRecSync();if(Date.now()-tdAt>60000)tripDrain()});
+  NAT.on('resume',async()=>{await natTripQ();natPlaceQ();natRecSync().then(()=>recDrain());tripDrain();natAction();if(sheetOpen&&natPermOpen&&$('.np-list'))openNatPerm();natTripSync(true)});
   NAT.on('action',()=>natAction());
+  natPlaceQ();
   await natTripQ();            // 앱 없이 한 여행 시작·마침부터 (그래야 아래에서 여행을 끄지 않음)
   natTripSync(true);
   natHome();

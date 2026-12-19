@@ -29,7 +29,7 @@ public class AddWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.w_aname, PlaceWidget.hereName(sp).replace("↻를 눌러 찾기", "↻ 눌러 찾기"));
             v.setOnClickPendingIntent(R.id.w_aref, PlaceWidget.refreshIntent(c, 451));
             v.setOnClickPendingIntent(R.id.w_add, PlaceWidget.saveIntent(c, 452));
-            v.setOnClickPendingIntent(R.id.w_asave, PlaceWidget.saveIntent(c, 450));
+            v.setOnClickPendingIntent(R.id.w_asave, PlaceWidget.confirmIntent(c, 450));
             m.updateAppWidget(ids, v);
         } catch (Exception ignored) {}
     }

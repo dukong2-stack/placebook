@@ -98,12 +98,19 @@ public class PlaceWidget extends AppWidgetProvider {
         return Store.openApp(c, act, req);
     }
 
+    /** ＋ 버튼: 상호·분류를 작은 창으로 확인하고 앱을 열지 않고 저장 (다르면 앱에서 고쳐 저장) */
+    static PendingIntent confirmIntent(Context c, int req) {
+        Intent i = new Intent(c, SaveHereActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        return PendingIntent.getActivity(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
     static String hereName(SharedPreferences sp) {
         String n = sp.getString("hName", "");
         return n.isEmpty() ? "↻를 눌러 찾기" : n;
     }
 
     static void update(Context c) {
+        TripWidget.update(c);   // 여행 시작 위젯(1×1·4×1)도 같은 때 갱신
         try {
             AppWidgetManager m = AppWidgetManager.getInstance(c);
             int[] ids = m.getAppWidgetIds(new ComponentName(c, PlaceWidget.class));
@@ -160,7 +167,7 @@ public class PlaceWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.w_hname, hereName(sp));
             v.setOnClickPendingIntent(R.id.w_href, refreshIntent(c, 464));
             v.setOnClickPendingIntent(R.id.w_hbox, saveIntent(c, 466));
-            v.setOnClickPendingIntent(R.id.w_hsave, saveIntent(c, 465));
+            v.setOnClickPendingIntent(R.id.w_hsave, confirmIntent(c, 465));
             m.updateAppWidget(ids, v);
         } catch (Exception ignored) {}
     }

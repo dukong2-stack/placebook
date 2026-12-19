@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 출발 티켓 위젯 아래 주황 점선 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="line">
+    <stroke android:width="2dp" android:color="#B3F2A65A" android:dashWidth="2dp" android:dashGap="4dp" />
+</shape>
