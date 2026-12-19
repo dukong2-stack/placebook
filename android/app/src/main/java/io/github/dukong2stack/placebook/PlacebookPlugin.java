@@ -433,6 +433,58 @@ public class PlacebookPlugin extends Plugin {
         call.resolve();
     }
 
+    /** 결산 카드 이미지 공유: base64 PNG를 캐시에 저장해 FileProvider로 보냄 (카톡 등에서 이미지 + 글) */
+    @PluginMethod
+    public void shareImage(PluginCall call) {
+        try {
+            byte[] png = android.util.Base64.decode(call.getString("data", ""), android.util.Base64.DEFAULT);
+            java.io.File dir = new java.io.File(getContext().getCacheDir(), "share");
+            dir.mkdirs();
+            java.io.File f = new java.io.File(dir, call.getString("name", "mytriplog.png"));
+            try (java.io.FileOutputStream o = new java.io.FileOutputStream(f)) { o.write(png); }
+            android.net.Uri u = androidx.core.content.FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", f);
+            Intent s = new Intent(Intent.ACTION_SEND);
+            s.setType("image/png");
+            s.putExtra(Intent.EXTRA_STREAM, u);
+            String text = call.getString("text", "");
+            if (!text.isEmpty()) s.putExtra(Intent.EXTRA_TEXT, text);
+            s.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent ch = Intent.createChooser(s, call.getString("title", "공유"));
+            ch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            getContext().startActivity(ch);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("share fail: " + e.getMessage());
+        }
+    }
+
+    /** 결산 카드 이미지 저장: 사진첩 Pictures/마이트립로그 */
+    @PluginMethod
+    public void saveImage(PluginCall call) {
+        try {
+            byte[] png = android.util.Base64.decode(call.getString("data", ""), android.util.Base64.DEFAULT);
+            String name = call.getString("name", "mytriplog.png");
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.Images.Media.DISPLAY_NAME, name);
+                v.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+                v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/마이트립로그");
+                android.net.Uri u = getContext().getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+                try (OutputStream o = getContext().getContentResolver().openOutputStream(u)) { o.write(png); }
+            } else {
+                java.io.File dir = new java.io.File(getContext().getExternalFilesDir(Environment.DIRECTORY_PICTURES), "마이트립로그");
+                dir.mkdirs();
+                try (java.io.FileOutputStream o = new java.io.FileOutputStream(new java.io.File(dir, name))) { o.write(png); }
+            }
+            JSObject r = new JSObject();
+            r.put("ok", true);
+            r.put("where", "사진 › Pictures › 마이트립로그");
+            call.resolve(r);
+        } catch (Exception e) {
+            call.reject("save fail: " + e.getMessage());
+        }
+    }
+
     private OutputStream fileOut;
     private String fileWhere = "";
 

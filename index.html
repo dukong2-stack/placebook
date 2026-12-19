@@ -575,6 +575,16 @@ button.ti-b{cursor:pointer}
 .my-chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
 .my-chips button{border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:14px;padding:6px 11px;font:inherit;font-size:12.5px;cursor:pointer}
 .my-chips button[aria-pressed="true"]{background:#2B6FC4;color:#fff;border-color:#2B6FC4}
+.rc-row{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 0 8px;margin:0 -4px}
+.rc-c{flex:0 0 72%;scroll-snap-align:center;display:block;text-align:center;font-size:13px;color:var(--muted)}
+.rc-c img{width:100%;border-radius:14px;display:block;margin-bottom:6px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
+.my-chips em{font-style:normal;font-size:11px;opacity:.75;margin-left:2px}
+.my-chips button.yet{border-style:dashed;background:transparent;color:var(--muted)}
+.my-chips button.yet[aria-pressed="true"]{background:var(--paper);color:var(--ink);border-color:var(--muted)}
+.my-map{position:relative}
+.my-map.yet svg{opacity:.45;filter:grayscale(.6)}
+.my-yet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:82%;text-align:center;background:rgba(8,17,31,.88);border:1px dashed #5A7AA0;border-radius:14px;padding:12px 10px;color:#DCE6F2}
+.my-yet b{display:block;font-size:14px;margin-bottom:4px}.my-yet span{font-size:12px;color:#9FB3CC}
 .my-map svg{width:100%;height:auto;display:block}
 .my-lg{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px;font-size:11.5px;color:var(--muted)}.my-lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .my-list{margin-top:6px;font-size:12.5px;line-height:1.6;color:var(--muted)}
@@ -678,7 +688,7 @@ button.ti-b{cursor:pointer}
         </button>
       </section>
 
-      <section class="page scroll" id="p-list" aria-label="목록">
+      <section class="page scroll" id="p-list" aria-label="내 장소">
         <div class="inner">
           <header class="ph"><h1 class="lgo" aria-label="MyPlaces 저장된 장소"><span class="lg-my">My</span><span class="lg-tr">Places</span><svg class="lg-hk lg-up" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10.6" cy="3.1" r="2.6" fill="#FF3B30"/><rect x="4.3" y="6.3" width="4.4" height="6.4" rx="1.3" fill="#FF9500"/><path d="M8.9 6.1 12.7 6.6 11.8 13.3 8.4 12.9Z" fill="#FFD60A"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="hl1" d="M11.1 12.9 14 17.6 14.4 22.8" stroke="#34C759" stroke-width="3.125"/><path class="hl2" d="M9.2 12.9 7.8 17.9 5.8 22.6" stroke="#0A84FF" stroke-width="3.125"/><path class="ha" d="M12.1 7.7 14.8 11.1" stroke="#3D5AFE" stroke-width="2.375"/><path class="ha" d="M15.3 9.6 16.8 23.2" stroke="#BF5AF2" stroke-width="1.625"/></g></svg><span class="lg-trail"></span><svg class="lg-pn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-3.9 0-7 3-7 6.9 0 5.2 7 12.1 7 12.1s7-6.9 7-12.1c0-3.9-3.1-6.9-7-6.9z" fill="var(--lgc)"/><circle cx="12" cy="9.4" r="2.6" fill="var(--paper)"/></svg></h1><span class="count" id="listCount"></span><button class="btn small" id="optBtn" aria-expanded="false">정렬·필터</button></header>
           <div class="tools">
@@ -762,15 +772,15 @@ button.ti-b{cursor:pointer}
         </div>
       </section>
 
-      <section class="page scroll" id="p-set" aria-label="설정">
+      <section class="page scroll" id="p-set" aria-label="발자취">
         <div class="inner">
           <!-- 설정 첫 화면 -->
           <div class="sp" id="sp-my">
-            <header class="ph my-h"><h1>나의 기록</h1><button class="my-gear" data-sp="main" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button></header>
+            <header class="ph my-h"><h1>발자취</h1><button class="my-gear" data-sp="main" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button></header>
             <div id="myBody"></div>
           </div>
           <div class="sp" id="sp-main" hidden>
-            <header class="ph sph"><button class="sback" data-sp="my" aria-label="나의 기록으로">‹</button><h1>설정</h1></header>
+            <header class="ph sph"><button class="sback" data-sp="my" aria-label="발자취로">‹</button><h1>설정</h1></header>
             <h2 class="sgh">화면</h2>
             <div class="sgrp">
               <label class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg></span><span class="st">화면 모드</span><span class="sv" id="v-theme"></span><span class="chev" aria-hidden="true">›</span>
@@ -812,7 +822,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v128 (2026.12.19)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v131 (2026.12.19)</span></div>
             </div>
           </div>
 
@@ -873,10 +883,10 @@ button.ti-b{cursor:pointer}
 
   <nav id="tabs" aria-label="화면 이동">
     <button data-tab="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>지도</button>
-    <button data-tab="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>목록</button>
+    <button data-tab="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>내 장소</button>
     <button data-tab="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>내 주변</button>
     <button data-tab="3"><img class="tab-app" src="icon-192.png" alt="">기록</button>
-    <button data-tab="4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5"/></svg>나의 기록</button>
+    <button data-tab="4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 3.5c1.8 0 2.8 1.9 2.8 4.3S9.5 12.5 7.6 12.5 5 10.3 5 8s.7-4.5 2.5-4.5Z"/><path d="M5.6 14.6h4.1l-.3 2.6a1.8 1.8 0 0 1-3.5 0Z"/><path d="M16.5 7.5c1.8 0 2.5 2.1 2.5 4.5s-.8 4.5-2.6 4.5-2.7-2.3-2.7-4.6.9-4.4 2.8-4.4Z"/><path d="M14.3 18.6h4.1l-.3 1.6a1.8 1.8 0 0 1-3.5 0Z"/></svg>발자취</button>
   </nav>
   <button id="fab"><span class="lane" aria-hidden="true"><svg class="lg-hk walk a" viewBox="0 0 20 24" aria-hidden="true"><defs><linearGradient id="fabHkE" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#FF8A80"/><stop offset="0.25" stop-color="#FFD180"/><stop offset="0.5" stop-color="#FFFF8D"/><stop offset="0.7" stop-color="#B9F6CA"/><stop offset="0.85" stop-color="#80D8FF"/><stop offset="1" stop-color="#EA80FC"/></linearGradient></defs><circle cx="10.6" cy="3.1" r="2.6" fill="url(#fabHkE)"/><rect x="4.3" y="6.3" width="4.4" height="6.4" rx="1.3" fill="url(#fabHkE)"/><path d="M8.9 6.1 12.7 6.6 11.8 13.3 8.4 12.9Z" fill="url(#fabHkE)"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="hl1" d="M11.1 12.9 14 17.6 14.4 22.8" stroke="url(#fabHkE)" stroke-width="3.125"/><path class="hl2" d="M9.2 12.9 7.8 17.9 5.8 22.6" stroke="url(#fabHkE)" stroke-width="3.125"/><path class="ha" d="M12.1 7.7 14.8 11.1" stroke="url(#fabHkE)" stroke-width="2.375"/><path class="ha" d="M15.3 9.6 16.8 23.2" stroke="url(#fabHkE)" stroke-width="1.625"/></g></svg><svg class="lg-hk walk b" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10.6" cy="3.1" r="2.6" fill="#FF3B30"/><rect x="4.3" y="6.3" width="4.4" height="6.4" rx="1.3" fill="#FF9500"/><path d="M8.9 6.1 12.7 6.6 11.8 13.3 8.4 12.9Z" fill="#FFD60A"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="hl1" d="M11.1 12.9 14 17.6 14.4 22.8" stroke="#34C759" stroke-width="3.125"/><path class="hl2" d="M9.2 12.9 7.8 17.9 5.8 22.6" stroke="#0A84FF" stroke-width="3.125"/><path class="ha" d="M12.1 7.7 14.8 11.1" stroke="#3D5AFE" stroke-width="2.375"/><path class="ha" d="M15.3 9.6 16.8 23.2" stroke="#BF5AF2" stroke-width="1.625"/></g></svg></span><span class="fl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>장소 추가</span></button>
 </div>
@@ -3041,7 +3051,7 @@ let curSub=null;
 /* ───────── 나의 기록 탭: 한눈에 보기 + 색칠 지도 ─────────
    지도 파일(앱 안에 들어 있음, 인터넷·키 불필요): geo-kr.json(시·군·구, 통계청 행정동 경계 2026.10.1 기준을 시·군·구로 합침 — vuski/admdongkor), geo-world.json(나라, Natural Earth 50m),
    geo-adm1.json(나라별 주·성·도, Natural Earth 10m를 단순화). 그리는 도구 geolib.js(d3-geo·topojson, 처음 열 때만 불러옴) */
-const MYC={geo:null,geoP:null,map:'kr',tok:0};
+const MYC={geo:null,geoP:null,map:'world',tok:0};
 const CONT={Asia:'아시아',Europe:'유럽','North America':'북미','South America':'남미',Africa:'아프리카',Oceania:'오세아니아'};
 const MY_COL={sea:'#08111F',land:'#22374F',landB:'#3B5679',sub:'#2E4A6F',vis:'#4F9BE6',edge:'#0B1626'};
 const MY_SHORT={KR:'한국',KP:'북한',CN:'중국',US:'미국',AU:'호주',GB:'영국',TW:'대만',VN:'베트남',RU:'러시아',AE:'아랍에미리트',NZ:'뉴질랜드',PH:'필리핀',CZ:'체코',DE:'독일',FR:'프랑스',IT:'이탈리아',ES:'스페인',JP:'일본',TH:'태국'};
@@ -3165,6 +3175,7 @@ function myMapInfo(G,V,k){
   const adk=(a,n)=>{const f=G.adm.find(x=>x.properties.a2===a&&x.properties.n===n);return f?(f.properties.ko||n):n};
   const as=[...V.a2].filter(a=>k==='world'||(G.world.find(x=>x.properties.a2===a)||{properties:{}}).properties.ct===k||(a==='KR'&&k==='Asia'));
   if(k==='world')return [`${as.length}개 나라`,as.map(nm).join(' · ')];
+  if(!as.length)return ['아직 가 본 곳 없음',' '];
   let nr=0;const txt=as.map(a=>{const s=V.ad[a];if(!s)return nm(a);nr+=s.size;return `${nm(a)}(${[...s].map(n=>adk(a,n)).join(', ')})`});
   return [`${as.length}개 나라 · ${nr}개 지역`,txt.join(' · ')];
 }
@@ -3183,23 +3194,145 @@ async function renderMy(){
      <div><b>${vis.length}</b><span>장소</span></div><div><b>${trips.length}</b><span>여행</span></div>
      <div><b>${km>=100?Math.round(km):km.toFixed(1)}</b><span>기록 km</span></div></div>
      <div class="my-line">${catTxt||'아직 저장한 장소가 없습니다'}${trek?` · 트레킹 ${trek}회`:''}${V&&Object.keys(V.cnt).length?`<br><small>가장 많이 간 곳: ${esc(Object.entries(V.cnt).sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0]).join(' · '))}</small>`:''}</div></div>`;
-  box.innerHTML=sumHTML(null)+`<div class="my-card"><div class="my-ttl">색칠 지도<small>지도를 준비하는 중…</small></div></div>`;
+  box.innerHTML=sumHTML(null)+`<div class="my-card"><div class="my-ttl">색칠 지도<small>지도를 준비하는 중…</small></div></div>`+rcCardHTML();
   // 2) 색칠 지도
   let G,V;
   try{G=await myGeo();V=await myStats(G)}catch(e){box.innerHTML=sumHTML(null)+`<div class="my-card"><div class="my-ttl">색칠 지도</div><p class="hint">지도 파일을 불러오지 못했습니다. 앱을 다시 열어 보세요.</p></div>`;return}
   if(tab!==4||curSub)return;
-  const conts=Object.keys(CONT).filter(c=>V.ct[c]||(c==='Asia'&&V.a2.size>1));
-  if(MYC.map!=='kr'&&MYC.map!=='world'&&!conts.includes(MYC.map))MYC.map='kr';
-  const chips=[['kr','국내'],...conts.map(c=>[c,CONT[c]]),['world','세계']];
+  // 대륙별 다녀온 나라 수 (한국은 국내 칸에서 따로 보므로 대륙 수에서는 뺌)
+  const cn={};V.a2.forEach(a=>{if(a==='KR')return;const w=G.world.find(x=>x.properties.a2===a);const c=w&&w.properties.ct;if(CONT[c])cn[c]=(cn[c]||0)+1});
+  const went=Object.keys(CONT).filter(c=>cn[c]).sort((a,b)=>cn[b]-cn[a]), yet=Object.keys(CONT).filter(c=>!cn[c]);
+  if(!MY_LAY[MYC.map])MYC.map='world';
+  const krN=V.kr.size;
+  const chips=[['world','세계',V.a2.size,''],['kr','국내',krN,''],...went.map(c=>[c,CONT[c],cn[c],'']),...yet.map(c=>[c,CONT[c],0,'yet'])];
   const k=MYC.map,[info,list]=myMapInfo(G,V,k);
   box.innerHTML=sumHTML(V)+`<div class="my-card"><div class="my-ttl">색칠 지도<small>${esc(info)}</small></div>
-    <div class="my-chips">${chips.map(([id,l])=>`<button data-mymap="${id}" aria-pressed="${id===k}">${l}</button>`).join('')}</div>
-    <div class="my-map">${myMapSVG(G,V,k)}</div>
+    <div class="my-chips">${chips.map(([id,l,n,y])=>`<button data-mymap="${id}" class="${y}" aria-pressed="${id===k}">${l} <em>${n}</em></button>`).join('')}</div>
+    <div class="my-map${yet.includes(k)?' yet':''}">${myMapSVG(G,V,k)}${yet.includes(k)?`<div class="my-yet"><b>아직 가 본 곳이 없는 대륙이에요</b><span>${CONT[k]}에서 장소를 저장하거나 여행을 기록하면 여기에 칠해집니다.</span></div>`:''}</div>
     <div class="my-lg"><span><i style="background:${MY_COL.vis}"></i>다녀온 곳</span>${k!=='world'&&k!=='kr'?`<span><i style="background:${MY_COL.sub}"></i>다녀온 나라의 다른 지역</span>`:''}<span><i style="background:${MY_COL.land}"></i>안 가 본 곳</span></div>
     ${k==='kr'?'<div class="my-list" style="font-size:11px;margin-top:2px">행정구역 경계 2026년 10월 1일 기준</div>':''}
-    <div class="my-list">${esc(list)||'아직 다녀온 곳이 없습니다. 장소를 저장하거나 여행을 기록하면 칠해집니다.'}</div></div>`;
+    <div class="my-list">${esc(list)||'아직 다녀온 곳이 없습니다. 장소를 저장하거나 여행을 기록하면 칠해집니다.'}</div></div>`+rcCardHTML();
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mymap]');if(!b)return;MYC.map=b.dataset.mymap;renderMy()});
+
+/* ───────── 발자취 2단계: 결산 카드 (기간을 골라 언제든 중간 결산) ─────────
+   카드는 canvas로 직접 그림(1080×1680) → 이미지 저장(사진첩)·공유(이미지 + 앱 링크) */
+const RC={per:'year',from:'',to:'',imgs:[],data:null};
+const RC_LINK='https://dukong2-stack.github.io/placebook/';
+function rcRange(){
+  const now=new Date(),y=now.getFullYear(),end=Date.now();
+  if(RC.per==='year')return [new Date(y,0,1).getTime(),end,`${y} 중간 결산`];
+  if(RC.per==='month')return [new Date(y,now.getMonth(),1).getTime(),end,`${now.getMonth()+1}월 결산`];
+  if(RC.per==='trip'){const t=(S.trips||[]).filter(t=>t.end).sort((a,b)=>b.end-a.end)[0]||tripNow();if(t)return [t.start,tEnd(t),(t.title||'여행')+' 결산'];return [end-30*DAY,end,'최근 여행']}
+  if(RC.per==='all')return [0,end,'지금까지 전체 결산'];
+  const a=RC.from?new Date(RC.from+'T00:00').getTime():end-30*DAY,b=RC.to?new Date(RC.to+'T23:59').getTime():end;
+  return [Math.min(a,b),Math.max(a,b),'기간 결산'];
+}
+async function rcData(){
+  const [a,b,title]=rcRange(),G=await myGeo();
+  const inR=ms=>ms>=a&&ms<=b;
+  const pl=S.places.filter(p=>p.status!=='wish'&&isFinite(p.lat)&&inR(placeAt(p)));
+  const trips=(S.trips||[]).filter(t=>t.start<=b&&tEnd(t)>=a&&((t.stops||[]).length||tripPlaces(t).length));
+  const stops=[];trips.forEach(t=>(t.stops||[]).forEach(s=>{if(inR(s.at)&&isFinite(s.lat))stops.push(s)}));
+  const trk=(S.tracks||[]).filter(t=>inR(t.start));
+  const V={a2:new Set(),ad:{},kr:new Set(),krn:{},ct:{},cnt:{}};
+  const gc=myGC();if(!G.admHD&&[...pl,...stops].some(x=>!gc[x.lat.toFixed(3)+','+x.lng.toFixed(3)])){try{G.admHD=await MYC.get('geo-adm1-hd.json')}catch(e){}}
+  for(const x of [...pl,...stops]){const c=myClassify(G,x.lat,x.lng);if(!c.a2)continue;V.a2.add(c.a2);if(c.ad)(V.ad[c.a2]=V.ad[c.a2]||new Set()).add(c.ad);if(c.kr){V.kr.add(c.kr);V.krn[c.kr]=c.krn}
+    const key=c.a2==='KR'?(c.krn||c.adk):(c.adk||MY_SHORT[c.a2]||c.a2);V.cnt[key]=(V.cnt[key]||0)+1}
+  mySaveGC();
+  const regions=V.kr.size+Object.entries(V.ad).reduce((s,[k,v])=>s+(k==='KR'?0:v.size),0);
+  const km=trk.reduce((s,t)=>s+(t.dist||0),0)/1000;
+  const best=trk.slice().sort((x,y)=>(y.dist||0)-(x.dist||0))[0];
+  const longTrip=trips.slice().sort((x,y)=>(tEnd(y)-y.start)-(tEnd(x)-x.start))[0];
+  const top=Object.entries(V.cnt).sort((x,y)=>y[1]-x[1]).slice(0,3);
+  return {a,b,title,places:pl.length,trips:trips.length,V,regions,km,best,longTrip,top,G};
+}
+function rcWrap(ctx,text,x,y,maxW,lh){let line='',yy=y;for(const ch of String(text)){if(ctx.measureText(line+ch).width>maxW&&line){ctx.fillText(line,x,yy);line=ch;yy+=lh}else line+=ch}if(line)ctx.fillText(line,x,yy);return yy}
+function rcCards(D){
+  const W=1080,H=1680,F=getComputedStyle(document.body).fontFamily||'sans-serif',who=(S.settings.nick||'').trim();
+  const fmt=ms=>{const d=new Date(ms);return `${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`};
+  const span=D.a?`${fmt(D.a)} ~ ${fmt(D.b)}`:`~ ${fmt(D.b)}`;
+  const mk=()=>{const c=document.createElement('canvas');c.width=W;c.height=H;return c};
+  const foot=(ctx,col)=>{ctx.fillStyle=col;ctx.font=`500 34px ${F}`;ctx.fillText('MyTripLog',80,H-90);ctx.font=`30px ${F}`;ctx.textAlign='right';ctx.fillText('마이트립로그',W-80,H-90);ctx.textAlign='left'};
+  // 1장: 총정리
+  const c1=mk(),x1=c1.getContext('2d');
+  x1.fillStyle='#1E63B8';x1.fillRect(0,0,W,H);
+  x1.strokeStyle='rgba(255,255,255,.16)';x1.lineWidth=10;x1.setLineDash([2,26]);x1.lineCap='round';
+  x1.beginPath();x1.moveTo(80,H-260);x1.bezierCurveTo(360,H-420,520,H-180,760,H-430);x1.bezierCurveTo(880,H-560,980,H-500,1020,H-640);x1.stroke();x1.setLineDash([]);
+  x1.fillStyle='#CFE0F3';x1.font=`36px ${F}`;x1.fillText(`${who?who+'의 ':''}${D.title}`,80,150);x1.fillText(span,80,205);
+  x1.fillStyle='#fff';x1.font=`700 110px ${F}`;
+  const head=D.trips?[`${D.trips}번 떠나`,`${D.places}곳을`,'남겼어요']:[`${D.places}곳을`,'남겼어요'];
+  head.forEach((t,i)=>x1.fillText(t,80,400+i*135));
+  const st=[[D.V.a2.size,'나라'],[D.regions,'지역'],[D.places,'장소'],[D.km>=100?Math.round(D.km):D.km.toFixed(1),'기록 km']];
+  st.forEach(([n,l],i)=>{const x=80+(i%2)*470,y=1010+Math.floor(i/2)*230;x1.fillStyle='rgba(255,255,255,.12)';x1.beginPath();x1.roundRect(x,y,430,190,28);x1.fill();
+    x1.fillStyle='#fff';x1.font=`700 84px ${F}`;x1.fillText(String(n),x+36,y+105);x1.fillStyle='#CFE0F3';x1.font=`34px ${F}`;x1.fillText(l,x+36,y+158)});
+  foot(x1,'rgba(255,255,255,.85)');
+  // 2장: 기억에 남는 곳 + 색칠 지도
+  const c2=mk(),x2=c2.getContext('2d');
+  x2.fillStyle='#0F2A4C';x2.fillRect(0,0,W,H);
+  x2.fillStyle='#9FC2E8';x2.font=`36px ${F}`;x2.fillText('가장 많이 간 곳',80,150);
+  x2.fillStyle='#fff';x2.font=`700 64px ${F}`;
+  (D.top.length?D.top:[['아직 기록이 없어요',0]]).forEach(([n,c],i)=>{x2.fillStyle='#6FB6F5';x2.fillText(String(i+1),80,265+i*100);x2.fillStyle='#fff';x2.fillText(n+(c?`  ${c}곳`:''),150,265+i*100)});
+  // 지도: 해외가 있으면 세계, 아니면 국내
+  const abroad=[...D.V.a2].some(a=>a!=='KR'),G=D.G;
+  const mx=80,my=600,mw=W-160,mh=abroad?520:700;
+  x2.fillStyle='#08111F';x2.beginPath();x2.roundRect(mx,my,mw,mh,30);x2.fill();
+  x2.save();x2.beginPath();x2.roundRect(mx,my,mw,mh,30);x2.clip();
+  const pj=abroad?d3.geoNaturalEarth1().fitExtent([[mx+20,my+20],[mx+mw-20,my+mh-20]],{type:'Sphere'})
+                 :d3.geoMercator().fitExtent([[mx+20,my+20],[mx+mw-20,my+mh-20]],{type:'MultiPoint',coordinates:[[125.9,33.1],[129.6,38.62],[125.9,38.62],[129.6,33.1]]});
+  const gp=d3.geoPath(pj,x2);
+  const draw=(f,fill,stroke,lw)=>{x2.beginPath();gp(f);x2.fillStyle=fill;x2.fill();x2.strokeStyle=stroke;x2.lineWidth=lw;x2.stroke()};
+  if(abroad)G.world.forEach(f=>draw(f,D.V.a2.has(f.properties.a2)?'#4F9BE6':'#22374F','#3B5679',1));
+  else G.kr.forEach(f=>draw(f,D.V.kr.has(f.properties.c)?'#4F9BE6':'#22374F','#3B5679',1.2));
+  x2.restore();
+  x2.fillStyle='#9FC2E8';x2.font=`34px ${F}`;
+  const ly=my+mh+80;
+  x2.fillText(abroad?`${D.V.a2.size}개 나라`:`시·군·구 ${D.V.kr.size}곳`,80,ly);
+  let yy=ly+70;x2.fillStyle='#DCE8F6';x2.font=`38px ${F}`;
+  if(D.longTrip){yy=rcWrap(x2,`가장 긴 여행  ${D.longTrip.title||'여행'} · ${Math.max(1,Math.round((tEnd(D.longTrip)-D.longTrip.start)/DAY))}일`,80,yy,W-160,52)+66}
+  if(D.best&&D.best.dist){const d=new Date(D.best.start);rcWrap(x2,`가장 멀리 간 기록  ${d.getMonth()+1}.${d.getDate()} · ${(D.best.dist/1000).toFixed(1)}km`,80,yy,W-160,52)}
+  foot(x2,'rgba(220,232,246,.7)');
+  return [c1,c2];
+}
+async function openRecap(){
+  sheet(`<h2 class="sh-title">결산 카드</h2><p class="hint" style="margin-top:-6px">만드는 중…</p>`);
+  let D;try{D=await rcData()}catch(e){sheet(`<h2 class="sh-title">결산 카드</h2><p class="hint">지도 파일을 불러오지 못했습니다. 다시 시도해 주세요.</p><div class="btns end"><button class="btn" data-act="close">닫기</button></div>`);return}
+  RC.data=D;const cs=rcCards(D);RC.imgs=cs.map(c=>c.toDataURL('image/png'));
+  sheet(`<h2 class="sh-title">결산 카드</h2>
+    <p class="hint" style="margin-top:-6px">옆으로 넘겨 보고, 원하는 카드를 저장하거나 공유하세요.</p>
+    <div class="rc-row">${RC.imgs.map((u,i)=>`<label class="rc-c"><img src="${u}" alt="결산 카드 ${i+1}"><span><input type="radio" name="rcsel" value="${i}"${i===0?' checked':''}> ${i+1}장</span></label>`).join('')}</div>
+    <label>카드에 표시할 이름 <small class="hint">(비우면 표시 안 함)</small><span class="st-row"><input id="rc-nick" value="${esc(S.settings.nick||'')}" placeholder="예: 듀콩"><button class="btn small" data-rc="nick">적용</button></span></label>
+    <div class="btns end"><button class="btn" data-act="close">닫기</button><button class="btn" data-rc="save">이미지 저장</button><button class="btn primary" data-rc="share">공유</button></div>`);
+}
+function rcSel(){const r=document.querySelector('input[name=rcsel]:checked');return r?+r.value:0}
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-rc]');if(!b)return;const a=b.dataset.rc;
+  if(a==='per'){RC.per=b.dataset.v;renderMy();return}
+  if(a==='make'){if(RC.per==='custom'){RC.from=($('#rc-from')||{}).value||'';RC.to=($('#rc-to')||{}).value||''}openRecap();return}
+  if(a==='nick'){S.settings.nick=($('#rc-nick').value||'').trim().slice(0,12);save();openRecap();return}
+  const i=rcSel(),url=RC.imgs[i];if(!url)return;
+  const name=`마이트립로그-결산-${new Date().toISOString().slice(0,10)}-${i+1}.png`,b64=url.split(',')[1];
+  const text=`내 여행 기록이에요 ✈\n나도 내 기록 만들기 ▸ ${RC_LINK}`;
+  if(a==='save'){
+    if(NAT){try{const r=await NAT.call('saveImage',{data:b64,name});toast(`사진첩에 저장했습니다 (${r.where||'Pictures/마이트립로그'})`)}catch(err){toast('저장하지 못했습니다.')}}
+    else{const l=document.createElement('a');l.href=url;l.download=name;document.body.append(l);l.click();l.remove()}
+    return;
+  }
+  if(a==='share'){
+    if(NAT){try{await NAT.call('shareImage',{data:b64,name,text,title:'결산 카드 공유'})}catch(err){toast('공유하지 못했습니다.')}return}
+    try{const blob=await (await fetch(url)).blob(),f=new File([blob],name,{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text});return}}catch(err){}
+    const l=document.createElement('a');l.href=url;l.download=name;document.body.append(l);l.click();l.remove();toast('이미지를 내려받았습니다. 메신저에서 첨부해 보내세요.');
+  }
+});
+function rcCardHTML(){
+  const P=[['year','올해'],['month','이번 달'],['trip','지난 여행'],['all','전체'],['custom','기간 직접']];
+  const today=new Date().toISOString().slice(0,10);
+  return `<div class="my-card"><div class="my-ttl">결산<small>언제든 지금까지로</small></div>
+    <div class="my-chips">${P.map(([v,l])=>`<button data-rc="per" data-v="${v}" aria-pressed="${RC.per===v}">${l}</button>`).join('')}</div>
+    ${RC.per==='custom'?`<div class="st-row" style="margin:-2px 0 10px"><input type="date" id="rc-from" value="${RC.from||today.slice(0,8)+'01'}"><span style="color:var(--muted)">~</span><input type="date" id="rc-to" value="${RC.to||today}"></div>`:''}
+    <button class="btn primary" style="width:100%" data-rc="make">결산 카드 만들기</button></div>`;
+}
 
 function showSub(id){
   curSub=id&&id!=='my'?id:null;                 // 기본 화면은 '나의 기록', 설정 첫 화면은 'main'
