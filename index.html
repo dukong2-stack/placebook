@@ -451,6 +451,11 @@ html[data-theme="dark"] #buMini{color:#FFD23F}
 .lgo .ty{color:#E3A600}html[data-theme="dark"] .lgo .ty{color:#FFC83D}
 .rx-t b{font-size:12px;color:#E3A600}html[data-theme="dark"] .rx-t b{color:#FFD23F}
 .rx-t small{font-size:12px}
+/* 탭 제목 통일: My는 노랑, 끝 글자(Log·ces·ail)는 빨강 */
+.lgo .lg-my{color:#E3A600}html[data-theme="dark"] .lgo .lg-my{color:#FFC83D}
+.lgo .lg-lo,.lgo .lg-rd{color:#F0525A}
+/* 시작 버튼 오른쪽 운동 칸: 왼쪽 걸음 칸과 같은 선명도 */
+.rec-ex{opacity:.85}.rx-h{font-size:10px;font-weight:400;opacity:1}
 .nlabel{display:flex;flex-direction:column;gap:1px;max-width:calc(100% - 90px);position:absolute;z-index:1050;left:12px;top:12px;font-size:12px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--paper) 85%,transparent);border:1px solid var(--line);padding:5px 10px;border-radius:10px}
 .nlabel[hidden]{display:none}
 .nzoom{position:absolute;z-index:1050;right:12px;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.25)}
@@ -807,7 +812,7 @@ button.ti-b{cursor:pointer}
 
       <section class="page scroll" id="p-list" aria-label="내 장소">
         <div class="inner">
-          <header class="ph"><h1 class="lgo" aria-label="MyPlaces 저장된 장소"><span class="lg-my">My</span><span class="lg-tr">Places</span><svg class="lg-hk lg-up" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10.6" cy="3.1" r="2.6" fill="#FF3B30"/><rect x="4.3" y="6.3" width="4.4" height="6.4" rx="1.3" fill="#FF9500"/><path d="M8.9 6.1 12.7 6.6 11.8 13.3 8.4 12.9Z" fill="#FFD60A"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="hl1" d="M11.1 12.9 14 17.6 14.4 22.8" stroke="#34C759" stroke-width="3.125"/><path class="hl2" d="M9.2 12.9 7.8 17.9 5.8 22.6" stroke="#0A84FF" stroke-width="3.125"/><path class="ha" d="M12.1 7.7 14.8 11.1" stroke="#3D5AFE" stroke-width="2.375"/><path class="ha" d="M15.3 9.6 16.8 23.2" stroke="#BF5AF2" stroke-width="1.625"/></g></svg><span class="lg-trail"></span><svg class="lg-pn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-3.9 0-7 3-7 6.9 0 5.2 7 12.1 7 12.1s7-6.9 7-12.1c0-3.9-3.1-6.9-7-6.9z" fill="var(--lgc)"/><circle cx="12" cy="9.4" r="2.6" fill="var(--paper)"/></svg></h1><span class="count" id="listCount"></span><button class="btn small" id="optBtn" aria-expanded="false">정렬·필터</button></header>
+          <header class="ph"><h1 class="lgo" aria-label="MyPlaces 저장된 장소"><span class="lg-my">My</span><span class="lg-tr">Pla</span><span class="lg-rd">ces</span><svg class="lg-hk lg-up" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10.6" cy="3.1" r="2.6" fill="#FF3B30"/><rect x="4.3" y="6.3" width="4.4" height="6.4" rx="1.3" fill="#FF9500"/><path d="M8.9 6.1 12.7 6.6 11.8 13.3 8.4 12.9Z" fill="#FFD60A"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="hl1" d="M11.1 12.9 14 17.6 14.4 22.8" stroke="#34C759" stroke-width="3.125"/><path class="hl2" d="M9.2 12.9 7.8 17.9 5.8 22.6" stroke="#0A84FF" stroke-width="3.125"/><path class="ha" d="M12.1 7.7 14.8 11.1" stroke="#3D5AFE" stroke-width="2.375"/><path class="ha" d="M15.3 9.6 16.8 23.2" stroke="#BF5AF2" stroke-width="1.625"/></g></svg><span class="lg-trail"></span><svg class="lg-pn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-3.9 0-7 3-7 6.9 0 5.2 7 12.1 7 12.1s7-6.9 7-12.1c0-3.9-3.1-6.9-7-6.9z" fill="var(--lgc)"/><circle cx="12" cy="9.4" r="2.6" fill="var(--paper)"/></svg></h1><span class="count" id="listCount"></span><button class="btn small" id="optBtn" aria-expanded="false">정렬·필터</button></header>
           <div class="tools">
             <input id="q" type="search" placeholder="상호, 업종, 키워드, 메모, 주소로 찾기" enterkeyhint="search">
             <div class="chips" id="listChips"></div>
@@ -893,7 +898,7 @@ button.ti-b{cursor:pointer}
         <div class="inner">
           <!-- 설정 첫 화면 -->
           <div class="sp" id="sp-my">
-            <header class="ph my-h"><h1 class="lgo tt" aria-label="MyTrail 발자취"><svg class="tt-ic" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ftG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD84D"/><stop offset="1" stop-color="#F2A11A"/></linearGradient></defs><g fill="url(#ftG)"><path d="M7.5 3.5c1.8 0 2.8 1.9 2.8 4.3S9.5 12.5 7.6 12.5 5 10.3 5 8s.7-4.5 2.5-4.5Z"/><path d="M5.6 14.6h4.1l-.3 2.6a1.8 1.8 0 0 1-3.5 0Z"/><path d="M16.5 7.5c1.8 0 2.5 2.1 2.5 4.5s-.8 4.5-2.6 4.5-2.7-2.3-2.7-4.6.9-4.4 2.8-4.4Z"/><path d="M14.3 18.6h4.1l-.3 1.6a1.8 1.8 0 0 1-3.5 0Z"/></g></svg><span class="t1 ty">My</span><span class="t1" style="color:#6FB6F5">Tr</span><span class="t1" style="color:#F2A11A">ail</span><span class="lg-trail" style="border-color:#F2A11A99"></span></h1><button class="my-gear" data-sp="main" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button></header>
+            <header class="ph my-h"><h1 class="lgo tt" aria-label="MyTrail 발자취"><svg class="tt-ic" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="ftG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD84D"/><stop offset="1" stop-color="#F2A11A"/></linearGradient></defs><g fill="url(#ftG)"><path d="M7.5 3.5c1.8 0 2.8 1.9 2.8 4.3S9.5 12.5 7.6 12.5 5 10.3 5 8s.7-4.5 2.5-4.5Z"/><path d="M5.6 14.6h4.1l-.3 2.6a1.8 1.8 0 0 1-3.5 0Z"/><path d="M16.5 7.5c1.8 0 2.5 2.1 2.5 4.5s-.8 4.5-2.6 4.5-2.7-2.3-2.7-4.6.9-4.4 2.8-4.4Z"/><path d="M14.3 18.6h4.1l-.3 1.6a1.8 1.8 0 0 1-3.5 0Z"/></g></svg><span class="t1 ty">My</span><span class="t1" style="color:#6FB6F5">Tr</span><span class="t1" style="color:#F0525A">ail</span><span class="lg-trail" style="border-color:#F2A11A99"></span></h1><button class="my-gear" data-sp="main" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></button></header>
             <div id="myBody"></div>
           </div>
           <div class="sp" id="sp-main" hidden>
@@ -939,7 +944,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v154 (2026.12.20)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v155 (2026.12.20)</span></div>
             </div>
           </div>
 
@@ -1057,7 +1062,7 @@ function load(){
     if(s&&Array.isArray(s.places)){
       s.cats=(s.cats&&s.cats.length)?s.cats:DEFAULT_CATS();
       s.settings=Object.assign({kakaoKey:'',googleKey:''},s.settings);
-      s.filter=Object.assign({},DEF_FILTER,s.filter);
+      s.filter=Object.assign({},DEF_FILTER,{radius:(s.filter&&s.filter.radius)||DEF_FILTER.radius});
       return s;
     }
   }catch(e){}
@@ -2471,7 +2476,8 @@ const PT={down:false,at:0,up:0,type:'',vis:Date.now()};
 document.addEventListener('pointerdown',e=>{PT.down=true;PT.at=Date.now();PT.type=e.pointerType},true);
 document.addEventListener('pointerup',()=>{PT.down=false;PT.up=Date.now()},true);
 document.addEventListener('pointercancel',()=>{if(PT.down)PT.cancel=Date.now();PT.down=false;PT.up=Date.now()},true);
-document.addEventListener('visibilitychange',()=>{PT.down=false;if(document.visibilityState==='visible')PT.vis=Date.now()});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')window.__pbHid=Date.now();else if(window.__pbHid&&Date.now()-window.__pbHid>180000){window.__pbHid=0;const f=S.filter,d=DEF_FILTER;if(f.cat!==d.cat||f.region!==d.region||f.sort!==d.sort||(f.ar||[]).some(Boolean)){S.filter=Object.assign({},DEF_FILTER,{radius:f.radius});save();try{renderChips();renderList();renderMap(false)}catch(e){}}}
+  PT.down=false;if(document.visibilityState==='visible')PT.vis=Date.now()});
 window.addEventListener('blur',()=>{PT.down=false});
 function longOK(){
   if(document.visibilityState!=='visible'||Date.now()-PT.vis<1500)return false;
