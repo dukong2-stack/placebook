@@ -40,7 +40,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--pine);outline-offset:2px}
 #app{height:100%;display:flex;flex-direction:column}
 #pages{flex:1;overflow:hidden;position:relative}
-#track{display:flex;height:100%;transition:transform .28s ease}
+#track{display:flex;height:100%;transition:transform .28s ease;position:relative}
 @media (prefers-reduced-motion:reduce){#track{transition:none}.sheet{animation:none!important}}
 .page{flex:0 0 100%;height:100%;position:relative;min-width:0}
 /* 지도를 돌리면 #nearRot이 화면 대각선 크기로 커져 페이지 밖으로 삐져나감. 페이지에 잘림이 없어서
@@ -358,6 +358,51 @@ html[data-theme="dark"] .shi{color:#6FB6F5}
 .ns-head .ph .btn{margin-left:auto}
 .ns-head .chips+.chips{margin-top:8px}
 .ns-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px 110px;overscroll-behavior:contain}
+/* 지도 + 내 주변 통합: 내 주변은 지도 탭 위에 겹쳐 뜨는 화면(탭 버튼 없음) */
+#p-near{position:absolute;left:0;top:0;width:100%;height:100%;z-index:5;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .22s ease,visibility 0s linear .22s}
+body.near #p-near{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .22s ease}
+#btnNear{position:absolute;z-index:500;left:14px;bottom:16px;border:0;border-radius:999px;background:var(--card);color:var(--pine);font-weight:700;font-size:15px;padding:12px 18px;display:flex;gap:7px;align-items:center;box-shadow:0 4px 14px rgba(0,0,0,.28);border:1.5px solid var(--pine)}
+#btnNear svg{width:20px;height:20px}
+.nclose{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;flex:none;font-size:16px;padding:0}
+/* ★ 버킷 */
+.bu-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 10px}
+.bu-sum div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 4px;text-align:center;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bu-sum b{display:block;font-size:19px;color:var(--ink)}
+.bu-card{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 13px;margin:0 0 10px;color:var(--ink);font:inherit;cursor:pointer}
+.bu-card.bu-add{color:var(--pine);font-weight:700;font-size:14.5px}.bu-card.bu-add small{color:var(--muted);font-weight:400;font-size:12px;margin-left:4px}
+.bu-lt{display:flex;gap:11px;align-items:center}
+.bu-ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;flex:none}
+.bu-ln{flex:1;min-width:0}.bu-ln b{font-size:15.5px}.bu-ln small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bu-tag{font-size:11px;padding:1px 6px;border-radius:7px;background:color-mix(in srgb,var(--pine) 14%,transparent);color:var(--pine);margin-left:6px;font-weight:600;vertical-align:2px}
+.bu-bar{height:6px;border-radius:4px;background:color-mix(in srgb,var(--muted) 22%,transparent);margin-top:9px;overflow:hidden}.bu-bar i{display:block;height:100%;border-radius:4px}
+.bu-gh{display:flex;justify-content:space-between;align-items:center}.bu-gh small{color:var(--muted)}
+.bu-goals{display:flex;gap:10px;margin-top:6px}.bu-goals>div{flex:1;font-size:12px;color:var(--muted);line-height:1.45}.bu-goals b{color:var(--ink);font-size:14px}.bu-goals .bu-bar{margin-top:4px;height:5px}
+.btn.bu-new{width:100%;margin-top:2px}
+.bu-back{font-size:26px;line-height:1;padding:0 6px 0 0;width:auto;height:auto;border:0;background:none;color:var(--ink)}
+.bu-box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 12px;margin-bottom:12px}
+.bu-addbox{padding:12px}.bu-addbox>b{display:block;margin-bottom:8px}
+.bu-row{display:flex;gap:8px}.bu-row input{flex:1;min-width:0}
+.bu-wrap{flex-wrap:wrap;overflow:visible;margin:8px 0}
+.bu-it{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.bu-box .bu-it:first-child{border-top:0}
+.bu-ck{width:28px;height:28px;border-radius:50%;border:2px solid color-mix(in srgb,var(--muted) 70%,transparent);background:none;flex:none;display:grid;place-items:center;color:#fff;font-size:15px;padding:0;cursor:pointer}
+.bu-ck.on{background:#2FB57A;border-color:#2FB57A}
+.bu-in{flex:1;min-width:0;background:none;border:0;text-align:left;color:var(--ink);padding:0;font:inherit;font-size:15px;cursor:pointer}.bu-in small{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+.bu-it.done .bu-in{color:var(--muted);text-decoration:line-through}
+.bu-mv{display:flex;flex-direction:column}.bu-mv button{border:0;background:none;color:var(--muted);font-size:11px;padding:3px 6px;cursor:pointer}.bu-mv button:disabled{opacity:.25}
+.bu-r{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:12px;padding:8px 10px;margin-top:6px;font:inherit;cursor:pointer}.bu-r small{display:block;color:var(--muted);font-size:12px}
+.bu-r.on{border:1.5px solid var(--pine);background:color-mix(in srgb,var(--pine) 10%,var(--paper))}
+.bu-lbl{font-size:12.5px;color:var(--muted);margin:14px 0 6px}
+.bu-opt{display:flex;align-items:center;gap:8px;padding:9px 4px;font-size:14.5px}.bu-opt input{width:18px;height:18px;accent-color:var(--pine)}
+.bu-dots{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 10px}.bu-dot{width:30px;height:30px;border-radius:50%;border:0;cursor:pointer}.bu-dot.on{outline:3px solid var(--ink);outline-offset:2px}
+.bu-mini{margin-left:auto;align-self:center;font:inherit;font-size:12.5px;font-weight:700;padding:5px 10px;border-radius:999px;background:color-mix(in srgb,#E8A21A 13%,transparent);border:1px solid color-mix(in srgb,#E8A21A 55%,transparent);color:#B87A06;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis;cursor:pointer;position:relative;z-index:7}
+html[data-theme="dark"] .bu-mini{color:#F2C25A}
+.bu-mini.sm{margin-left:auto;font-size:11.5px;padding:3px 8px;cursor:default;max-width:55%}
+.bu-mini[hidden]{display:none}
+body.bumini.rect #season{right:auto;left:178px;width:60px;height:74px}
+.bu-chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 13px;font-size:14px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.18);color:var(--ink)}
+.bu-chip.on{background:#E8A21A;border-color:#E8A21A;color:#fff;font-weight:700}
+.bu-pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:2.5px solid #E8A21A;display:grid;place-items:center;box-shadow:0 2px 5px rgba(0,0,0,.35)}
+.bu-pin span{transform:rotate(45deg);font-size:15px;color:#fff;font-weight:700}.bu-pin.dn{opacity:.6;border-color:#fff}
 .nlabel{display:flex;flex-direction:column;gap:1px;max-width:calc(100% - 90px);position:absolute;z-index:1050;left:12px;top:12px;font-size:12px;font-weight:600;color:var(--ink);background:color-mix(in srgb,var(--paper) 85%,transparent);border:1px solid var(--line);padding:5px 10px;border-radius:10px}
 .nlabel[hidden]{display:none}
 .nzoom{position:absolute;z-index:1050;right:12px;display:flex;flex-direction:column;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.25)}
@@ -706,6 +751,7 @@ button.ti-b{cursor:pointer}
         </button>
         <div class="layer-menu" id="layerMenu" hidden></div>
         <button class="round" id="mCompass" style="right:12px;top:68px" aria-label="보는 방향이 위로 바꾸기"><svg id="mNeedle" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><text x="15" y="7.5" text-anchor="middle" font-size="7" font-weight="700" fill="#F08A6C" font-family="sans-serif">N</text><path d="M15 9 L18.5 16 L15 14.8 L11.5 16 Z" fill="#F08A6C"/><path d="M15 25 L11.5 16 L15 17.2 L18.5 16 Z" fill="#7E8C85"/></svg></button>
+        <button id="btnNear" data-act="near" aria-label="내 주변 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>내 주변 보기</button>
         <button class="round locate" id="btnLocate" aria-label="내 위치로 이동">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
         </button>
@@ -748,7 +794,7 @@ button.ti-b{cursor:pointer}
         <div class="nsheet" id="nSheet">
           <div class="ns-head" id="nHead">
             <div class="grab" aria-hidden="true"></div>
-            <header class="ph"><h1>내 주변</h1><span class="count" id="nearCount"></span><button class="btn small" data-act="locate">위치 새로 확인</button></header>
+            <header class="ph"><h1>내 주변</h1><span class="count" id="nearCount"></span><button class="btn small" data-act="locate">위치 새로 확인</button><button class="nclose" data-act="nearclose" aria-label="내 주변 닫고 지도로">✕</button></header>
             <div class="chips" id="radiusChips"></div>
             <div class="chips" id="nearChips"></div>
           </div>
@@ -759,7 +805,7 @@ button.ti-b{cursor:pointer}
       <section class="page" id="p-rec" aria-label="기록">
         <div class="rec-idle scroll-y" id="recIdle">
           <div class="inner">
-            <header class="ph"><h1 class="lgo" aria-label="MyTripLog 여행 및 트레킹 기록"><span class="lg-my">My</span><span class="lg-tr">Tr</span><svg class="lg-hk hk-d" viewBox="0 0 20 24" aria-hidden="true"><defs><linearGradient id="lgHkE" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#FF8A80"/><stop offset="0.25" stop-color="#FFD180"/><stop offset="0.5" stop-color="#FFFF8D"/><stop offset="0.7" stop-color="#B9F6CA"/><stop offset="0.85" stop-color="#80D8FF"/><stop offset="1" stop-color="#EA80FC"/></linearGradient></defs><circle cx="10.6" cy="3.1" r="2.6" fill="url(#lgHkE)"/><rect x="4.3" y="6.3" width="4.4" height="6.4" rx="1.3" fill="url(#lgHkE)"/><path d="M8.9 6.1 12.7 6.6 11.8 13.3 8.4 12.9Z" fill="url(#lgHkE)"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="hl1" d="M11.1 12.9 14 17.6 14.4 22.8" stroke="url(#lgHkE)" stroke-width="3.125"/><path class="hl2" d="M9.2 12.9 7.8 17.9 5.8 22.6" stroke="url(#lgHkE)" stroke-width="3.125"/><path class="ha" d="M12.1 7.7 14.8 11.1" stroke="url(#lgHkE)" stroke-width="2.375"/><path class="ha" d="M15.3 9.6 16.8 23.2" stroke="url(#lgHkE)" stroke-width="1.625"/></g></svg><svg class="lg-hk hk-l" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10.6" cy="3.1" r="2.6" fill="#FF3B30"/><rect x="4.3" y="6.3" width="4.4" height="6.4" rx="1.3" fill="#FF9500"/><path d="M8.9 6.1 12.7 6.6 11.8 13.3 8.4 12.9Z" fill="#FFD60A"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="hl1" d="M11.1 12.9 14 17.6 14.4 22.8" stroke="#34C759" stroke-width="3.125"/><path class="hl2" d="M9.2 12.9 7.8 17.9 5.8 22.6" stroke="#0A84FF" stroke-width="3.125"/><path class="ha" d="M12.1 7.7 14.8 11.1" stroke="#3D5AFE" stroke-width="2.375"/><path class="ha" d="M15.3 9.6 16.8 23.2" stroke="#BF5AF2" stroke-width="1.625"/></g></svg><span class="lg-tr">p</span><span class="lg-lo">Log</span><span class="lg-trail"></span><svg class="lg-pn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-3.9 0-7 3-7 6.9 0 5.2 7 12.1 7 12.1s7-6.9 7-12.1c0-3.9-3.1-6.9-7-6.9z" fill="var(--lgc)"/><circle cx="12" cy="9.4" r="2.6" fill="var(--paper)"/></svg></h1><span class="count" id="recCount"></span><span class="trip-on" id="tripOnBadge" hidden>✈️ 여행 중</span></header>
+            <header class="ph"><h1 class="lgo" aria-label="MyTripLog 여행 및 트레킹 기록"><span class="lg-my">My</span><span class="lg-tr">Tr</span><svg class="lg-hk hk-d" viewBox="0 0 20 24" aria-hidden="true"><defs><linearGradient id="lgHkE" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#FF8A80"/><stop offset="0.25" stop-color="#FFD180"/><stop offset="0.5" stop-color="#FFFF8D"/><stop offset="0.7" stop-color="#B9F6CA"/><stop offset="0.85" stop-color="#80D8FF"/><stop offset="1" stop-color="#EA80FC"/></linearGradient></defs><circle cx="10.6" cy="3.1" r="2.6" fill="url(#lgHkE)"/><rect x="4.3" y="6.3" width="4.4" height="6.4" rx="1.3" fill="url(#lgHkE)"/><path d="M8.9 6.1 12.7 6.6 11.8 13.3 8.4 12.9Z" fill="url(#lgHkE)"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="hl1" d="M11.1 12.9 14 17.6 14.4 22.8" stroke="url(#lgHkE)" stroke-width="3.125"/><path class="hl2" d="M9.2 12.9 7.8 17.9 5.8 22.6" stroke="url(#lgHkE)" stroke-width="3.125"/><path class="ha" d="M12.1 7.7 14.8 11.1" stroke="url(#lgHkE)" stroke-width="2.375"/><path class="ha" d="M15.3 9.6 16.8 23.2" stroke="url(#lgHkE)" stroke-width="1.625"/></g></svg><svg class="lg-hk hk-l" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10.6" cy="3.1" r="2.6" fill="#FF3B30"/><rect x="4.3" y="6.3" width="4.4" height="6.4" rx="1.3" fill="#FF9500"/><path d="M8.9 6.1 12.7 6.6 11.8 13.3 8.4 12.9Z" fill="#FFD60A"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="hl1" d="M11.1 12.9 14 17.6 14.4 22.8" stroke="#34C759" stroke-width="3.125"/><path class="hl2" d="M9.2 12.9 7.8 17.9 5.8 22.6" stroke="#0A84FF" stroke-width="3.125"/><path class="ha" d="M12.1 7.7 14.8 11.1" stroke="#3D5AFE" stroke-width="2.375"/><path class="ha" d="M15.3 9.6 16.8 23.2" stroke="#BF5AF2" stroke-width="1.625"/></g></svg><span class="lg-tr">p</span><span class="lg-lo">Log</span><span class="lg-trail"></span><svg class="lg-pn" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c-3.9 0-7 3-7 6.9 0 5.2 7 12.1 7 12.1s7-6.9 7-12.1c0-3.9-3.1-6.9-7-6.9z" fill="var(--lgc)"/><circle cx="12" cy="9.4" r="2.6" fill="var(--paper)"/></svg></h1><span class="count" id="recCount"></span><span class="trip-on" id="tripOnBadge" hidden>✈️ 여행 중</span><button class="bu-mini" id="buMini" data-bu="mini" hidden></button></header>
             <div class="seg full" id="recMode"><button data-v="trip"><svg class="sgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.8c.8 0 1.4.7 1.4 1.5V9.8l7.4 4.5v1.9l-7.4-2.2v4.7l2 1.5v1.5L12 20.8l-3.4 .9v-1.5l2-1.5v-4.7l-7.4 2.2v-1.9l7.4-4.5V4.3c0-.8.6-1.5 1.4-1.5Z"/></svg>여행 기록</button><button data-v="trk"><svg class="sgi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.3" r="1.7"/><path d="M11.5 7.6 10 14l2.6 2.6.9 4.6M10 14l-2 7M11.4 8.6l3.1 2.4M8.6 8.4 7.4 12.4l2.3.8M16.6 10.2 18 21"/></svg>트레킹 기록</button></div>
             <div id="tripPane" hidden></div>
             <input type="file" id="tripPhIn" accept="image/*" multiple hidden><input type="file" id="epPhIn" accept="image/*" multiple hidden>
@@ -845,7 +891,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v145 (2026.12.20)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v147 (2026.12.20)</span></div>
             </div>
           </div>
 
@@ -901,14 +947,15 @@ button.ti-b{cursor:pointer}
           </div>
         </div>
       </section>
+      <section class="page scroll" id="p-bucket" aria-label="버킷"><div class="inner" id="buRoot"></div></section>
     </div>
   </main>
 
   <nav id="tabs" aria-label="화면 이동">
     <button data-tab="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg>지도</button>
     <button data-tab="1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>내 장소</button>
-    <button data-tab="2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>내 주변</button>
     <button data-tab="3"><img class="tab-app" src="icon-192.png" alt="">기록</button>
+    <button data-tab="5"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="m12 3.2 2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8Z"/></svg>버킷</button>
     <button data-tab="4"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 3.5c1.8 0 2.8 1.9 2.8 4.3S9.5 12.5 7.6 12.5 5 10.3 5 8s.7-4.5 2.5-4.5Z"/><path d="M5.6 14.6h4.1l-.3 2.6a1.8 1.8 0 0 1-3.5 0Z"/><path d="M16.5 7.5c1.8 0 2.5 2.1 2.5 4.5s-.8 4.5-2.6 4.5-2.7-2.3-2.7-4.6.9-4.4 2.8-4.4Z"/><path d="M14.3 18.6h4.1l-.3 1.6a1.8 1.8 0 0 1-3.5 0Z"/></svg>발자취</button>
   </nav>
   <button id="fab"><span class="lane" aria-hidden="true"><svg class="lg-hk walk a" viewBox="0 0 20 24" aria-hidden="true"><defs><linearGradient id="fabHkE" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="24"><stop offset="0" stop-color="#FF8A80"/><stop offset="0.25" stop-color="#FFD180"/><stop offset="0.5" stop-color="#FFFF8D"/><stop offset="0.7" stop-color="#B9F6CA"/><stop offset="0.85" stop-color="#80D8FF"/><stop offset="1" stop-color="#EA80FC"/></linearGradient></defs><circle cx="10.6" cy="3.1" r="2.6" fill="url(#fabHkE)"/><rect x="4.3" y="6.3" width="4.4" height="6.4" rx="1.3" fill="url(#fabHkE)"/><path d="M8.9 6.1 12.7 6.6 11.8 13.3 8.4 12.9Z" fill="url(#fabHkE)"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="hl1" d="M11.1 12.9 14 17.6 14.4 22.8" stroke="url(#fabHkE)" stroke-width="3.125"/><path class="hl2" d="M9.2 12.9 7.8 17.9 5.8 22.6" stroke="url(#fabHkE)" stroke-width="3.125"/><path class="ha" d="M12.1 7.7 14.8 11.1" stroke="url(#fabHkE)" stroke-width="2.375"/><path class="ha" d="M15.3 9.6 16.8 23.2" stroke="url(#fabHkE)" stroke-width="1.625"/></g></svg><svg class="lg-hk walk b" viewBox="0 0 20 24" aria-hidden="true"><circle cx="10.6" cy="3.1" r="2.6" fill="#FF3B30"/><rect x="4.3" y="6.3" width="4.4" height="6.4" rx="1.3" fill="#FF9500"/><path d="M8.9 6.1 12.7 6.6 11.8 13.3 8.4 12.9Z" fill="#FFD60A"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path class="hl1" d="M11.1 12.9 14 17.6 14.4 22.8" stroke="#34C759" stroke-width="3.125"/><path class="hl2" d="M9.2 12.9 7.8 17.9 5.8 22.6" stroke="#0A84FF" stroke-width="3.125"/><path class="ha" d="M12.1 7.7 14.8 11.1" stroke="#3D5AFE" stroke-width="2.375"/><path class="ha" d="M15.3 9.6 16.8 23.2" stroke="#BF5AF2" stroke-width="1.625"/></g></svg></span><span class="fl"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>장소 추가</span></button>
@@ -1409,6 +1456,7 @@ function renderMap(fit){
   const ps=S.places.filter(p=>inCat(p,'map'));
   if(fit&&ps.length){map.fit(ps.map(p=>[p.lat,p.lng]),15);setTimeout(()=>renderMap(false),450)}
   pinHs=placePins(map,ps,(hh,isClu)=>isClu?`<div class="uprc">${hh}</div>`:uprHTML(hh));   // 지도가 돌아도 핀은 똑바로
+  if(window.__bu)buMapPins();
 }
 $('#btnLocate').onclick=()=>{
   const b=$('#btnLocate');
@@ -1421,8 +1469,9 @@ $('#btnLocate').onclick=()=>{
 /* ---------- 탭 ---------- */
 let tab=0;
 // 아래 탭 순서: 지도·목록·기록·내 주변·설정 (기록이 가운데). 탭 번호(0~4)는 그대로 두고 보이는 순서만 바꿈
-const TORD=[0,1,3,2,4], tpos=i=>TORD.indexOf(i);
-{const tr=$('#track'),secs=[...tr.children];if(secs.length===5)TORD.forEach(i=>tr.append(secs[i]));
+// 지도와 내 주변을 합침: 내 주변(2)은 탭 버튼 없이 지도 탭 위에 겹쳐 뜸 → 보이는 탭은 지도·내 장소·기록·발자취
+const TORD=[0,1,3,5,4], tpos=i=>i===2?0:TORD.indexOf(i);
+{const tr=$('#track'),secs=[...tr.children];if(secs.length===6)[0,2,1,3,5,4].forEach(i=>tr.append(secs[i]));
  const tb=$('#tabs'),bs=TORD.map(i=>tb.querySelector(`[data-tab="${i}"]`));bs.forEach(b=>b&&tb.append(b))}
 let navStack=[];
 // 내 주변 지도는 위치·회전·크기가 자리 잡을 때까지 가렸다가 보여 줌(처음에 번쩍이며 움직이는 모습 대신)
@@ -1431,13 +1480,13 @@ function nHide(){const r=$('#nearRot');if(!r)return;r.classList.add('nwait');cle
 function nShow(){clearTimeout(nWaitT);const r=$('#nearRot');if(r)r.classList.remove('nwait')}
 function go(i,fromBack){
   sheetRet=null;
-  i=Math.max(0,Math.min(4,i));
+  i=Math.max(0,Math.min(5,i));
   if(!fromBack&&i!==tab){navStack.push(tab);if(navStack.length>20)navStack.shift()}
   // 기록 탭에 들어올 때는 늘 트레킹 기록부터 (여행 기록은 자동으로 되므로)
   if(i===3&&tab!==3){try{if(S.settings.recMode!=='trk'){S.settings.recMode='trk';save()}}catch(e){}}
-  tab=i;document.body.classList.toggle('tab4',i===4);
+  tab=i;document.body.classList.toggle('tab4',i===4);document.body.classList.toggle('near',i===2);
   $('#track').style.transform=`translateX(${-100*tpos(tab)}%)`;
-  $$('#tabs button').forEach(b=>b.setAttribute('aria-current',+b.dataset.tab===tab?'page':'false'));
+  $$('#tabs button').forEach(b=>b.setAttribute('aria-current',+b.dataset.tab===(tab===2?0:tab)?'page':'false'));
   $('#fab').hidden=tab>=3;
   if(i===3||i===1)setTimeout(()=>walkIn(i),60);
   if(tab<3)fabWalk();
@@ -1456,7 +1505,9 @@ function go(i,fromBack){
     // 탭을 열 때마다 현재 위치를 새로 잡아 가운데에 두고 반경에 맞춤
     locate().then(async()=>{if(!krMap(me)&&S.settings.googleKey&&!googleOK){try{await loadGoogle()}catch(e){}}ensureNearEngine();nUserMoved=false;drawNear(true)}).catch(()=>{nShow();if(!me)locFail()});
   }
-  if(tab===3)recShow();
+  if(tab===3){recShow();if(window.__bu)buMini()}
+  if(tab===5&&window.__bu){buRender();setTimeout(buAuto,400)}
+  document.body.classList.toggle('rect',tab===3);
   if(typeof R!=='undefined'){recBarUpd();document.body.classList.toggle('recLive',R.on&&tab===3)}
   if(tab===4){if(!fromBack||!curSub)showSub(null)}
   if(tab!==2)stopWatch();
@@ -1467,7 +1518,7 @@ function go(i,fromBack){
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b)go(+b.dataset.tab)};
 let sx=0,sy=0,sw=false;
 $('#pages').addEventListener('touchstart',e=>{const t=e.target;if(R.on||t.closest('#map,#nearMap,#recMap,.nsheet,.nctl,.chips,input,textarea,select,.cat-row')){sw=false;return}sw=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
-$('#pages').addEventListener('touchend',e=>{if(!sw)return;sw=false;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){const p=tpos(tab)+(dx<0?1:-1);if(p>=0&&p<5)go(TORD[p])}},{passive:true});
+$('#pages').addEventListener('touchend',e=>{if(!sw)return;sw=false;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6){const p=tpos(tab)+(dx<0?1:-1);if(p>=0&&p<TORD.length)go(TORD[p])}},{passive:true});
 
 /* ---------- 지역·키워드·검색 ---------- */
 const PROV={'서울특별시':'서울','부산광역시':'부산','대구광역시':'대구','인천광역시':'인천','광주광역시':'광주','대전광역시':'대전','울산광역시':'울산','세종특별자치시':'세종','경기도':'경기','강원도':'강원','강원특별자치도':'강원','충청북도':'충북','충청남도':'충남','전라북도':'전북','전북특별자치도':'전북','전라남도':'전남','경상북도':'경북','경상남도':'경남','제주특별자치도':'제주'};
@@ -1570,7 +1621,7 @@ function chipsHTML(k){
   return `<button class="chip" data-cat="all" data-scope="${k}" aria-pressed="${CF[k]==='all'}">전체</button>`+
     catsSorted().map(c=>`<button class="chip" data-cat="${esc(c.id)}" data-scope="${k}" aria-pressed="${CF[k]===c.id}">${esc(c.emoji)} ${esc(c.name)}</button>`).join('');
 }
-function renderChips(){$('#mapChips').innerHTML=chipsHTML('map');$('#listChips').innerHTML=chipsHTML('list');$('#nearChips').innerHTML=chipsHTML('near')}
+function renderChips(){$('#mapChips').innerHTML=chipsHTML('map')+(window.__bu?buMapChip():'');$('#listChips').innerHTML=chipsHTML('list');$('#nearChips').innerHTML=chipsHTML('near')}
 const gRate=e=>e.g||(e.google&&e.google.rating)||'';
 function extBadges(p){
   const e=p.ext||{},a=[];
@@ -2409,6 +2460,7 @@ function backStep(){
   if(sheetOpen){userClose();return true}
   const lm=$('#layerMenu');if(lm&&!lm.hidden){lm.hidden=true;return true}
   if(tab===4&&curSub){showSub(curSub==='main'?null:'main');return true}
+  if(tab===5&&window.__bu&&BU.view){buShow(null);return true}
   while(navStack.length&&navStack[navStack.length-1]===tab)navStack.pop();
   if(navStack.length){go(navStack.pop(),true);return true}
   if(tab!==3){go(3,true);return true}
@@ -3674,6 +3726,8 @@ async function pageAction(act,el){
     if(n===todo.length)$('#gallMsg').textContent=`${todo.length}곳 중 ${ok}곳의 구글 평점을 채웠습니다. 못 찾은 곳은 이름이 구글과 다르거나 구글에 평점이 없는 곳입니다.`;
     return;
   }
+  if(act==='near'){go(2);return}
+  if(act==='nearclose'){if(navStack[navStack.length-1]===0)navStack.pop();go(0,true);return}
   if(act==='areamap'){
     if(!listShown.length)return;
     go(0);
@@ -5552,6 +5606,223 @@ function runShortcut(){
   try{history.replaceState(history.state,'',location.pathname)}catch(e){}
   runAct(a,q.get('t'));
 }
+/* ---------- ★ 버킷: 내가 만드는 목록 + 숫자 목표 ---------- */
+// 데이터: S.bucket={lists:[{id,name,ic,col,kind,pin,items:[{id,name,lat,lng,addr,lvl,r,when,memo,at,done,by,pid}]}],goals:{y,ct,kr,mtn,up},show,gkey}
+// 수익 연결: 항목마다 숙소·투어 찾기(AFF, 누른 수는 S.settings.book_*), 무료 한도 자리(BU_LIMIT), 달성 수는 나중에 공유 카드·근처 알림에 씀
+const BU_COLORS=['#2FB57A','#F2A65A','#4F9BE6','#B37DFF','#E86B6B','#2FB5A8','#E8A21A','#7E8C85'];
+const BU_ICONS=['⛰️','🥾','🌎','🏝️','🏙️','🍜','☕','🏛️','🌸','✨','🎿','📸'];
+const BU_KIND={kr:'국내',ov:'해외',exp:'경험',mix:'섞임'};
+const BU_WHEN=['이번 달','올해','봄','여름','가을','겨울','언젠가'];
+const BU_GK={ct:['🌏','나라','개'],kr:['🗺️','시·군·구','곳'],mtn:['⛰️','등산','회'],up:['📈','오르막','m']};
+const BU_LIMIT={lists:Infinity,items:Infinity};   // 유료판을 만들면 무료 한도를 여기서 정함
+let BU={view:null}, BUF={res:[],pick:null,when:''};
+function buData(){
+  if(!S.bucket){S.bucket={lists:[],goals:null,show:'near',gkey:'ct',v:1};
+    const w=S.places.filter(p=>p.status==='wish'&&isFinite(p.lat));   // 전에 '가고 싶은 곳'으로 담은 장소를 목록으로 옮겨 둠(장소는 그대로)
+    if(w.length)S.bucket.lists.push({id:'l'+uid(),name:'가고 싶은 곳',ic:'📌',col:'#4F9BE6',kind:'mix',pin:false,items:w.map(p=>({id:'i'+uid(),name:p.name,lat:p.lat,lng:p.lng,addr:p.address||'',lvl:'pt',r:300,at:Date.now(),pid:p.id}))});
+    save()}
+  return S.bucket;
+}
+const buList=id=>buData().lists.find(l=>l.id===id);
+const buAll=()=>buData().lists.flatMap(l=>l.items.map(it=>({it,l})));
+const buHere=()=>me||homeAt()||(map&&map.center())||null;
+function buNear(n){const c=buHere();if(!c)return[];
+  return buAll().filter(x=>!x.it.done&&isFinite(x.it.lat)).map(x=>({...x,d:dist(c,x.it)})).sort((a,b)=>a.d-b.d).slice(0,n||1)}
+const buPct=(a,b)=>b?Math.min(100,Math.round(a/b*100)):0;
+function buGoalVals(){
+  const y=new Date().getFullYear(),T=(S.tracks||[]).filter(t=>t.type==='trek'&&new Date(t.start).getFullYear()===y),g=S.settings.bgGeo||{};
+  return{ct:g.a2||0,kr:g.kr||0,mtn:T.length,up:Math.round(T.reduce((a,t)=>a+(t.up||0),0))};
+}
+// 가면 저절로 체크: 내 장소(다녀온 곳)·여행 들른 곳·이동 기록 경로·지금 위치가 항목 반경 안에 들어오면
+function buAuto(){
+  const B=buData(),open=buAll().filter(x=>!x.it.done);if(!open.length)return;
+  const pts=myPoints().map(x=>({lat:x.lat,lng:x.lng,t:(x.p&&(x.p.visited||x.p.at))||(x.s&&x.s.t)||0}));
+  (S.tracks||[]).forEach(t=>(t.prev||[]).forEach(q=>{if(Array.isArray(q)&&isFinite(q[0]))pts.push({lat:q[0],lng:q[1],t:t.start,trk:t.id})}));
+  if(me)pts.push({lat:me.lat,lng:me.lng,t:Date.now()});
+  const got=[];
+  for(const {it} of open){
+    if(it.pid){const p=S.places.find(p=>p.id===it.pid);if(p&&p.status!=='wish'){it.done=Date.now();it.by='auto';got.push(it.name);continue}}
+    if(it.lvl==='country'){const hit=S.places.some(p=>p.status!=='wish'&&areaArr(p)[0]===it.name);if(hit){it.done=Date.now();it.by='auto';got.push(it.name)}continue}
+    if(!isFinite(it.lat))continue;
+    const r=it.r||1000, h=pts.find(q=>dist(q,it)<=r);
+    if(h){it.done=h.t&&h.t<Date.now()?h.t:Date.now();it.by='auto';if(h.trk)it.trk=h.trk;got.push(it.name)}
+  }
+  if(got.length){save();toast(`★ 버킷 달성: ${got.slice(0,2).join(', ')}${got.length>2?` 외 ${got.length-2}곳`:''}`);buRefresh()}
+}
+function buRefresh(){if(tab===5)buRender();buMini();renderMap(false)}
+function buBar(p,c){return `<div class="bu-bar"><i style="width:${Math.max(p,2)}%;background:${c}"></i></div>`}
+function buGoalHTML(compact){
+  const G=buData().goals;if(!G)return `<button class="bu-card bu-add" data-bu="goals">🎯 올해 숫자 목표 정하기 <small>나라·시군구·등산·오르막</small></button>`;
+  const v=buGoalVals(),ks=Object.keys(BU_GK).filter(k=>G[k]>0);
+  return `<button class="bu-card" data-bu="goals"><div class="bu-gh"><b>🎯 ${G.y||new Date().getFullYear()} 목표</b><small>✎</small></div><div class="bu-goals">${ks.map(k=>{const [i,n,u]=BU_GK[k];return `<div>${i} ${n}<br><b>${v[k].toLocaleString()}</b>/${G[k].toLocaleString()}${u}${buBar(buPct(v[k],G[k]),k==='up'?'#F2A65A':'#4F9BE6')}</div>`}).join('')}</div></button>`;
+}
+function buMainHTML(){
+  const B=buData(),all=buAll(),dn=all.filter(x=>x.it.done).length,nn=buNear(1)[0];
+  return `<header class="ph"><h1>★ 버킷</h1><button class="btn small" data-bu="set" style="margin-left:auto">⚙ 보이는 방식</button></header>
+  <div class="bu-sum"><div><b>${all.length}</b>담은 곳</div><div><b style="color:#2FB57A">${dn}</b>달성</div><div><b style="color:#E8A21A">${nn?fmtD(nn.d):'–'}</b>${nn?esc(nn.it.name):'가장 가까운'}</div></div>
+  ${buGoalHTML()}
+  ${B.lists.map(l=>{const n=l.items.length,d=l.items.filter(i=>i.done).length,nx=l.items.find(i=>!i.done);
+    return `<button class="bu-card" data-bu="open" data-id="${l.id}"><div class="bu-lt"><span class="bu-ic" style="background:${l.col}33">${l.ic}</span><span class="bu-ln"><b>${esc(l.name)}<span class="bu-tag">${BU_KIND[l.kind]||''}</span></b><small>${n?`${n}곳 중 ${d}곳${nx?' · 다음: '+esc(nx.name):' · 모두 달성!'}`:'아직 비어 있어요 · 눌러서 담기'}</small></span></div>${buBar(buPct(d,n),l.col)}</button>`}).join('')}
+  <button class="btn bu-new" data-bu="newlist">＋ 새 목록 만들기</button>
+  ${B.lists.length?'':`<p class="hint" style="margin-top:10px">예) 가고 싶은 국내 명산, 해외 트레킹 코스, 세계 절경, 해 보고 싶은 것. 이름만 쓰면 위치를 찾아 두고, 그곳에 가면 저절로 체크됩니다.</p>`}`;
+}
+function buListHTML(l){
+  const its=l.items.slice().sort((a,b)=>(!!a.done)-(!!b.done));
+  return `<header class="ph"><button class="xbtn bu-back" data-bu="back" aria-label="뒤로">‹</button><h1 style="font-size:20px">${l.ic} ${esc(l.name)}</h1><button class="btn small" data-bu="editlist" data-id="${l.id}" style="margin-left:auto">목록 고치기</button></header>
+  <div class="bu-box">${its.length?its.map(it=>{const i=l.items.indexOf(it);
+    const meta=[it.done?`${new Date(it.done).toLocaleDateString('ko-KR',{year:'numeric',month:'numeric',day:'numeric'})} 달성${it.by==='auto'?' (자동)':''}`:'',!it.done&&isFinite(it.lat)&&buHere()?fmtD(dist(buHere(),it)):'',it.when&&!it.done?it.when:'',!isFinite(it.lat)&&it.lvl!=='country'?'직접 체크':'',it.memo||''].filter(Boolean).join(' · ');
+    return `<div class="bu-it${it.done?' done':''}"><button class="bu-ck${it.done?' on':''}" data-bu="ck" data-l="${l.id}" data-id="${it.id}" aria-label="${it.done?'달성 취소':'달성 체크'}">${it.done?'✓':''}</button><button class="bu-in" data-bu="item" data-l="${l.id}" data-id="${it.id}">${esc(it.name)}<small>${esc(meta)}</small></button>${it.done?'':`<span class="bu-mv"><button data-bu="up" data-l="${l.id}" data-id="${it.id}"${i?'':' disabled'} aria-label="위로">▲</button><button data-bu="dn" data-l="${l.id}" data-id="${it.id}" aria-label="아래로">▼</button></span>`}</div>`}).join(''):'<p class="hint" style="padding:8px 2px">아래에 이름을 써서 담아 보세요.</p>'}</div>
+  <div class="bu-box bu-addbox"><b>＋ 담기</b>
+    <div class="bu-row"><input id="bu-q" placeholder="${l.kind==='exp'?'예: 오로라 보기, 스카이다이빙':l.kind==='kr'?'예: 지리산 천왕봉, 제주 올레 7코스':'예: 우유니 소금사막, 투르 드 몽블랑'}" enterkeyhint="search"><button class="btn primary" data-bu="find">찾기</button></div>
+    <div id="bu-res"></div>
+    <div class="chips bu-wrap">${BU_WHEN.map(w=>`<button class="chip" data-bu="when" data-v="${w}"${BUF.when===w?' aria-pressed="true"':''}>${w}</button>`).join('')}</div>
+    <div class="btns end"><button class="btn" data-bu="addnoloc">위치 없이 담기</button><button class="btn primary" data-bu="add" id="bu-addb" disabled>담기</button></div>
+    <p class="hint">찾아서 하나를 고르면 그곳에 갔을 때 저절로 체크됩니다. ‘위치 없이 담기’는 직접 체크하는 항목이 됩니다.</p></div>`;
+}
+function buSetHTML(){
+  const B=buData(),sh=B.show||'near',nn=buNear(1)[0],dn=buAll().filter(x=>x.it.done).length,G=B.goals,v=buGoalVals();
+  const gk=B.gkey&&G&&G[B.gkey]?B.gkey:(G?Object.keys(BU_GK).find(k=>G[k]>0):null);
+  const opt=(k,t,ex)=>`<label class="bu-opt"><input type="radio" name="bu-show" value="${k}"${sh===k?' checked':''}> ${t}${ex?`<span class="bu-mini sm">${ex}</span>`:''}</label>`;
+  return `<header class="ph"><button class="xbtn bu-back" data-bu="back" aria-label="뒤로">‹</button><h1 style="font-size:20px">보이는 방식</h1></header>
+  <p class="bu-lbl">기록 탭 오른쪽 위 작은 표시</p>
+  ${opt('near','가장 가까운 버킷',nn?`★ ${esc(nn.it.name)} ${fmtD(nn.d)}`:'★ 이름 거리')}${opt('count','달성 수',`★ ${dn}/${buAll().length}`)}${opt('goal','목표 하나',gk?`${BU_GK[gk][0]} ${BU_GK[gk][1]} ${v[gk]}/${G[gk]}`:'🎯 목표를 먼저 정하세요')}${opt('none','표시 안 함')}
+  ${G?`<div class="chips" style="margin:6px 0 4px">${Object.keys(BU_GK).filter(k=>G[k]>0).map(k=>`<button class="chip" data-bu="gkey" data-v="${k}"${gk===k?' aria-pressed="true"':''}>${BU_GK[k][0]} ${BU_GK[k][1]}</button>`).join('')}</div>`:''}
+  <p class="bu-lbl">지도에 핀으로 보일 목록</p>
+  ${B.lists.length?B.lists.map(l=>`<label class="srow"><span class="st"><span><span style="color:${l.col}">●</span> ${l.ic} ${esc(l.name)}</span></span><input type="checkbox" class="sw" data-bu="pin" data-id="${l.id}"${l.pin!==false?' checked':''}></label>`).join(''):'<p class="hint">목록을 만들면 여기서 켜고 끌 수 있습니다.</p>'}
+  <label class="srow"><span class="st">지도 위 ‘★ 버킷’ 칩<small>끄면 지도에서 버킷 핀을 모두 숨깁니다</small></span><input type="checkbox" class="sw" data-bu="mapon"${S.settings.buMap!==false?' checked':''}></label>
+  <p class="hint" style="margin-top:12px">곧: 버킷 가까이 가면 알림, 달성 카드 공유, 홈 화면 목표 위젯</p>`;
+}
+function buRender(){
+  const el=$('#buRoot');if(!el)return;
+  const l=BU.view&&BU.view!=='set'?buList(BU.view):null;if(BU.view&&BU.view!=='set'&&!l)BU.view=null;
+  el.innerHTML=BU.view==='set'?buSetHTML():l?buListHTML(l):buMainHTML();
+}
+function buShow(v){BU.view=v;BUF={res:[],pick:null,when:''};buRender();const p=$('#p-bucket');if(p)p.scrollTop=0}
+// 기록 탭 오른쪽 위 작은 표시
+function buMini(){
+  const b=$('#buMini');if(!b)return;const B=buData(),sh=B.show||'near';let t='';
+  if(sh==='near'){const n=buNear(1)[0];t=n?`★ ${n.it.name} ${fmtD(n.d)}`:(buAll().length?'':'★ 버킷 담기')}
+  else if(sh==='count'){const a=buAll();t=`★ ${a.filter(x=>x.it.done).length}/${a.length}`}
+  else if(sh==='goal'){const G=B.goals,k=B.gkey&&G&&G[B.gkey]?B.gkey:(G?Object.keys(BU_GK).find(k=>G[k]>0):null);if(k){const v=buGoalVals();t=`${BU_GK[k][0]} ${BU_GK[k][1]} ${v[k].toLocaleString()}/${G[k].toLocaleString()}`}}
+  b.textContent=t;b.hidden=!t||sh==='none';document.body.classList.toggle('bumini',!b.hidden);
+}
+function buPop(){
+  const ns=buNear(3);
+  sheet(`<h2 class="sh-title">★ 가까운 버킷</h2>${ns.length?`<div class="list">${ns.map(x=>`<button class="row-item" data-bu="item" data-l="${x.l.id}" data-id="${x.it.id}" style="width:100%;text-align:left"><span class="ri"><span class="nm">${x.l.ic} ${esc(x.it.name)}</span><span class="meta">${esc(x.l.name)}</span></span><span class="meta">${fmtD(x.d)}</span></button>`).join('')}</div>`:'<p class="hint">위치가 있는 버킷이 아직 없어요.</p>'}
+  <div class="btns end"><button class="btn primary" data-bu="gotab">★ 버킷 탭 열기</button></div>`);
+}
+// 지도 핀
+let buPins=[];
+function buMapPins(){
+  buPins.forEach(x=>{try{x.remove()}catch(e){}});buPins=[];
+  if(!map||S.settings.buMap===false)return;
+  buData().lists.filter(l=>l.pin!==false).forEach(l=>l.items.filter(it=>isFinite(it.lat)).forEach(it=>{
+    buPins.push(map.pin(it.lat,it.lng,`<div class="bu-pin${it.done?' dn':''}" style="background:${l.col}"><span>${it.done?'✓':l.ic}</span></div>`,{size:[30,30],anchor:[15,30],z:800,title:it.name,onClick:()=>buItem(l.id,it.id)}))}));
+}
+const buMapChip=()=>buAll().some(x=>isFinite(x.it.lat))?`<button class="bu-chip${S.settings.buMap!==false?' on':''}" data-bu="mapchip">★ 버킷</button>`:'';
+// 항목 자세히: 지도·숙소·투어(수익 연결)·메모·옮기기·빼기
+function buItem(lid,id){
+  const l=buList(lid),it=l&&l.items.find(i=>i.id===id);if(!it)return;
+  const abroad=isFinite(it.lat)?!inKorea(it):l.kind==='ov', q=it.name;
+  sheet(`<h2 class="sh-title">${l.ic} ${esc(it.name)}</h2>
+  <p class="hint" style="margin-top:-6px">${esc([l.name,it.addr,it.done?'달성 '+new Date(it.done).toLocaleDateString('ko-KR'):''].filter(Boolean).join(' · '))}</p>
+  <div class="btns">${isFinite(it.lat)?`<button class="btn small" data-bu="onmap" data-l="${lid}" data-id="${id}">🗺 지도에서 보기</button>`:''}<button class="btn small" data-bu="web" data-q="${esc(q)}">🔎 정보 찾아보기</button></div>
+  ${l.kind!=='exp'||isFinite(it.lat)?`<p class="bu-lbl">${abroad?'가 보려면':'근처에서'}</p><div class="btns book-row"><button class="btn small" data-book="hotel" data-q="${esc(q)}">🏨 숙소 찾기</button><button class="btn small" data-book="tour" data-q="${esc(q)}">🎟️ 투어·입장권</button></div>`:''}
+  <label>언제 갈까요</label><div class="chips bu-wrap">${BU_WHEN.map(w=>`<button class="chip" data-bu="iwhen" data-v="${w}" data-l="${lid}" data-id="${id}"${it.when===w?' aria-pressed="true"':''}>${w}</button>`).join('')}</div>
+  <label>메모<input id="bu-memo" value="${esc(it.memo||'')}" placeholder="예: 예약 필요, 단풍 절정 10월 말"></label>
+  ${buData().lists.length>1?`<label>다른 목록으로 옮기기<select id="bu-mvto"><option value="">그대로</option>${buData().lists.filter(x=>x.id!==lid).map(x=>`<option value="${x.id}">${x.ic} ${esc(x.name)}</option>`).join('')}</select></label>`:''}
+  <div class="btns end"><button class="btn danger" data-bu="idel" data-l="${lid}" data-id="${id}">빼기</button><button class="btn" data-bu="ck" data-l="${lid}" data-id="${id}">${it.done?'달성 취소':'✓ 달성'}</button><button class="btn primary" data-bu="isave" data-l="${lid}" data-id="${id}">저장</button></div>`);
+}
+function buListForm(l){
+  const e=l||{name:'',ic:'⛰️',col:BU_COLORS[buData().lists.length%BU_COLORS.length],kind:'kr',pin:true};
+  BUF.lf={ic:e.ic,col:e.col,kind:e.kind};
+  sheet(`<h2 class="sh-title">${l?'목록 고치기':'＋ 새 목록'}</h2>
+  <label>이름<input id="bu-ln" value="${esc(e.name)}" placeholder="예: 가고 싶은 국내 명산" maxlength="30"></label>
+  <label>아이콘</label><div class="chips bu-wrap" id="bu-ics">${BU_ICONS.map(i=>`<button class="chip" data-bu="lic" data-v="${i}"${e.ic===i?' aria-pressed="true"':''}>${i}</button>`).join('')}</div>
+  <label>색</label><div class="bu-dots">${BU_COLORS.map(c=>`<button class="bu-dot${e.col===c?' on':''}" data-bu="lcol" data-v="${c}" style="background:${c}" aria-label="색"></button>`).join('')}</div>
+  <label>구분</label><div class="chips bu-wrap">${Object.entries(BU_KIND).map(([k,t])=>`<button class="chip" data-bu="lkind" data-v="${k}"${e.kind===k?' aria-pressed="true"':''}>${t}</button>`).join('')}</div>
+  <label class="srow"><span class="st">지도에 핀으로 보이기</span><input type="checkbox" class="sw" id="bu-lpin"${e.pin!==false?' checked':''}></label>
+  <div class="btns end">${l?`<button class="btn danger" data-bu="ldel" data-id="${l.id}">목록 지우기</button>`:''}<button class="btn" data-act="close">취소</button><button class="btn primary" data-bu="lsave"${l?` data-id="${l.id}"`:''}>${l?'저장':'만들기'}</button></div>`);
+}
+function buGoalForm(){
+  const G=buData().goals||{y:new Date().getFullYear(),ct:0,kr:0,mtn:0,up:0},v=buGoalVals();
+  sheet(`<h2 class="sh-title">🎯 ${G.y} 숫자 목표</h2><p class="hint" style="margin-top:-6px">0이면 보이지 않습니다. 나라·시군구는 지금까지 다닌 곳 전체, 등산과 오르막은 올해 기록으로 셉니다.</p>
+  ${Object.entries(BU_GK).map(([k,[i,n,u]])=>`<label>${i} ${n} <small class="hint">(지금 ${v[k].toLocaleString()}${u})</small><input type="number" inputmode="numeric" min="0" id="bu-g-${k}" value="${G[k]||''}" placeholder="목표 ${u}"></label>`).join('')}
+  <div class="btns end">${buData().goals?'<button class="btn danger" data-bu="gdel">목표 지우기</button>':''}<button class="btn" data-act="close">취소</button><button class="btn primary" data-bu="gsave">저장</button></div>`);
+}
+async function buFind(){
+  const q=(($('#bu-q')||{}).value||'').trim(),box=$('#bu-res');if(!q||!box)return;
+  box.innerHTML='<p class="hint">찾는 중…</p>';BUF.pick=null;const ab=$('#bu-addb');if(ab)ab.disabled=true;
+  try{let r=[];
+    if(/[가-힣]/.test(q)&&S.settings.kakaoKey){try{r=await searchKakao(q)}catch(e){r=[]}}
+    if(!r.length)r=await searchWorld(q);
+    BUF.res=r.filter(x=>isFinite(x.lat)&&isFinite(x.lng)).slice(0,6);
+    box.innerHTML=BUF.res.length?BUF.res.map((x,i)=>`<button class="bu-r" data-bu="pick" data-i="${i}"><b>${esc(x.name||x.address||'')}</b><small>${esc(x.address||'')}</small></button>`).join(''):'<p class="hint">찾은 곳이 없습니다. 다르게 적거나 ‘위치 없이 담기’를 쓰세요.</p>';
+  }catch(e){box.innerHTML='<p class="hint">찾지 못했습니다. 인터넷 연결을 확인하세요.</p>'}
+}
+function buLvl(x){   // 나라·도시처럼 넓은 곳은 반경을 넓게
+  const parts=String(x.address||'').split(',').length, c=String(x.category||'');
+  if(/country/.test(c)||(x.src==='world'&&parts<=1))return['country',0];
+  if(/city|state|administrative|province|region|town/.test(c)||(x.src==='world'&&parts<=2))return['city',15000];
+  if(/산|봉|국립공원|해수욕장|섬|코스|길|둘레/.test((x.name||'')+c))return['pt',1500];
+  return['pt',800];
+}
+function buAdd(noloc){
+  const l=buList(BU.view),q=(($('#bu-q')||{}).value||'').trim();if(!l)return;
+  if(l.items.length>=BU_LIMIT.items){toast('무료판에서는 더 담을 수 없어요.');return}
+  const x=noloc?null:BUF.pick;if(!x&&!q){toast('이름을 써 주세요.');return}
+  const it={id:'i'+uid(),name:noloc?q:(x.name||q).trim(),at:Date.now(),when:BUF.when||''};
+  if(x){const [lv,r]=buLvl(x);Object.assign(it,{lat:x.lat,lng:x.lng,addr:x.address||'',lvl:lv,r});if(lv==='country')it.name=(x.name||q).trim()}
+  l.items.push(it);save();BUF={res:[],pick:null,when:''};buRender();buMapPins();buMini();toast(`‘${it.name}’을 담았어요.`);setTimeout(buAuto,300);
+}
+document.addEventListener('click',e=>{
+  const a=e.target.closest('[data-bu]');if(!a)return;const k=a.dataset.bu,B=buData();
+  const L=()=>buList(a.dataset.l),I=()=>{const l=L();return l&&l.items.find(i=>i.id===a.dataset.id)};
+  if(k==='pin'||k==='mapon')return;   // 체크박스는 change에서
+  e.preventDefault();
+  if(k==='open')buShow(a.dataset.id);
+  else if(k==='back')buShow(null);
+  else if(k==='set')buShow('set');
+  else if(k==='newlist'){if(B.lists.length>=BU_LIMIT.lists){toast('무료판에서는 목록을 더 만들 수 없어요.');return}buListForm(null)}
+  else if(k==='editlist')buListForm(buList(a.dataset.id));
+  else if(k==='lic'||k==='lkind'){BUF.lf[k==='lic'?'ic':'kind']=a.dataset.v;$$(`[data-bu="${k}"]`).forEach(b=>b.setAttribute('aria-pressed',b===a?'true':'false'))}
+  else if(k==='lcol'){BUF.lf.col=a.dataset.v;$$('[data-bu="lcol"]').forEach(b=>b.classList.toggle('on',b===a))}
+  else if(k==='lsave'){const n=($('#bu-ln').value||'').trim();if(!n){toast('목록 이름을 써 주세요.');return}
+    let l=a.dataset.id&&buList(a.dataset.id);if(!l){l={id:'l'+uid(),items:[]};B.lists.push(l)}
+    Object.assign(l,{name:n,ic:BUF.lf.ic,col:BUF.lf.col,kind:BUF.lf.kind,pin:$('#bu-lpin').checked});save();closeSheet();buShow(l.id);buMapPins()}
+  else if(k==='ldel'){const l=buList(a.dataset.id);if(l&&confirm(`‘${l.name}’ 목록과 담긴 ${l.items.length}곳을 지울까요?`)){B.lists=B.lists.filter(x=>x!==l);save();closeSheet();buShow(null);buMapPins();buMini()}}
+  else if(k==='ck'){const it=I();if(!it)return;it.done=it.done?null:Date.now();it.by=it.done?'me':null;save();if(sheetOpen)closeSheet();buRefresh();if(it.done)toast(`★ ‘${it.name}’ 달성!`)}
+  else if(k==='item'){if(sheetOpen)closeSheet();setTimeout(()=>buItem(a.dataset.l,a.dataset.id),sheetOpen?260:0)}
+  else if(k==='up'||k==='dn'){const l=L(),it=I();if(!it)return;const i=l.items.indexOf(it),j=i+(k==='up'?-1:1);if(j<0||j>=l.items.length)return;[l.items[i],l.items[j]]=[l.items[j],l.items[i]];save();buRender()}
+  else if(k==='find')buFind();
+  else if(k==='pick'){BUF.pick=BUF.res[+a.dataset.i];$$('.bu-r').forEach(b=>b.classList.toggle('on',b===a));const ab=$('#bu-addb');if(ab)ab.disabled=false}
+  else if(k==='when'){BUF.when=BUF.when===a.dataset.v?'':a.dataset.v;$$('[data-bu="when"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===BUF.when?'true':'false'))}
+  else if(k==='add')buAdd(false);
+  else if(k==='addnoloc')buAdd(true);
+  else if(k==='iwhen'){const it=I();if(!it)return;it.when=it.when===a.dataset.v?'':a.dataset.v;$$('[data-bu="iwhen"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===it.when?'true':'false'))}
+  else if(k==='isave'){const l=L(),it=I();if(!it)return;it.memo=($('#bu-memo').value||'').trim();const to=$('#bu-mvto')&&$('#bu-mvto').value;
+    if(to){const t=buList(to);if(t){l.items=l.items.filter(x=>x!==it);t.items.push(it)}}save();closeSheet();buRefresh()}
+  else if(k==='idel'){const l=L(),it=I();if(it&&confirm(`‘${it.name}’을 뺄까요?`)){l.items=l.items.filter(x=>x!==it);save();closeSheet();buRefresh()}}
+  else if(k==='onmap'){const it=I();if(!it)return;closeSheet();go(0);setTimeout(()=>{if(map)map.setView(it.lat,it.lng,it.lvl==='country'?5:it.lvl==='city'?11:14)},380)}
+  else if(k==='web'){window.open('https://www.google.com/search?q='+encodeURIComponent(a.dataset.q),'_blank','noopener')}
+  else if(k==='goals')buGoalForm();
+  else if(k==='gsave'){const G={y:new Date().getFullYear()};Object.keys(BU_GK).forEach(x=>G[x]=Math.max(0,parseInt($('#bu-g-'+x).value)||0));B.goals=Object.keys(BU_GK).some(x=>G[x])?G:null;save();closeSheet();buRefresh()}
+  else if(k==='gdel'){B.goals=null;save();closeSheet();buRefresh()}
+  else if(k==='gkey'){B.gkey=a.dataset.v;save();buRender();buMini()}
+  else if(k==='mini')buPop();
+  else if(k==='gotab'){closeSheet();go(5)}
+  else if(k==='mapchip'){S.settings.buMap=S.settings.buMap===false;save();renderChips();buMapPins()}
+});
+document.addEventListener('change',e=>{
+  const a=e.target;if(a.name==='bu-show'){buData().show=a.value;save();buMini();return}
+  if(!a.dataset||!a.dataset.bu)return;
+  if(a.dataset.bu==='pin'){const l=buList(a.dataset.id);if(l){l.pin=a.checked;save();buMapPins()}}
+  else if(a.dataset.bu==='mapon'){S.settings.buMap=a.checked;save();renderChips();buMapPins()}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='bu-q'){e.preventDefault();buFind()}});
+
+window.__bu=1;
+setTimeout(()=>{try{buData();buMini();renderChips();buMapPins();buAuto()}catch(e){}},2500);
 function runAct(a,t){
   if(a==='rec'){if(RTYPES[t]&&!R.on){R.type=t;S.settings.recType=t;save()}
     go(3);
