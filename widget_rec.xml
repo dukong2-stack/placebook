@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 기록 위젯(4×1): 평소에는 트레킹·걷기·조깅·자전거 버튼, 기록 중에는 같은 자리에 기록 상태(시간·거리·걸음)와 일시정지·종료.
+     바탕(w_bgimg)과 일시정지 버튼 바탕(w_pause_bg)은 설정의 위젯 배경 진하기로 투명도를 바꿈(버튼은 바탕보다 30%p 진하게) -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+    <ImageView android:id="@+id/w_bgimg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_bg" android:contentDescription="@null" />
+
+    <!-- 평소: 상자 없이 아이콘(활동별 색)과 글씨, 사이에 얇은 선 -->
+    <LinearLayout android:id="@+id/w_idle" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:gravity="center_vertical" android:orientation="horizontal" android:paddingStart="6dp" android:paddingEnd="6dp">
+        <LinearLayout android:id="@+id/w_trek" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+            <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_w_trek_c" android:contentDescription="등산·트레킹" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="등산·트레킹" android:textColor="@color/w_ink" android:textSize="12sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="1dp" android:layout_height="36dp" android:background="@drawable/w_div" />
+        <LinearLayout android:id="@+id/w_walk" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+            <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_w_walk_c" android:contentDescription="걷기" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="걷기" android:textColor="@color/w_ink" android:textSize="12sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="1dp" android:layout_height="36dp" android:background="@drawable/w_div" />
+        <LinearLayout android:id="@+id/w_run" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+            <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_w_run_c" android:contentDescription="조깅" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="조깅" android:textColor="@color/w_ink" android:textSize="12sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" />
+        </LinearLayout>
+        <FrameLayout android:layout_width="1dp" android:layout_height="36dp" android:background="@drawable/w_div" />
+        <LinearLayout android:id="@+id/w_bike" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:orientation="vertical">
+            <ImageView android:layout_width="26dp" android:layout_height="26dp" android:src="@drawable/ic_w_bike_c" android:contentDescription="자전거" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="자전거" android:textColor="@color/w_ink" android:textSize="12sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <LinearLayout android:id="@+id/w_rec" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingStart="10dp" android:paddingEnd="10dp" android:visibility="gone">
+        <FrameLayout android:id="@+id/w_rbox" android:layout_width="40dp" android:layout_height="40dp" android:background="@drawable/w_iconbox">
+            <ImageView android:id="@+id/w_ricon" android:layout_width="24dp" android:layout_height="24dp" android:layout_gravity="center" android:src="@drawable/ic_w_walk_or" android:contentDescription="기록 종류" />
+        </FrameLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="10dp" android:orientation="vertical">
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal">
+                <TextView android:id="@+id/w_rstate" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="● 걷기 기록 중 · " android:textColor="@color/w_mu" android:textSize="11sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" />
+                <Chronometer android:id="@+id/w_rtime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/w_mu" android:textSize="11sp" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" />
+            </LinearLayout>
+            <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
+                <TextView android:id="@+id/w_rdist" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0.00 km" android:textColor="@color/w_ink" android:textSize="20sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:textStyle="bold" />
+                <TextView android:id="@+id/w_rsteps" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="@color/w_mu" android:textSize="12sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:layout_marginStart="6dp" />
+            </LinearLayout>
+        </LinearLayout>
+        <FrameLayout android:id="@+id/w_pause" android:layout_width="40dp" android:layout_height="40dp">
+            <ImageView android:id="@+id/w_pause_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_circle" android:contentDescription="@null" />
+            <ImageView android:id="@+id/w_pauseic" android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/ic_w_pause" android:contentDescription="일시정지" />
+        </FrameLayout>
+        <FrameLayout android:id="@+id/w_stop" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="6dp" android:background="@drawable/w_circle_red">
+            <ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_gravity="center" android:src="@drawable/ic_w_stop" android:contentDescription="종료" />
+        </FrameLayout>
+    </LinearLayout>
+
+    <!-- 멈춤 확인·자동 시작 산행 확인: 알림과 같은 질문을 위젯에서도 (누르면 알림도 사라짐) -->
+    <LinearLayout android:id="@+id/w_ask" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingStart="12dp" android:paddingEnd="10dp" android:visibility="gone">
+        <TextView android:id="@+id/w_asktxt" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="걷기 · 15분째 멈춰 있어요&#10;마칠까요?" android:textColor="@color/w_ink" android:textSize="13sp" android:maxLines="2"
+            android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" />
+        <TextView android:id="@+id/w_askno" android:layout_width="64dp" android:layout_height="38dp" android:gravity="center"
+            android:background="@drawable/w_pill_gray" android:text="계속" android:textColor="@color/w_ink" android:textSize="13sp" android:maxLines="1" />
+        <TextView android:id="@+id/w_askyes" android:layout_width="64dp" android:layout_height="38dp" android:layout_marginStart="6dp" android:gravity="center"
+            android:background="@drawable/w_pill_red" android:text="마치기" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" />
+    </LinearLayout>
+</FrameLayout>
