@@ -51,4 +51,16 @@
             </LinearLayout>
         </FrameLayout>
     </LinearLayout>
+
+    <!-- 멈춤 확인·자동 시작 산행 확인 (세로) -->
+    <LinearLayout android:id="@+id/w_ask" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:gravity="center" android:orientation="vertical" android:padding="6dp" android:visibility="gone">
+        <TextView android:id="@+id/w_asktxt" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center"
+            android:text="15분째&#10;멈춤&#10;마칠까요?" android:textColor="@color/w_ink" android:textSize="11sp" android:maxLines="4"
+            android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" />
+        <TextView android:id="@+id/w_askno" android:layout_width="match_parent" android:layout_height="34dp" android:gravity="center"
+            android:background="@drawable/w_pill_gray" android:text="계속" android:textColor="@color/w_ink" android:textSize="12sp" android:maxLines="1" />
+        <TextView android:id="@+id/w_askyes" android:layout_width="match_parent" android:layout_height="34dp" android:layout_marginTop="5dp" android:gravity="center"
+            android:background="@drawable/w_pill_red" android:text="마치기" android:textColor="#FFFFFF" android:textSize="12sp" android:textStyle="bold" android:maxLines="1" />
+    </LinearLayout>
 </FrameLayout>

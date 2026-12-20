@@ -53,4 +53,17 @@
             <ImageView android:layout_width="16dp" android:layout_height="16dp" android:layout_gravity="center" android:src="@drawable/ic_w_stop" android:contentDescription="종료" />
         </FrameLayout>
     </LinearLayout>
+
+    <!-- 멈춤 확인·자동 시작 산행 확인: 알림과 같은 질문을 위젯에서도 (누르면 알림도 사라짐) -->
+    <LinearLayout android:id="@+id/w_ask" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:gravity="center_vertical" android:orientation="horizontal"
+        android:paddingStart="12dp" android:paddingEnd="10dp" android:visibility="gone">
+        <TextView android:id="@+id/w_asktxt" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:text="걷기 · 15분째 멈춰 있어요&#10;마칠까요?" android:textColor="@color/w_ink" android:textSize="13sp" android:maxLines="2"
+            android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" />
+        <TextView android:id="@+id/w_askno" android:layout_width="64dp" android:layout_height="38dp" android:gravity="center"
+            android:background="@drawable/w_pill_gray" android:text="계속" android:textColor="@color/w_ink" android:textSize="13sp" android:maxLines="1" />
+        <TextView android:id="@+id/w_askyes" android:layout_width="64dp" android:layout_height="38dp" android:layout_marginStart="6dp" android:gravity="center"
+            android:background="@drawable/w_pill_red" android:text="마치기" android:textColor="#FFFFFF" android:textSize="13sp" android:textStyle="bold" android:maxLines="1" />
+    </LinearLayout>
 </FrameLayout>

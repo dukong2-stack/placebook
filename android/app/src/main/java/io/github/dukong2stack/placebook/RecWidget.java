@@ -54,8 +54,23 @@ public class RecWidget extends AppWidgetProvider {
             SharedPreferences sp = Store.p(c);
             boolean rec = sp.getBoolean("recOn", false), run = sp.getBoolean("recRunning", false);
             RemoteViews v = new RemoteViews(c.getPackageName(), layout);
+            String ask = rec ? sp.getString("wAsk", "") : "";
             v.setViewVisibility(R.id.w_idle, rec ? View.GONE : View.VISIBLE);
-            v.setViewVisibility(R.id.w_rec, rec ? View.VISIBLE : View.GONE);
+            v.setViewVisibility(R.id.w_rec, rec && ask.isEmpty() ? View.VISIBLE : View.GONE);
+            v.setViewVisibility(R.id.w_ask, ask.isEmpty() ? View.GONE : View.VISIBLE);
+            if (!ask.isEmpty()) {
+                // 알림과 같은 질문: 멈춤 확인(계속/마치기) · 자동 시작한 산행(맞아요/아니에요)
+                boolean trekQ = "trek".equals(ask);
+                v.setTextViewText(R.id.w_asktxt, vertical ? sp.getString("wAskShort", "") : sp.getString("wAskTxt", ""));
+                v.setTextViewText(R.id.w_askno, trekQ ? "맞아요" : "계속");
+                v.setTextViewText(R.id.w_askyes, trekQ ? (vertical ? "지우기" : "아니에요") : "마치기");
+                v.setOnClickPendingIntent(R.id.w_askno, svc(c, trekQ ? TrackService.A_AUTO_OK : TrackService.A_AUTO_KEEP, null, 440));
+                Intent y = new Intent(c, TrackService.class).setAction(trekQ ? TrackService.A_AUTO_DEL : TrackService.A_AUTO_END)
+                    .putExtra("end", sp.getLong("wAskEnd", System.currentTimeMillis())).putExtra("dist", sp.getFloat("wAskDist", 0));
+                int fl = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+                v.setOnClickPendingIntent(R.id.w_askyes, Build.VERSION.SDK_INT >= 26 ? PendingIntent.getForegroundService(c, 441, y, fl) : PendingIntent.getService(c, 441, y, fl));
+                v.setOnClickPendingIntent(R.id.w_asktxt, Store.openApp(c, "open:rec", 442));
+            }
             Store.widgetBg(c, v, rec ? R.drawable.w_bg_rec : R.drawable.w_bg,
                 new int[] { R.id.w_pause_bg },   // 평소 버튼은 바탕이 없음(아이콘·글씨·얇은 선)
                 new int[] { R.id.w_rstate, R.id.w_rtime, R.id.w_rsteps });

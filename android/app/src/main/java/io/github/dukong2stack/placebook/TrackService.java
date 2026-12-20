@@ -133,7 +133,7 @@ public class TrackService extends Service {
                 break;
             case A_AUTO_END:
                 if (sp.getBoolean("recOn", false))
-                    autoEnd(intent.getLongExtra("end", now), intent.getFloatExtra("dist", sp.getFloat("recDist", 0)), "직접 마침");
+                    autoEnd(intent.getLongExtra("end", now), intent.getFloatExtra("dist", sp.getFloat("recDist", 0)), "직접 눌러");
                 cancelAuto();
                 break;
             case A_AUTO_DEL:
@@ -179,11 +179,13 @@ public class TrackService extends Service {
                         Store.park(this, now);
                     }
                     ed.putBoolean("recOn", false).putBoolean("recRunning", false);
+                    cancelAuto();
                     Diag.log(this, "위젯 종료: " + Store.typeName(type) + " " + Store.km(dist) + (tooShort ? " → 20m 미만이라 저장 안 함" : " → 앱을 열면 저장"));
                     doneNotice(type, dist, acc, steps, tooShort);
                 }
                 break;
             case A_REC_STOP:
+                cancelAuto();
                 ed.putBoolean("recOn", false).putBoolean("recRunning", false);
                 Store.clear(this, Store.REC_LOG);
                 break;
@@ -517,6 +519,11 @@ public class TrackService extends Service {
         if (endMs > 0 && still >= endMs) { autoEnd(anchorT, anchorDist, (still / 60_000) + "분 넘게 멈춰"); return; }
         if (still >= askMs && !asked) {
             asked = true;
+            Store.p(this).edit().putString("wAsk", "stop")
+                .putString("wAskTxt", Store.typeName(type) + (trek ? " · 하루 넘게 거의 멈춰 있어요\n마칠까요?" : " · " + (still / 60_000) + "분째 멈춰 있어요\n마칠까요?"))
+                .putString("wAskShort", (trek ? "하루 넘게" : (still / 60_000) + "분째") + "\n멈춤\n마칠까요?")
+                .putLong("wAskEnd", anchorT).putFloat("wAskDist", anchorDist).commit();
+            RecWidget.update(this);
             askNotice(Store.typeName(type) + (trek ? " · 하루 넘게 거의 움직이지 않았어요" : " · " + (still / 60_000) + "분째 멈춰 있어요"),
                 trek ? "산행을 마쳤으면 '마치기'를 누르세요." : "쉬는 중이면 '계속'을 누르세요. 대답이 없으면 " + (endMs / 60_000) + "분에 멈춘 때로 마칩니다.");
         }
@@ -584,8 +591,14 @@ public class TrackService extends Service {
         } catch (Exception ignored) {}
     }
 
+    /** 알림과 위젯의 질문을 함께 지움 (어디서 눌러도, 다시 움직여도) */
     private void cancelAuto() {
         try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(Store.N_AUTO); } catch (Exception ignored) {}
+        SharedPreferences sp = Store.p(this);
+        if (!sp.getString("wAsk", "").isEmpty()) {
+            sp.edit().remove("wAsk").remove("wAskTxt").remove("wAskShort").remove("wAskEnd").remove("wAskDist").commit();
+            RecWidget.update(this);
+        }
     }
 
     /* 여행 중 산행 자동 시작: 최근 20분 동안 차 없이 걸으며(시속 9km 미만) 800m 넘게 움직이고 300m 넘게 멀어졌으며
@@ -633,6 +646,9 @@ public class TrackService extends Service {
         startLoc = s0;
         tw.clear();
         Diag.log(this, "여행 중 산행 자동 시작 (" + Store.km(path) + ", 오르막 이어짐)");
+        Store.p(this).edit().putString("wAsk", "trek").putString("wAskTxt", "⛰️ 산행 기록을 시작했어요\n산행이 맞나요?")
+            .putString("wAskShort", "⛰️ 산행\n기록 시작\n맞나요?").commit();
+        RecWidget.update(this);
         try {
             String txt = "걸어서 오르막이 이어져 " + new java.text.SimpleDateFormat("H:mm", Locale.KOREA).format(new java.util.Date(t0))
                 + "부터 산행으로 기록하고 있어요. 산행이 아니면 '아니에요'를 누르면 기록을 지웁니다.";
