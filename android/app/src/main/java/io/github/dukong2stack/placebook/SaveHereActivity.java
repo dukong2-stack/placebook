@@ -57,34 +57,49 @@ public class SaveHereActivity extends Activity {
         String[] cat = catOf(sp, isPlace ? kind : "etc");   // {id, emoji, 이름}
         final String catId = cat[0];
         String msg = cat[1] + " " + cat[2] + (sub.isEmpty() || sub.equals(cat[2]) ? "" : " · " + sub)
-            + (addr.isEmpty() ? "" : "\n" + addr)
-            + (sp.getBoolean("tripOn", false) ? "\n\n여행 중이라 이 여행에도 담깁니다." : "");
+            + (addr.isEmpty() ? "" : "\n" + addr);
         if (!isPlace) msg = "주변에서 상호를 찾지 못해 주소로 저장합니다.\n" + msg;
-        // 버튼: 한 줄에 [고치기] [취소] [저장]. 높이 48dp(안드로이드 권장 누르기 크기), 사이 8dp, 저장은 더 넓은 주황
+        final boolean onTrip = sp.getBoolean("tripOn", false);
+
+        // B안: 앱과 같은 남색 창에 글자색을 직접 정함(폰이 밝은/어두운 화면이어도 잘 보이게)
+        //  버튼 한 줄: [✕ 취소] [✎ 고치기] [✓ 저장(주황, 넓게)], 높이 48dp, 사이 8dp
         android.widget.LinearLayout box = new android.widget.LinearLayout(this);
         box.setOrientation(android.widget.LinearLayout.VERTICAL);
-        box.setPadding(dp(20), dp(16), dp(20), dp(14));
+        box.setPadding(dp(18), dp(18), dp(18), dp(16));
+        android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
+        bg.setColor(0xFF13223A);
+        bg.setCornerRadius(dp(22));
+        box.setBackground(bg);
         android.widget.TextView tt = new android.widget.TextView(this);
         tt.setText("‘" + name + "’ 저장할까요?");
+        tt.setTextColor(0xFFFFFFFF);
         tt.setTextSize(17);
         tt.setMaxLines(2);
         tt.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         box.addView(tt);
         android.widget.TextView mt = new android.widget.TextView(this);
         mt.setText(msg);
+        mt.setTextColor(0xFFB9CBE0);
         mt.setTextSize(14);
         mt.setLineSpacing(0, 1.2f);
-        mt.setAlpha(0.8f);
-        mt.setPadding(0, dp(8), 0, dp(14));
+        mt.setPadding(0, dp(8), 0, onTrip ? dp(2) : dp(16));
         box.addView(mt);
+        if (onTrip) {
+            android.widget.TextView tr = new android.widget.TextView(this);
+            tr.setText("✈ 여행 중이라 이 여행에도 담깁니다");
+            tr.setTextColor(0xFFFFC27A);
+            tr.setTextSize(14);
+            tr.setPadding(0, dp(2), 0, dp(16));
+            box.addView(tr);
+        }
         android.widget.LinearLayout row = new android.widget.LinearLayout(this);
         row.setOrientation(android.widget.LinearLayout.HORIZONTAL);
-        android.widget.Button fix = btn("고치기", false), no = btn("취소", false), yes = btn("저장", true);
-        row.addView(fix, new android.widget.LinearLayout.LayoutParams(0, dp(48), 1));
-        android.widget.LinearLayout.LayoutParams l2 = new android.widget.LinearLayout.LayoutParams(0, dp(48), 1);
+        android.widget.Button no = btn("✕ 취소", false), fix = btn("✎ 고치기", false), yes = btn("✓ 저장", true);
+        row.addView(no, new android.widget.LinearLayout.LayoutParams(0, dp(48), 1f));
+        android.widget.LinearLayout.LayoutParams l2 = new android.widget.LinearLayout.LayoutParams(0, dp(48), 1.1f);
         l2.setMarginStart(dp(8));
-        row.addView(no, l2);
-        android.widget.LinearLayout.LayoutParams l3 = new android.widget.LinearLayout.LayoutParams(0, dp(48), 1.5f);
+        row.addView(fix, l2);
+        android.widget.LinearLayout.LayoutParams l3 = new android.widget.LinearLayout.LayoutParams(0, dp(48), 1.4f);
         l3.setMarginStart(dp(8));
         row.addView(yes, l3);
         box.addView(row);
@@ -95,28 +110,35 @@ public class SaveHereActivity extends Activity {
         yes.setOnClickListener(x -> { d.dismiss(); save(sp, name, addr, catId, sub); finish(); });
         fix.setOnClickListener(x -> { d.dismiss(); openForm(); });
         no.setOnClickListener(x -> { d.dismiss(); finish(); });
+        if (d.getWindow() != null) d.getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0));   // 시스템 창 바탕을 없애고 남색 상자만
         d.show();
     }
 
     private int dp(float v) { return Math.round(v * getResources().getDisplayMetrics().density); }
 
-    /** 둥근 큰 버튼: 저장은 주황 채움, 나머지는 옅은 테두리 */
+    /** 둥근 버튼: 저장은 주황 그라데이션·흰 굵은 글씨, 나머지는 진한 회청색 채움·밝은 글씨 */
     private android.widget.Button btn(String t, boolean main) {
         android.widget.Button b = new android.widget.Button(this);
         b.setText(t);
         b.setAllCaps(false);
-        b.setTextSize(main ? 16 : 14.5f);
         b.setStateListAnimator(null);
-        android.graphics.drawable.GradientDrawable g = new android.graphics.drawable.GradientDrawable();
-        g.setCornerRadius(dp(12));
+        b.setPadding(dp(4), 0, dp(4), 0);
+        b.setMinWidth(0);
+        b.setMinimumWidth(0);
+        android.graphics.drawable.GradientDrawable g;
         if (main) {
-            g.setColor(0xFFEA8A33);
+            g = new android.graphics.drawable.GradientDrawable(android.graphics.drawable.GradientDrawable.Orientation.TL_BR, new int[] { 0xFFFFB062, 0xFFE8862F });
             b.setTextColor(0xFFFFFFFF);
+            b.setTextSize(16);
             b.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         } else {
-            g.setColor(0x14808080);
-            g.setStroke(dp(1), 0x55808080);
+            g = new android.graphics.drawable.GradientDrawable();
+            g.setColor(0xFF24364F);
+            b.setTextColor(0xFFDCE8F6);
+            b.setTextSize(15);
+            b.setTypeface(android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD));
         }
+        g.setCornerRadius(dp(12));
         b.setBackground(g);
         return b;
     }

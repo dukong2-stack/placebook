@@ -43,6 +43,13 @@ button,input,select,textarea{font:inherit;color:inherit}
 #track{display:flex;height:100%;transition:transform .28s ease}
 @media (prefers-reduced-motion:reduce){#track{transition:none}.sheet{animation:none!important}}
 .page{flex:0 0 100%;height:100%;position:relative;min-width:0}
+/* 지도를 돌리면 #nearRot이 화면 대각선 크기로 커져 페이지 밖으로 삐져나감. 페이지에 잘림이 없어서
+   돌거나 타일을 새로 그릴 때 페이지 밖(옆 탭·위아래 막대 쪽)에 지도가 잠깐씩 비쳤음 → 지도 페이지는 자기 칸 안에서만 그리게 */
+#p-near,#p-map{overflow:hidden;contain:paint;isolation:isolate}
+/* 지도 안쪽(네이버·구글 지도)은 자체적으로 아주 큰 z-index를 써서, 지도를 돌리지 않을 때(transform 없음)나 돌리는 순간에
+   아래 장소 목록 판(z-index 1100) 위로 잠깐 올라와 깜박였음 → 지도를 늘 자기 층(z 0)에 가두고, 목록 판은 별도 층으로 올림 */
+#nearRot,#mapRot{z-index:0;isolation:isolate}
+.nsheet{transform:translateZ(0);will-change:transform;backface-visibility:hidden}
 .page.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:18px 16px 110px}
 .inner{max-width:680px;margin:0 auto}
 #map{position:absolute!important;inset:0;width:100%;height:100%}
@@ -838,7 +845,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v143 (2026.12.19)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v145 (2026.12.20)</span></div>
             </div>
           </div>
 
