@@ -46,6 +46,11 @@ public class TrackService extends Service {
     static final String A_SYNC = "pb.SYNC";
     static final String A_W_START = "pb.W_START";   // 위젯: 앱을 열지 않고 바로 시작
     static final String A_W_STOP = "pb.W_STOP";     // 위젯: 앱을 열지 않고 끝냄 (앱을 열면 저장)
+    // 자동 종료·자동 산행 시작
+    static final String A_AUTO_KEEP = "pb.AUTO_KEEP";   // '계속' (멈춤 확인 알림)
+    static final String A_AUTO_END = "pb.AUTO_END";     // '마치기' (멈춤 확인 알림)
+    static final String A_AUTO_OK = "pb.AUTO_OK";       // 자동 시작한 산행: '맞아요'
+    static final String A_AUTO_DEL = "pb.AUTO_DEL";     // 자동 시작한 산행: '아니에요 · 기록 지우기'
 
     private FusedLocationProviderClient fused;
     private LocationCallback cb;
@@ -115,8 +120,33 @@ public class TrackService extends Service {
                     .putFloat("recDist", 0).putInt("recSteps", 0).putInt("recStepsAcc", 0);
                 lastRec = null;
                 stepBase = -1;
+                resetAuto();
                 break;
             }
+            case A_AUTO_KEEP:
+                anchor = null;
+                asked = false;
+                cancelAuto();
+                break;
+            case A_AUTO_OK:
+                cancelAuto();
+                break;
+            case A_AUTO_END:
+                if (sp.getBoolean("recOn", false))
+                    autoEnd(intent.getLongExtra("end", now), intent.getFloatExtra("dist", sp.getFloat("recDist", 0)), "직접 마침");
+                cancelAuto();
+                break;
+            case A_AUTO_DEL:
+                cancelAuto();
+                if (sp.getBoolean("recOn", false)) {
+                    Store.append(this, Store.REC_LOG, "{\"k\":\"del\",\"t\":" + now + "}");
+                    Store.park(this, now);   // 앱을 열면 저장하지 않고 지움
+                    ed.putBoolean("recOn", false).putBoolean("recRunning", false)
+                        .putLong("trekNoUntil", now + 3 * 3600_000L);   // 같은 곳에서 다시 자동 시작하지 않게 3시간 쉼
+                    Diag.log(this, "자동 시작 산행 → 산행 아님, 기록 지움");
+                    toast("산행 기록을 지웠습니다");
+                }
+                break;
             case A_REC_PAUSE:
                 if (sp.getBoolean("recOn", false) && sp.getBoolean("recRunning", false)) {
                     ed.putBoolean("recRunning", false)
@@ -130,6 +160,8 @@ public class TrackService extends Service {
             case A_REC_RESUME:
                 if (sp.getBoolean("recOn", false) && !sp.getBoolean("recRunning", false)) {
                     ed.putBoolean("recRunning", true).putLong("recSeg", now);
+                    anchor = null;
+                    asked = false;
                     if (!fromJs) Store.append(this, Store.REC_LOG, "{\"k\":\"resume\",\"t\":" + now + "}");
                 }
                 break;
@@ -311,6 +343,7 @@ public class TrackService extends Service {
                 } else {
                     lastRec = l;
                 }
+                autoCheck(l, sp, t);
             }
         }
 
@@ -326,6 +359,12 @@ public class TrackService extends Service {
                 Diag.log(this, "해외 위치 확인 → 귀국 시 공항에서 여행 종료를 물어봄");
             }
             e2.apply();
+            // 여행 중 걸어서 오르막이 이어지면 산행 기록을 자동으로 시작
+            double alt = l.hasAltitude() ? l.getAltitude() : Double.NaN;
+            tw.addLast(new double[]{lat, lng, t, alt, spd, veh ? 1 : 0});
+            while (!tw.isEmpty() && tw.peekFirst()[2] < t - 25 * 60_000) tw.removeFirst();
+            if (!sp.getBoolean("recOn", false) && System.currentTimeMillis() > sp.getLong("trekNoUntil", 0)
+                && System.currentTimeMillis() > sp.getLong("autoCool", 0)) checkTrekStart(t);
         }
 
         long now = SystemClock.elapsedRealtime();
@@ -400,6 +439,214 @@ public class TrackService extends Service {
             stepL = null;
             stepBase = -1;
         }
+    }
+
+    /* ---------- 자동 종료 ----------
+       걷기·조깅: 50m 안에 15분 → 묻기, 25분 → 자동 종료 / 자전거 20분·30분
+       등산·트레킹: 멈춤으로는 끝내지 않음(정상 휴식·식사·산장). 하루 넘게 멈추면 묻기만
+       모든 종류: 차를 탐(걷기 시속 25km·자전거 45km 넘게 3분 또는 2km) → 마지막으로 걸은 때로 / 집 100m 안 3분 → 도착한 때로
+       등산·트레킹: 출발지에서 1km 넘게 갔다가 출발지 200m 안으로 돌아와 10분 → 돌아온 때로
+       끝 시각을 실제로 멈춘 때로 되돌림(그 뒤 점은 앱이 저장할 때 잘라 냄: "cut") */
+    private Location anchor, startLoc;
+    private long anchorT, vehSince, lastSlowT, backAt, homeSince;
+    private float anchorDist, slowDist, backDist, homeDist0, maxFromStart, maxHome;
+    private boolean asked, recSlow;
+    private double vehLat, vehLng;
+    private final java.util.ArrayDeque<double[]> tw = new java.util.ArrayDeque<>();   // 여행 점: lat,lng,t,높이,속도,차량
+
+    private void resetAuto() {
+        anchor = null; startLoc = null; asked = false;
+        vehSince = 0; lastSlowT = 0; backAt = 0; homeSince = 0;
+        maxFromStart = 0; maxHome = 0; slowDist = 0;
+        cancelAuto();
+    }
+
+    private void autoCheck(Location l, SharedPreferences sp, long t) {
+        String type = sp.getString("recType", "walk");
+        boolean trek = "trek".equals(type), bike = "bike".equals(type);
+        float dNow = sp.getFloat("recDist", 0);
+        if (lastSlowT == 0) { lastSlowT = t; slowDist = dNow; }
+        if (startLoc == null) startLoc = l;
+        float fs = startLoc.distanceTo(l);
+        if (fs > maxFromStart) maxFromStart = fs;
+
+        // 1) 차를 탐
+        float spd = l.hasSpeed() ? l.getSpeed() : -1, thr = bike ? 12.5f : 6.94f;
+        if (spd > thr) {
+            if (vehSince == 0) { vehSince = t; vehLat = l.getLatitude(); vehLng = l.getLongitude(); }
+            if (t - vehSince >= 180_000 || Home.dist(vehLat, vehLng, l.getLatitude(), l.getLongitude()) >= 2000) {
+                autoEnd(lastSlowT, slowDist, "차로 이동하는 것 같아");
+                return;
+            }
+        } else if (spd >= 0 && spd < thr / 2) {
+            vehSince = 0;
+            lastSlowT = t;
+            slowDist = dNow;
+        }
+
+        // 2) 집 도착 (집에서 300m 넘게 갔다가 돌아왔을 때만)
+        float hd = Home.nearest(this, l.getLatitude(), l.getLongitude());
+        if (hd >= 0) {
+            if (hd > maxHome) maxHome = hd;
+            if (maxHome > 300 && hd < 100) {
+                if (homeSince == 0) { homeSince = t; homeDist0 = dNow; }
+                else if (t - homeSince >= 180_000) { autoEnd(homeSince, homeDist0, "집에 도착해"); return; }
+            } else homeSince = 0;
+        }
+
+        // 3) 등산·트레킹: 출발지로 돌아와 머묾
+        if (trek) {
+            if (maxFromStart > 1000 && fs < 200) {
+                if (backAt == 0) { backAt = t; backDist = dNow; }
+                else if (t - backAt >= 600_000) { autoEnd(backAt, backDist, "출발지로 돌아와"); return; }
+            } else if (fs >= 250) backAt = 0;
+        }
+
+        // 4) 오래 멈춤
+        if (anchor == null || anchor.distanceTo(l) > 50) {
+            anchor = l; anchorT = t; anchorDist = dNow;
+            if (asked) cancelAuto();
+            asked = false;
+            if (recSlow) setRecRate(false);
+            return;
+        }
+        long still = t - anchorT;
+        long askMs = trek ? 24 * 3600_000L : (bike ? 20 : 15) * 60_000L;
+        long endMs = trek ? -1 : (bike ? 30 : 25) * 60_000L;
+        if (still >= 10 * 60_000 && !recSlow) setRecRate(true);   // 멈춘 동안 배터리 아끼기
+        if (endMs > 0 && still >= endMs) { autoEnd(anchorT, anchorDist, (still / 60_000) + "분 넘게 멈춰"); return; }
+        if (still >= askMs && !asked) {
+            asked = true;
+            askNotice(Store.typeName(type) + (trek ? " · 하루 넘게 거의 움직이지 않았어요" : " · " + (still / 60_000) + "분째 멈춰 있어요"),
+                trek ? "산행을 마쳤으면 '마치기'를 누르세요." : "쉬는 중이면 '계속'을 누르세요. 대답이 없으면 " + (endMs / 60_000) + "분에 멈춘 때로 마칩니다.");
+        }
+    }
+
+    /** 멈춘 동안은 위치를 20초마다만 받음 (움직이면 다시 1초) */
+    private void setRecRate(boolean slow) {
+        if (!"rec".equals(mode) || cb == null) return;
+        recSlow = slow;
+        try {
+            fused.removeLocationUpdates(cb);
+            LocationRequest req = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, slow ? 20_000 : 1000)
+                .setMinUpdateIntervalMillis(slow ? 10_000 : 1000).build();
+            fused.requestLocationUpdates(req, cb, Looper.getMainLooper());
+        } catch (Exception ignored) {}
+    }
+
+    /** 자동 종료: endT 까지로 저장 (그 뒤 점은 앱이 잘라 냄) */
+    private void autoEnd(long endT, float distAt, String why) {
+        SharedPreferences sp = Store.p(this);
+        if (!sp.getBoolean("recOn", false)) return;
+        long now = System.currentTimeMillis();
+        boolean running = sp.getBoolean("recRunning", false);
+        long acc = sp.getLong("recAcc", 0) + (running ? Math.max(0, endT - sp.getLong("recSeg", endT)) : 0);
+        String type = sp.getString("recType", "walk");
+        int steps = sp.getInt("recSteps", 0);
+        boolean tooShort = distAt < 20;
+        if (tooShort) {
+            Store.clear(this, Store.REC_LOG);
+        } else {
+            Store.append(this, Store.REC_LOG, "{\"k\":\"stop\",\"t\":" + endT + ",\"steps\":" + steps + ",\"cut\":1}");
+            Store.park(this, now);
+        }
+        sp.edit().putBoolean("recOn", false).putBoolean("recRunning", false).putLong("autoCool", now + 30 * 60_000L).commit();
+        Diag.log(this, "자동 종료(" + why + "): " + Store.typeName(type) + " " + Store.km(distAt));
+        cancelAuto();
+        recSlow = false;
+        try {
+            Notification n = new NotificationCompat.Builder(this, Store.CH_REC)
+                .setSmallIcon(R.drawable.ic_stat_pb).setColor(0xFF1F4D3A)
+                .setContentTitle(Store.typeName(type) + " 기록을 자동으로 마쳤습니다")
+                .setContentText(tooShort ? "이동 거리가 20m가 안 되어 저장하지 않았습니다." : why + " 마쳤어요 · " + Store.km(distAt) + " · " + Store.dur(acc))
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(tooShort ? "이동 거리가 20m가 안 되어 저장하지 않았습니다."
+                    : why + " 실제로 멈춘 때로 마쳤어요.\n" + Store.km(distAt) + " · " + Store.dur(acc) + "\n앱을 열면 기록 목록에 저장됩니다."))
+                .setAutoCancel(true).setTimeoutAfter(60 * 60_000L)
+                .setContentIntent(Store.openApp(this, "open:rec", 107)).build();
+            ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(Store.N_DONE, n);
+        } catch (Exception ignored) {}
+        try { startService(new Intent(this, TrackService.class).setAction(A_SYNC)); } catch (Exception ignored) {}
+    }
+
+    private void askNotice(String title, String text) {
+        try {
+            Intent e = new Intent(this, TrackService.class).setAction(A_AUTO_END).putExtra("end", anchorT).putExtra("dist", anchorDist);
+            PendingIntent endPI = PendingIntent.getService(this, 121, e, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            Notification n = new NotificationCompat.Builder(this, Store.CH_ASK)
+                .setSmallIcon(R.drawable.ic_stat_pb).setColor(0xFF1F4D3A)
+                .setContentTitle(title).setContentText(text)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
+                .setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true)
+                .setContentIntent(Store.openApp(this, "open:rec", 120))
+                .addAction(0, "계속", svc(A_AUTO_KEEP, 122))
+                .addAction(0, "마치기", endPI).build();
+            ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(Store.N_AUTO, n);
+        } catch (Exception ignored) {}
+    }
+
+    private void cancelAuto() {
+        try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(Store.N_AUTO); } catch (Exception ignored) {}
+    }
+
+    /* 여행 중 산행 자동 시작: 최근 20분 동안 차 없이 걸으며(시속 9km 미만) 800m 넘게 움직이고 300m 넘게 멀어졌으며
+       오르막이 80m 넘게 이어지면 → 20분 전부터 산행 기록으로 시작하고 '산행이 맞나요?'를 물음 */
+    private void checkTrekStart(long t) {
+        java.util.List<double[]> w = new java.util.ArrayList<>();
+        for (double[] q : tw) if (q[2] >= t - 20 * 60_000) w.add(q);
+        if (w.size() < 8 || w.get(w.size() - 1)[2] - w.get(0)[2] < 14 * 60_000) return;
+        double path = 0;
+        java.util.List<Double> hs = new java.util.ArrayList<>();
+        for (int i = 0; i < w.size(); i++) {
+            double[] q = w.get(i);
+            if (q[5] > 0 || q[4] > 2.5) return;
+            if (i > 0) path += Home.dist(w.get(i - 1)[0], w.get(i - 1)[1], q[0], q[1]);
+            if (!Double.isNaN(q[3])) hs.add(q[3]);
+        }
+        double net = Home.dist(w.get(0)[0], w.get(0)[1], w.get(w.size() - 1)[0], w.get(w.size() - 1)[1]);
+        if (path < 800 || net < 300 || hs.size() < 6) return;
+        double h0 = med(hs.subList(0, 3)), h1 = med(hs.subList(hs.size() - 3, hs.size()));
+        if (h1 - h0 < 80) return;
+        autoStartTrek(w, path);
+    }
+
+    private static double med(java.util.List<Double> a) {
+        java.util.List<Double> b = new java.util.ArrayList<>(a);
+        java.util.Collections.sort(b);
+        return b.get(b.size() / 2);
+    }
+
+    private void autoStartTrek(java.util.List<double[]> w, double path) {
+        long t0 = (long) w.get(0)[2];
+        Store.clear(this, Store.REC_LOG);
+        Store.append(this, Store.REC_LOG, "{\"k\":\"start\",\"t\":" + t0 + ",\"type\":\"trek\",\"w\":1,\"auto\":1}");
+        for (double[] q : w)
+            Store.append(this, Store.REC_LOG, String.format(Locale.US, "{\"k\":\"p\",\"a\":%.6f,\"o\":%.6f,\"c\":20,\"t\":%d", q[0], q[1], (long) q[2])
+                + (Double.isNaN(q[3]) ? "" : String.format(Locale.US, ",\"h\":%.1f", q[3])) + "}");
+        Store.p(this).edit().putBoolean("recOn", true).putBoolean("recRunning", true).putString("recType", "trek")
+            .putLong("recStart", t0).putLong("recAcc", 0).putLong("recSeg", t0)
+            .putFloat("recDist", (float) path).putInt("recSteps", 0).putInt("recStepsAcc", 0).commit();
+        lastRec = null;
+        stepBase = -1;
+        resetAuto();
+        Location s0 = new Location("trip");
+        s0.setLatitude(w.get(0)[0]); s0.setLongitude(w.get(0)[1]); s0.setTime(t0);
+        startLoc = s0;
+        tw.clear();
+        Diag.log(this, "여행 중 산행 자동 시작 (" + Store.km(path) + ", 오르막 이어짐)");
+        try {
+            String txt = "걸어서 오르막이 이어져 " + new java.text.SimpleDateFormat("H:mm", Locale.KOREA).format(new java.util.Date(t0))
+                + "부터 산행으로 기록하고 있어요. 산행이 아니면 '아니에요'를 누르면 기록을 지웁니다.";
+            Notification n = new NotificationCompat.Builder(this, Store.CH_ASK)
+                .setSmallIcon(R.drawable.ic_stat_pb).setColor(0xFF1F4D3A)
+                .setContentTitle("⛰️ 산행 기록을 시작했어요").setContentText("산행이 맞나요?")
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(txt))
+                .setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true)
+                .setContentIntent(Store.openApp(this, "open:rec", 123))
+                .addAction(0, "맞아요", svc(A_AUTO_OK, 124))
+                .addAction(0, "아니에요 · 기록 지우기", svc(A_AUTO_DEL, 125)).build();
+            ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(Store.N_AUTO, n);
+        } catch (Exception ignored) {}
+        try { startService(new Intent(this, TrackService.class).setAction(A_SYNC)); } catch (Exception ignored) {}
     }
 
     /* ---------- 알림 ---------- */
