@@ -51,6 +51,7 @@ public class TrackService extends Service {
     static final String A_AUTO_END = "pb.AUTO_END";     // '마치기' (멈춤 확인 알림)
     static final String A_AUTO_OK = "pb.AUTO_OK";       // 자동 시작한 산행: '맞아요'
     static final String A_AUTO_DEL = "pb.AUTO_DEL";     // 자동 시작한 산행: '아니에요 · 기록 지우기'
+    static final String A_SEE_KEEP = "pb.SEE_KEEP";     // 배웅·마중 물음: '그대로 두기'
 
     private FusedLocationProviderClient fused;
     private LocationCallback cb;
@@ -131,6 +132,9 @@ public class TrackService extends Service {
             case A_AUTO_OK:
                 cancelAuto();
                 break;
+            case A_SEE_KEEP:
+                ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(Store.N_SEE);
+                break;
             case A_AUTO_END:
                 if (sp.getBoolean("recOn", false))
                     autoEnd(intent.getLongExtra("end", now), intent.getFloatExtra("dist", sp.getFloat("recDist", 0)), "직접 눌러");
@@ -195,8 +199,10 @@ public class TrackService extends Service {
                     androidx.core.app.NotificationManagerCompat.from(this).cancel(Store.N_ASK);
                     if (sp.getBoolean("tripOn", false)) break;
                     boolean local = intent.getBooleanExtra("local", false), auto = intent.getBooleanExtra("auto", false);
-                    Store.tripQ(this, auto ? "autostart" : local ? "startlocal" : "start", now);
-                    ed.putBoolean("tripOn", true).putLong("tripOnAt", now).putBoolean("tripAbroad", false).putBoolean("tripAutoOn", auto);
+                    long at = Math.min(now, intent.getLongExtra("at", now));
+                    Store.tripQ(this, auto ? "autostart" : local ? "startlocal" : "start", at);
+                    ed.putBoolean("tripLocal", local);
+                    ed.putBoolean("tripOn", true).putLong("tripOnAt", at).putBoolean("tripAbroad", false).putBoolean("tripAutoOn", auto);
                     Diag.log(this, "앱 없이 여행 시작" + (local ? " (국내)" : auto ? " (공항 자동)" : ""));
                     Geo.activity(this, true);
                     if (auto) GeoReceiver.autoNotice(this, intent.getStringExtra("name"));
@@ -210,13 +216,15 @@ public class TrackService extends Service {
                 if (intent.getBooleanExtra("w", false)) {
                     androidx.core.app.NotificationManagerCompat.from(this).cancel(Store.N_ASK);
                     if (!sp.getBoolean("tripOn", false) && !sp.getBoolean("tripSvc", false)) break;
-                    Store.tripQ(this, "end", now);
+                    boolean discard = intent.getBooleanExtra("discard", false);
+                    ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(Store.N_SEE);
+                    Store.tripQ(this, discard ? "discard" : "end", now);
                     ed.putBoolean("tripOn", false).putBoolean("tripAbroad", false).putBoolean("tripSvc", false);
                     Diag.log(this, "앱 없이 여행 마침 → 앱을 열면 정리");
                     Geo.activity(this, false);
                     ed.putBoolean("tripAutoOn", false);
                     if (intent.getBooleanExtra("auto", false)) GeoReceiver.endNotice(this, intent.getStringExtra("name"));
-                    else toast("여행 기록을 마쳤습니다. 앱을 열면 정리됩니다");
+                    else toast(discard ? "배웅·마중으로 보고 여행 기록을 지웠습니다" : "여행 기록을 마쳤습니다. 앱을 열면 정리됩니다");
                     break;   // 점은 앱이 정리할 때까지 남겨 둠
                 }
                 ed.putBoolean("tripSvc", false);
@@ -279,14 +287,13 @@ public class TrackService extends Service {
         if (!hasFine(this)) return;
         LocationRequest req;
         if ("rec".equals(want)) {
-            req = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 1000)
-                .setMinUpdateIntervalMillis(1000)
+            long ms = recMs();
+            req = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, ms)
+                .setMinUpdateIntervalMillis(ms)
                 .build();
         } else if ("trip".equals(want)) {
-            req = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 120_000)
-                .setMinUpdateIntervalMillis(60_000)
-                .setMaxUpdateDelayMillis(600_000)
-                .build();
+            tripRate = tripRateWant(Store.p(this), System.currentTimeMillis());
+            req = tripReq(tripRate);
         } else {
             return;
         }
@@ -349,6 +356,7 @@ public class TrackService extends Service {
             }
         }
 
+        if (sp.getBoolean("tripSvc", false) && !sp.getBoolean("recOn", false)) tripAdapt(sp, l, t);
         if (sp.getBoolean("tripSvc", false) && acc <= 60 && t - sp.getLong("tripLastT", 0) >= 60_000) {
             boolean veh = sp.getBoolean("veh", false) || spd > 7;
             Store.append(this, Store.TRIP_LOG,
@@ -370,7 +378,7 @@ public class TrackService extends Service {
         }
 
         long now = SystemClock.elapsedRealtime();
-        if (now - lastNoti > 10_000) {
+        if (now - lastNoti > 30_000) {   // 시간은 크로노미터가 알아서 흐름 → 거리만 30초마다
             lastNoti = now;
             NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             try {
@@ -378,7 +386,10 @@ public class TrackService extends Service {
             } catch (Exception ignored) {}
             RecWidget.update(this);
         }
-        PlacebookPlugin.ping("changed");
+        if (PlacebookPlugin.fg || now - lastBgPing > 60_000) {   // 앱이 안 보일 때는 웹앱을 매초 깨우지 않음
+            lastBgPing = now;
+            PlacebookPlugin.ping("changed");
+        }
     }
 
     /* ---------- 기압 센서 (오르막 계산용, 있는 폰만) ---------- */
@@ -443,8 +454,90 @@ public class TrackService extends Service {
         }
     }
 
+    /* ---------- 여행 중 위치 간격 (배터리) ----------
+       pre  : 해외여행 출국 전(국내) — 머문 곳을 모으지 않으므로 10분·절전 정확도 (해외 도착만 알면 됨)
+       veh  : 차·기차로 이동 중 — 차 안 위치는 머문 곳 판단에 안 씀 → 5분·절전
+       still: 한자리(150m)에 30분 넘게 — 숙소·식당 → 5분·절전, 움직이면 바로 원래대로
+       walk : 그 밖 — 2분·높은 정확도 (머문 곳·산행 자동 시작 판단) */
+    private String tripRate = "";
+    private long lastBgPing, stillT;
+    private double stillLat = 999, stillLng;
+    private int seeFar;
+    private long seeFarT;
+
+    private long recMs() {
+        return "bike".equals(Store.p(this).getString("recType", "walk")) ? 2000 : 1000;
+    }
+
+    private static LocationRequest tripReq(String r) {
+        if ("pre".equals(r)) return new LocationRequest.Builder(Priority.PRIORITY_BALANCED_POWER_ACCURACY, 600_000)
+            .setMinUpdateIntervalMillis(300_000).setMaxUpdateDelayMillis(1_200_000).build();
+        if ("veh".equals(r) || "still".equals(r)) return new LocationRequest.Builder(Priority.PRIORITY_BALANCED_POWER_ACCURACY, 300_000)
+            .setMinUpdateIntervalMillis(180_000).setMaxUpdateDelayMillis(900_000).build();
+        return new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 120_000)
+            .setMinUpdateIntervalMillis(60_000).setMaxUpdateDelayMillis(600_000).build();
+    }
+
+    private String tripRateWant(SharedPreferences sp, long t) {
+        if (!sp.getBoolean("tripAbroad", false) && !sp.getBoolean("tripLocal", false)) return "pre";
+        if (sp.getBoolean("veh", false) && t - sp.getLong("vehAt", 0) < 6 * 3600_000L) return "veh";
+        if (stillT > 0 && t - stillT >= 30 * 60_000) return "still";
+        return "walk";
+    }
+
+    private void tripAdapt(SharedPreferences sp, Location l, long t) {
+        double lat = l.getLatitude(), lng = l.getLongitude();
+        float acc = l.hasAccuracy() ? l.getAccuracy() : 999, spd = l.hasSpeed() ? l.getSpeed() : -1;
+        // 해외 도착은 절전 위치(정확도 낮음)로도 알 수 있음
+        if (!sp.getBoolean("tripAbroad", false) && acc <= 3000 && !Diag.inKorea(lat, lng)) {
+            sp.edit().putBoolean("tripAbroad", true).apply();
+            Diag.log(this, "해외 위치 확인 → 머문 곳 모으기 시작, 귀국 시 공항에서 여행 종료를 물어봄");
+        }
+        // 한자리 머묾
+        if (acc <= 150) {
+            if (stillLat > 900 || Home.dist(stillLat, stillLng, lat, lng) > 150) { stillLat = lat; stillLng = lng; stillT = t; }
+        }
+        // 배웅·마중: 공항에서 자동 시작했는데 해외에 안 가고 공항에서 5km 넘게 떠남(비행기 속도 아님)이 8분 넘게 이어지면 한 번 물음
+        if (sp.getBoolean("tripAutoOn", false) && !sp.getBoolean("tripAbroad", false) && !sp.getBoolean("tripSeeAsked", false)
+            && sp.contains("tripAirLat") && t - sp.getLong("tripOnAt", t) > 30 * 60_000 && acc <= 500) {
+            float far = Home.dist(sp.getFloat("tripAirLat", 0), sp.getFloat("tripAirLng", 0), lat, lng);
+            if (far > 5000 && spd < 60) {
+                if (seeFar == 0) seeFarT = t;
+                seeFar++;
+                if (seeFar >= 2 && t - seeFarT >= 8 * 60_000) { sp.edit().putBoolean("tripSeeAsked", true).apply(); seeNotice(); }
+            } else if (spd >= 60) { seeFar = 0; }   // 비행기
+        }
+        String want = tripRateWant(sp, t);
+        if (!want.equals(tripRate) && "trip".equals(mode) && cb != null) {
+            tripRate = want;
+            try {
+                fused.removeLocationUpdates(cb);
+                fused.requestLocationUpdates(tripReq(want), cb, Looper.getMainLooper());
+                Diag.log(this, "여행 위치 간격 → " + ("pre".equals(want) ? "출국 전 10분" : "veh".equals(want) ? "차 이동 5분" : "still".equals(want) ? "머묾 5분" : "걷기 2분"));
+            } catch (Exception ignored) {}
+        }
+    }
+
+    private void seeNotice() {
+        try {
+            Intent d = new Intent(this, TrackService.class).setAction(A_TRIP_STOP).putExtra("w", true).putExtra("discard", true);
+            PendingIntent del = PendingIntent.getService(this, 131, d, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+            String txt = "공항에서 여행 기록을 시작했는데 해외에 가지 않고 공항을 떠나셨어요. 배웅·마중이었다면 '여행 지우기'를 누르세요.";
+            Notification n = new NotificationCompat.Builder(this, Store.CH_ASK)
+                .setSmallIcon(R.drawable.ic_stat_pb).setColor(0xFF1F4D3A)
+                .setContentTitle("✈️ 배웅·마중이었나요?").setContentText(txt)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(txt))
+                .setPriority(NotificationCompat.PRIORITY_HIGH).setAutoCancel(true)
+                .setContentIntent(Store.openApp(this, "open:trip", 132))
+                .addAction(0, "여행 지우기", del)
+                .addAction(0, "그대로 두기", svc(A_SEE_KEEP, 133)).build();
+            ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(Store.N_SEE, n);
+            Diag.log(this, "공항 떠남(해외 안 감) → 배웅·마중인지 물음");
+        } catch (Exception ignored) {}
+    }
+
     /* ---------- 자동 종료 ----------
-       걷기·조깅: 50m 안에 15분 → 묻기, 25분 → 자동 종료 / 자전거 20분·30분
+       걷기·조깅: 50m 안에 30분 → 묻기, 40분 → 자동 종료 / 자전거 35분·45분
        등산·트레킹: 멈춤으로는 끝내지 않음(정상 휴식·식사·산장). 하루 넘게 멈추면 묻기만
        모든 종류: 차를 탐(걷기 시속 25km·자전거 45km 넘게 3분 또는 2km) → 마지막으로 걸은 때로 / 집 100m 안 3분 → 도착한 때로
        등산·트레킹: 출발지에서 1km 넘게 갔다가 출발지 200m 안으로 돌아와 10분 → 돌아온 때로
@@ -513,8 +606,8 @@ public class TrackService extends Service {
             return;
         }
         long still = t - anchorT;
-        long askMs = trek ? 24 * 3600_000L : (bike ? 20 : 15) * 60_000L;
-        long endMs = trek ? -1 : (bike ? 30 : 25) * 60_000L;
+        long askMs = trek ? 24 * 3600_000L : (bike ? 35 : 30) * 60_000L;   // 걷기·조깅 30분, 자전거 35분에 묻고
+        long endMs = trek ? -1 : (bike ? 45 : 40) * 60_000L;                // 40분·45분이면 멈춘 때로 마침
         if (still >= 10 * 60_000 && !recSlow) setRecRate(true);   // 멈춘 동안 배터리 아끼기
         if (endMs > 0 && still >= endMs) { autoEnd(anchorT, anchorDist, (still / 60_000) + "분 넘게 멈춰"); return; }
         if (still >= askMs && !asked) {
@@ -535,8 +628,8 @@ public class TrackService extends Service {
         recSlow = slow;
         try {
             fused.removeLocationUpdates(cb);
-            LocationRequest req = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, slow ? 20_000 : 1000)
-                .setMinUpdateIntervalMillis(slow ? 10_000 : 1000).build();
+            LocationRequest req = new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, slow ? 20_000 : recMs())
+                .setMinUpdateIntervalMillis(slow ? 10_000 : recMs()).build();
             fused.requestLocationUpdates(req, cb, Looper.getMainLooper());
         } catch (Exception ignored) {}
     }

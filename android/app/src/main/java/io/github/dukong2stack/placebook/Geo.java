@@ -71,7 +71,8 @@ final class Geo {
                     .setCircularRegion(x.getDouble(1), x.getDouble(2), r)
                     .setExpirationDuration(Geofence.NEVER_EXPIRE)
                     .setTransitionTypes(Geofence.GEOFENCE_TRANSITION_DWELL)
-                    .setLoiteringDelay(3 * 60_000)
+                    .setLoiteringDelay(15 * 60_000)          // 공항은 보통 2시간 넘게 머묾 → 지나가는 차·공항철도는 거름
+                    .setNotificationResponsiveness(10 * 60_000)   // 늦어도 공항 안에서 알게 됨, 배터리 절약
                     .build());
             }
         } catch (Exception e) {

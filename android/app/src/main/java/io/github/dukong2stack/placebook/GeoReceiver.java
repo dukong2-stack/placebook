@@ -68,10 +68,15 @@ public class GeoReceiver extends BroadcastReceiver {
             on = false;
         }
         String why = !sp.getBoolean("tripAsk", true) ? "묻기 꺼짐" : now - sp.getLong("askAt", 0) < 6 * 3600_000L ? "6시간 안에 이미 물음" : on && !abroad ? "출국 전(여행 이미 시작)" : "";
-        Diag.log(c, "공항 도착 감지: " + name + (tr == Geofence.GEOFENCE_TRANSITION_DWELL ? " (3분 머묾)" : "") + " · 여행 " + (on ? (abroad ? "중(해외 다녀옴)" : "중") : "아님") + (why.isEmpty() ? " → 알림 보냄" : " → 안 물음: " + why));
+        Diag.log(c, "공항 도착 감지: " + name + (tr == Geofence.GEOFENCE_TRANSITION_DWELL ? " (15분 머묾)" : "") + " · 여행 " + (on ? (abroad ? "중(해외 다녀옴)" : "중") : "아님") + (why.isEmpty() ? " → 알림 보냄" : " → 안 물음: " + why));
         if (!why.isEmpty()) return;
         sp.edit().putLong("askAt", now).apply();
-        if (!on && auto) { autoStart(c, name); return; }
+        if (!on && auto) {
+            android.location.Location tl = ev.getTriggeringLocation();
+            if (tl != null) sp.edit().putFloat("tripAirLat", (float) tl.getLatitude()).putFloat("tripAirLng", (float) tl.getLongitude()).putBoolean("tripSeeAsked", false).apply();
+            autoStart(c, name);
+            return;
+        }
         if (on && abroad && TrackService.hasFine(c)) { autoEnd(c, name); return; }   // 해외 다녀와 한국 공항 도착 → 묻지 않고 마침
         ask(c, name, on);
     }
@@ -79,7 +84,8 @@ public class GeoReceiver extends BroadcastReceiver {
     /** 해외여행: 묻지 않고 바로 시작 (설정 '해외여행 시작 방식 = 바로 기록') */
     static void autoStart(Context c, String name) {
         Intent i = new Intent(c, TrackService.class).setAction(TrackService.A_TRIP_START)
-            .putExtra("w", true).putExtra("auto", true).putExtra("name", name);
+            .putExtra("w", true).putExtra("auto", true).putExtra("name", name)
+            .putExtra("at", System.currentTimeMillis() - 15 * 60_000L);   // 15분 머문 뒤 알게 되므로 공항에 들어온 때로
         try {
             androidx.core.content.ContextCompat.startForegroundService(c, i);
             Diag.log(c, "공항 도착 → 여행 기록 바로 시작");

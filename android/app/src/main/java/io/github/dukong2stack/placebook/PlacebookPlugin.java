@@ -77,9 +77,19 @@ public class PlacebookPlugin extends Plugin {
         } catch (Exception ignored) {}
     }
 
+    /** 앱 화면이 보이는지: 안 보일 때는 서비스가 웹앱을 자주 깨우지 않음 (배터리) */
+    static volatile boolean fg = false;
+
+    @Override
+    protected void handleOnPause() {
+        super.handleOnPause();
+        fg = false;
+    }
+
     @Override
     protected void handleOnResume() {
         super.handleOnResume();
+        fg = true;
         RecWidget.update(getContext());   // 권한이 바뀌었을 수 있으므로 위젯 버튼도 새로
         ping("resume");
     }
@@ -294,6 +304,7 @@ public class PlacebookPlugin extends Plugin {
         ed.putBoolean("tripAsk", call.getBoolean("ask", true));
         ed.putBoolean("tripAskLocal", call.getBoolean("askLocal", true));
         ed.putBoolean("tripAuto", call.getBoolean("autoStart", true));
+        ed.putBoolean("tripLocal", call.getBoolean("local", false));   // 국내 여행: 국내에서도 머문 곳을 모아야 함
         boolean on = call.getBoolean("tripOn", false);
         // 해외 다녀옴: 웹앱이 아는 것 + 서비스가 앱 없이 알아낸 것 (여행이 끝나면 지움)
         boolean abroad = on && (call.getBoolean("abroad", false) || Store.p(getContext()).getBoolean("tripAbroad", false));
@@ -557,6 +568,40 @@ public class PlacebookPlugin extends Plugin {
         }
     }
 
+    /** 자동 백업 파일은 최근 keep 개만 남기고 지움 (이 앱이 만든 다운로드 › 마이트립로그 안의 prefix 로 시작하는 파일만) */
+    @PluginMethod
+    public void fileKeep(PluginCall call) {
+        String prefix = call.getString("prefix", "마이트립로그-자동-");
+        int keep = call.getInt("keep", 5);
+        int del = 0;
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentResolver cr = getContext().getContentResolver();
+                Uri base = MediaStore.Downloads.EXTERNAL_CONTENT_URI;
+                String[] proj = { MediaStore.Downloads._ID };
+                String sel = MediaStore.Downloads.DISPLAY_NAME + " LIKE ? AND " + MediaStore.Downloads.RELATIVE_PATH + " LIKE ?";
+                String[] args = { prefix + "%", "%마이트립로그%" };
+                try (android.database.Cursor cur = cr.query(base, proj, sel, args, MediaStore.Downloads.DATE_ADDED + " DESC")) {
+                    int i = 0;
+                    while (cur != null && cur.moveToNext()) {
+                        if (i++ < keep) continue;
+                        try { del += cr.delete(android.content.ContentUris.withAppendedId(base, cur.getLong(0)), null, null); } catch (Exception ignored) {}
+                    }
+                }
+            } else {
+                File dir = getContext().getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                File[] fs = dir == null ? null : dir.listFiles((d, n) -> n.startsWith(prefix));
+                if (fs != null && fs.length > keep) {
+                    java.util.Arrays.sort(fs, (x, y) -> Long.compare(y.lastModified(), x.lastModified()));
+                    for (int i = keep; i < fs.length; i++) if (fs[i].delete()) del++;
+                }
+            }
+        } catch (Exception ignored) {}
+        JSObject o = new JSObject();
+        o.put("deleted", del);
+        call.resolve(o);
+    }
+
     /* ---------- 사진 위치 (여행 기간에 찍은 폰 사진) ---------- */
 
     @PluginMethod
@@ -660,7 +705,7 @@ public class PlacebookPlugin extends Plugin {
             }
         } catch (Exception ex) { call.reject("bad list"); return; }
         if (n == 0) e.remove("homeLat").remove("homeLng").putBoolean("homeOK", false);
-        e.putString("homes2", sb.toString()).apply();
+        e.putString("homes2", sb.toString()).putBoolean("homeLock", call.getBoolean("lock", false)).apply();   // 집 확정: 새 집 후보를 배우지 않음
         call.resolve();
     }
 

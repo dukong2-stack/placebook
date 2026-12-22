@@ -126,6 +126,19 @@ public class Home {
 
     static void learn(Context c, double lat, double lng, long now) {
         SharedPreferences s = Store.p(c);
+        if (s.getBoolean("homeLock", false)) return;                                   // 집을 확정함
+        if (s.getBoolean("tripOn", false) || s.getBoolean("tripSvc", false)) return;   // 여행 중인 밤(공항 새벽 포함)은 빼고
+        try {                                                                           // 공항 근처 새벽은 빼고
+            org.json.JSONArray ap = new org.json.JSONArray(s.getString("airports", "[]"));
+            for (int i = 0; i < ap.length(); i++) {
+                org.json.JSONArray x = ap.getJSONArray(i);
+                if (dist(x.getDouble(1), x.getDouble(2), lat, lng) < Math.max(2000, x.getDouble(3))) return;
+            }
+        } catch (Exception ignored) {}
+        // 한 밤에 한 번만 셈 (같은 밤 여러 위치가 '3밤'으로 세지던 것)
+        String nk = new java.text.SimpleDateFormat("yyyyMMdd", Locale.US).format(new java.util.Date(now - 6 * 3600_000L));
+        if (nk.equals(s.getString("nightKey", ""))) return;
+        s.edit().putString("nightKey", nk).apply();
         if (s.contains("homeNoLat") && dist(s.getFloat("homeNoLat", 0), s.getFloat("homeNoLng", 0), lat, lng) < 1500) return;   // 집이 아니라고 한 곳
         for (double[] q : pts(s.getString("homeNos", ""))) if (dist(q[0], q[1], lat, lng) < 1500) return;
         boolean ok = s.getBoolean("homeOK", false);

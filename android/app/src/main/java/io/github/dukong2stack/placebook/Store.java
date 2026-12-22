@@ -27,7 +27,8 @@ final class Store {
     static final int N_ASK = 8;
     static final int N_RESTART = 9;
     static final int N_DONE = 10;
-    static final int N_AUTO = 11;   // 자동 종료 확인 · 자동 시작한 산행 확인
+    static final int N_AUTO = 11;
+    static final int N_SEE = 12;    // 배웅·마중이었나요?   // 자동 종료 확인 · 자동 시작한 산행 확인
 
     private Store() {}
 
