@@ -51,7 +51,7 @@ public class PlaceWidget extends AppWidgetProvider {
         }
         if (i != null && A_ADD_HERE.equals(i.getAction())) {
             // 머문 곳 담기: 앱을 열어 지금 위치 주변 후보 목록에서 고르게 함
-            try { Store.openApp(c, "trip:pick", 470).send(); } catch (Exception ignored) {}
+            try { pickIntent(c, "stop", 470).send(); } catch (Exception ignored) {}
             return;
         }
         super.onReceive(c, i);
@@ -85,10 +85,17 @@ public class PlaceWidget extends AppWidgetProvider {
         return Store.openApp(c, act, req);
     }
 
-    /** ＋ 버튼: 앱을 열어 지금 위치 주변 후보 목록에서 골라 저장 */
+    /** ＋ 버튼: 지금 위치 주변 후보 목록 창에서 골라 저장 (앱을 열지 않음) */
     static PendingIntent confirmIntent(Context c, int req) {
-        // 내 장소 추가: 앱을 열어 지금 위치 주변 후보 목록에서 고르게 함
-        return Store.openApp(c, "addpick", req);
+        // 내 장소 추가: 앱을 열지 않고 지금 위치 주변 후보 목록 창
+        return pickIntent(c, "place", req);
+    }
+
+    /** 후보 목록 창(PickActivity): mode = stop(머문 곳 담기) / place(내 장소 추가) */
+    static PendingIntent pickIntent(Context c, String mode, int req) {
+        Intent i = new Intent(c, PickActivity.class).putExtra("mode", mode)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        return PendingIntent.getActivity(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     static String hereName(SharedPreferences sp) {
@@ -134,7 +141,7 @@ public class PlaceWidget extends AppWidgetProvider {
                 v.setViewVisibility(R.id.w_pday, View.VISIBLE);
                 v.setTextViewText(R.id.w_psub2, asking ? "■ 한 번 더 누르면 여행을 마칩니다" : "■ 두 번 눌러 여행 마치기");
                 v.setViewVisibility(R.id.w_padd, View.VISIBLE);
-                v.setOnClickPendingIntent(R.id.w_padd, bc(c, A_ADD_HERE, 461));
+                v.setOnClickPendingIntent(R.id.w_padd, pickIntent(c, "stop", 461));
             } else {
                 v.setInt(R.id.w_pmain, "setBackgroundResource", R.drawable.w_circle_blue);
                 v.setImageViewResource(R.id.w_pmainic, R.drawable.ic_w_plane_wh);
@@ -153,7 +160,7 @@ public class PlaceWidget extends AppWidgetProvider {
             v.setTextViewText(R.id.w_hcap, !dist.isEmpty() ? "지금 여기 · " + dist : sub.isEmpty() ? "지금 여기" : sub);
             v.setTextViewText(R.id.w_hname, hereName(sp));
             v.setOnClickPendingIntent(R.id.w_href, refreshIntent(c, 464));
-            v.setOnClickPendingIntent(R.id.w_hbox, saveIntent(c, 466));
+            v.setOnClickPendingIntent(R.id.w_hbox, pickIntent(c, "place", 466));
             v.setOnClickPendingIntent(R.id.w_hsave, confirmIntent(c, 465));
             m.updateAppWidget(ids, v);
         } catch (Exception ignored) {}

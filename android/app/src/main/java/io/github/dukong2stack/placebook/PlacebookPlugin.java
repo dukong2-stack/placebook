@@ -370,9 +370,7 @@ public class PlacebookPlugin extends Plugin {
         // 웹앱이 위젯에 넘기는 여행·키 정보 (여행 이름·Day·오늘 담긴 곳, 지난 여행, 카카오 REST·구글 키)
         Context c = getContext();
         Store.p(c).edit().putString("wData", call.getString("json", "{}")).apply();
-        PlaceWidget.update(c);
-        RecWidget.update(c);
-        AddWidget.update(c);
+        Store.allWidgets(c);   // 버튼이 옛 동작(앱 열기)으로 남지 않게 모든 위젯을 새로 그림
         Here.refresh(c, false);
         call.resolve();
     }

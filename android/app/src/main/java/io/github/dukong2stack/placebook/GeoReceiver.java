@@ -40,6 +40,7 @@ public class GeoReceiver extends BroadcastReceiver {
             case Intent.ACTION_MY_PACKAGE_REPLACED:
                 StepLog.schedule(c);
                 onBoot(c);
+                Store.allWidgets(c);   // 새 버전 설치 직후 위젯 버튼을 새 동작으로
                 break;
             default:
                 break;

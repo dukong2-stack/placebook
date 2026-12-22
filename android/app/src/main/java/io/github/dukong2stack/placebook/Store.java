@@ -219,4 +219,13 @@ final class Store {
         long s = Math.max(0, ms / 1000);
         return String.format(java.util.Locale.US, "%d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60);
     }
+
+    /** 모든 위젯 다시 그리기 (버튼에 걸린 동작까지 새로) */
+    static void allWidgets(Context c) {
+        try { PlaceWidget.update(c); } catch (Exception ignored) {}
+        try { RecWidget.update(c); } catch (Exception ignored) {}
+        try { AddWidget.update(c); } catch (Exception ignored) {}
+        try { TripWidget.update(c); } catch (Exception ignored) {}
+        try { WalkWidget.update(c); } catch (Exception ignored) {}
+    }
 }
