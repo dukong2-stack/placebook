@@ -638,6 +638,7 @@ public class PlacebookPlugin extends Plugin {
                                 continue;
                             }
                             JSObject g = new JSObject();
+                            g.put("id", String.valueOf(id));
                             g.put("lat", (double) ll[0]);
                             g.put("lng", (double) ll[1]);
                             g.put("at", at);
@@ -820,6 +821,56 @@ public class PlacebookPlugin extends Plugin {
                 call.reject("사진을 읽지 못했습니다: " + e.getMessage());
             }
         });
+    }
+
+    /* 여러 사진의 작은 그림 (여행 지도의 사진 보기): ids = "1,2,3", size = 긴 변 px */
+    @PluginMethod
+    public void photoThumbs(PluginCall call) {
+        final String ids = call.getString("ids", "");
+        final int size = call.getInt("size", 200);
+        execute(() -> {
+            JSArray out = new JSArray();
+            ContentResolver cr = getContext().getContentResolver();
+            int n = 0;
+            for (String sid : ids.split(",")) {
+                if (sid.isEmpty() || ++n > 40) continue;
+                try {
+                    long id = Long.parseLong(sid.trim());
+                    Uri u = ContentUris.withAppendedId(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id);
+                    String th = jpeg64(loadSized(cr, u, id, size), 70);
+                    if (th == null) continue;
+                    JSObject g = new JSObject();
+                    g.put("id", String.valueOf(id));
+                    g.put("thumb", th);
+                    out.put(g);
+                } catch (Exception ignored) {}
+            }
+            JSObject o = new JSObject();
+            o.put("list", out);
+            call.resolve(o);
+        });
+    }
+
+    /* 날짜별 걸음 수 (여행 하루 요약): ts = 그날 안의 시각들 "ms,ms,..." */
+    @PluginMethod
+    public void stepsAt(PluginCall call) {
+        final String ts = call.getString("ts", "");
+        SharedPreferences s = StepLog.sp(getContext());
+        JSArray a = new JSArray();
+        for (String x : ts.split(",")) {
+            try {
+                long t = Long.parseLong(x.trim());
+                String d = StepLog.day(t);
+                JSObject o = new JSObject();
+                o.put("t", t);
+                o.put("n", s.getInt("d" + d, 0));
+                o.put("has", s.contains("d" + d));
+                a.put(o);
+            } catch (Exception ignored) {}
+        }
+        JSObject r = new JSObject();
+        r.put("list", a);
+        call.resolve(r);
     }
 
     /* 사진 한 장을 크게 (앱 안에서 보기) */
