@@ -1021,7 +1021,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v173 (2026.12.22)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v174 (2026.12.22)</span></div>
             </div>
           </div>
 
@@ -5702,6 +5702,13 @@ function natTripQ(){
       }else if(e.a==='discard'){
         const t=tripNow();if(!t)continue;
         S.trips=S.trips.filter(x=>x!==t);if(S.tripOn===t.id)S.tripOn=null;msg.push('배웅·마중으로 보고 여행 기록을 지웠습니다');
+      }else if(e.a==='pick'){
+        const t=tripNow();if(!t||!isFinite(e.lat))continue;
+        if(t.stops.some(s=>s.src==='manual'&&normN(s.name)===normN(e.n||'')&&Math.abs(s.at-e.t)<600000))continue;
+        const s={id:uid(),src:'manual',name:e.n||'머문 곳',kind:KIND[e.k]?e.k:'etc',gid:e.g||null,lat:+e.lat,lng:+e.lng,at:e.t||Date.now()};
+        try{s.alts=altsOf(e.alts||[],s)}catch(er){}
+        if(s.kind==='hotel')s.nights=[nightKey(s.at)];
+        tripCountryOf(t,s);t.stops.push(s);t.stops.sort((a,b)=>a.at-b.at);msg.push(`‘${s.name}’을(를) 일정에 담았습니다`);
       }else if(e.a==='here'){
         const t=tripNow();if(!t)continue;
         try{const s=await tripCollect({lat:e.lat,lng:e.lng},'open',e.t,t);msg.push(s?`‘${s.name}’을(를) 일정에 담았습니다`:`${e.n||'그 위치'} 주변에서 담을 곳을 찾지 못했습니다`)}catch(err){}
@@ -6174,7 +6181,7 @@ async function natHome(){try{const h=await NAT.call('home');
     if(NT.home&&!NT.homes2.length&&(S.settings.homes2||[]).length){await NAT.call('setHomes',{list:homesAll().length?[NT.home,...S.settings.homes2]:[]});NT.homes2=S.settings.homes2}}
   homeShow();if(tab===3)renderTripPane();setTimeout(()=>{homeAsk();home2Ask()},2500)}catch(e){}}
 async function natInit(){
-  NAT.on('changed',()=>{recDrain();natPlaceQ();if(Date.now()-nsAt>3000)natRecSync();if(Date.now()-tdAt>60000)tripDrain()});
+  NAT.on('changed',()=>{recDrain();natPlaceQ();natTripQ();if(Date.now()-nsAt>3000)natRecSync();if(Date.now()-tdAt>60000)tripDrain()});
   NAT.on('resume',async()=>{await natTripQ();natPlaceQ();natRecSync().then(()=>recDrain());tripDrain();natAction();if(sheetOpen&&natPermOpen&&$('.np-list'))openNatPerm();natTripSync(true)});
   NAT.on('action',()=>natAction());
   natPlaceQ();

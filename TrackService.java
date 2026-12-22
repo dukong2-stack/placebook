@@ -537,7 +537,7 @@ public class TrackService extends Service {
     }
 
     /* ---------- 자동 종료 ----------
-       걷기·조깅: 50m 안에 15분 → 묻기, 25분 → 자동 종료 / 자전거 20분·30분
+       걷기·조깅: 50m 안에 30분 → 묻기, 40분 → 자동 종료 / 자전거 35분·45분
        등산·트레킹: 멈춤으로는 끝내지 않음(정상 휴식·식사·산장). 하루 넘게 멈추면 묻기만
        모든 종류: 차를 탐(걷기 시속 25km·자전거 45km 넘게 3분 또는 2km) → 마지막으로 걸은 때로 / 집 100m 안 3분 → 도착한 때로
        등산·트레킹: 출발지에서 1km 넘게 갔다가 출발지 200m 안으로 돌아와 10분 → 돌아온 때로
@@ -606,8 +606,8 @@ public class TrackService extends Service {
             return;
         }
         long still = t - anchorT;
-        long askMs = trek ? 24 * 3600_000L : (bike ? 20 : 15) * 60_000L;
-        long endMs = trek ? -1 : (bike ? 30 : 25) * 60_000L;
+        long askMs = trek ? 24 * 3600_000L : (bike ? 35 : 30) * 60_000L;   // 걷기·조깅 30분, 자전거 35분에 묻고
+        long endMs = trek ? -1 : (bike ? 45 : 40) * 60_000L;                // 40분·45분이면 멈춘 때로 마침
         if (still >= 10 * 60_000 && !recSlow) setRecRate(true);   // 멈춘 동안 배터리 아끼기
         if (endMs > 0 && still >= endMs) { autoEnd(anchorT, anchorDist, (still / 60_000) + "분 넘게 멈춰"); return; }
         if (still >= askMs && !asked) {

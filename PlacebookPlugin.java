@@ -705,7 +705,7 @@ public class PlacebookPlugin extends Plugin {
             }
         } catch (Exception ex) { call.reject("bad list"); return; }
         if (n == 0) e.remove("homeLat").remove("homeLng").putBoolean("homeOK", false);
-        e.putString("homes2", sb.toString()).apply();
+        e.putString("homes2", sb.toString()).putBoolean("homeLock", call.getBoolean("lock", false)).apply();   // 집 확정: 새 집 후보를 배우지 않음
         call.resolve();
     }
 
