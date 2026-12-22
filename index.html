@@ -1075,7 +1075,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v183 (2026.12.22)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v184 (2026.12.22)</span></div>
             </div>
           </div>
 
@@ -1477,7 +1477,7 @@ const G_NIGHT=[
 function googleMap(el,{lat,lng,z}){
   const G=google.maps;
   el.style.width='100%';if(!el.classList.contains('trk-big'))el.style.height='100%';
-  const m=new G.Map(el,{center:{lat,lng},zoom:z,minZoom:2,disableDefaultUI:true,clickableIcons:false,gestureHandling:'greedy',mapTypeId:'roadmap'});
+  const m=new G.Map(el,{center:{lat,lng},zoom:z,minZoom:2,isFractionalZoomEnabled:true,disableDefaultUI:true,clickableIcons:false,gestureHandling:'greedy',mapTypeId:'roadmap'});
   class Pin extends G.OverlayView{
     constructor(pos,html,o){super();this.pos=pos;this.h=html;this.o=o;this.op=1;this.div=null}
     onAdd(){
@@ -1499,6 +1499,7 @@ function googleMap(el,{lat,lng,z}){
   return {engine:'google',
     onZoom:cb=>m.addListener('zoom_changed',cb),
     setView:(a,b,zz)=>{m.setCenter({lat:a,lng:b});if(zz!=null)m.setZoom(zz)},
+    frac:true,
     fit:(pts,maxZ,pad)=>{
       if(!pts.length)return;
       if(pts.length===1){m.setCenter({lat:pts[0][0],lng:pts[0][1]});m.setZoom(maxZ);return}
@@ -2040,17 +2041,16 @@ function fitRadius(){
   nUserMoved=false;
   const r=S.filter.radius*1000*1.04, dLat=r/111320, dLng=r/(111320*Math.cos(me.lat*Math.PI/180));
   const W=$('#p-near').clientWidth||1, H=$('#p-near').clientHeight||1, visH=nY>40?nY:H;
-  if(headUp&&heading!=null){
-    const box=$('#nearRot').clientWidth||H, k=box/Math.min(W,visH);
-    nearMap.fit([[me.lat-dLat*k,me.lng-dLng*k],[me.lat+dLat*k,me.lng+dLng*k]],18,0);
-  }else{
-    // 지름이 화면 너비의 96%가 되는 확대 수준, 원의 중심은 아래 목록 위로 보이는 부분의 가운데
-    const cos=Math.cos(me.lat*Math.PI/180);
-    let z=Math.log2(156543.03392*cos*W*0.96/(2*r));
-    z=nearMap.frac?Math.round(z*4)/4:Math.round(z);z=Math.max(2,Math.min(18,z));
-    const mpp=156543.03392*cos/Math.pow(2,z), dy=(H/2-Math.min(visH,H)/2)*mpp;
-    nearMap.setView(me.lat-dy/111320,me.lng,z);
-  }
+  // 지름이 화면 너비의 96%가 되는 확대 수준 (보는 방향 모드도 똑같이 — 예전에는 돌아간 큰 상자 기준이라 원이 절반 크기로 작았음)
+  const cos=Math.cos(me.lat*Math.PI/180);
+  let z=Math.log2(156543.03392*cos*W*0.96/(2*r));
+  // 구글·리플릿은 소수 단계 확대, 네이버는 한 단계씩 → 원이 화면의 60~120% 사이가 되도록
+  z=nearMap.frac?Math.round(z*4)/4:(z-Math.floor(z)>=0.62?Math.ceil(z):Math.floor(z));
+  z=Math.max(2,Math.min(18,z));
+  if(headUp&&heading!=null){nearMap.setView(me.lat,me.lng,z);return}   // 돌리는 모드: 상자 가운데가 보이는 영역 가운데
+  // 원의 중심은 아래 목록 위로 보이는 부분의 가운데
+  const mpp=156543.03392*cos/Math.pow(2,z), dy=(H/2-Math.min(visH,H)/2)*mpp;
+  nearMap.setView(me.lat-dy/111320,me.lng,z);
 }
 // 보는 방향 모드: 지도 상자를 대각선 크기로 키워 보이는 영역 가운데를 중심으로 돌림
 // 내 주변 지도 크기: 돌아간 상자의 실제 크기(offsetWidth는 회전과 상관없음)를 알려 줌
