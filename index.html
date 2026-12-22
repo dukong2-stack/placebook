@@ -267,7 +267,29 @@ html[data-theme="dark"] .shi{color:#6FB6F5}
 .am-bar b{font-size:18px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .am-bar small{color:var(--muted);font-size:13px}
 #allMap .chips{flex:none;padding:0 12px 8px;margin:0}
-#amMap{flex:1;min-height:200px;position:relative}
+.am-wrap{flex:1;min-height:200px;position:relative;overflow:hidden}
+#amMap{position:absolute;inset:0;height:100%}
+.am-pbtn{position:absolute;right:12px;top:12px;z-index:700;height:44px;padding:0 13px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:14px;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer}
+.am-pbtn.on{border-color:#FFC83D;box-shadow:0 0 0 2px #FFC83D}
+.am-pst{position:absolute;left:12px;top:12px;z-index:700;max-width:calc(100% - 130px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:7px 11px;font-size:12.5px}
+.am-pst[hidden]{display:none}
+.pf-i{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
+.pf-ck{flex:none;width:44px;height:44px;margin:0 -6px 0 -10px;border:0;background:none;display:grid;place-items:center;cursor:pointer;padding:0}
+.pf-ck i{width:24px;height:24px;border-radius:7px;border:2px solid var(--muted);display:grid;place-items:center;font:800 15px/1 system-ui;color:transparent;box-sizing:border-box}
+.pf-i.on .pf-ck i{background:var(--pine);border-color:var(--pine);color:var(--on-pine)}
+.pf-th{position:relative;flex:none;width:58px;height:58px;border:0;padding:0;border-radius:10px;background:var(--line);cursor:pointer;display:grid;place-items:center;font-size:20px}
+.pf-th img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
+.pf-th b{position:absolute;right:-5px;top:-5px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#FFC83D;color:#5a3a00;font:800 10.5px/18px system-ui;text-align:center;box-sizing:border-box}
+.pf-n{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:inherit;text-align:left;padding:4px 0;cursor:pointer}
+.pf-n b{display:block;font-size:15px;font-weight:600;overflow-wrap:anywhere}
+.pf-n small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.pf-i:not(.on) .pf-n b{color:var(--muted)}
+.pf-bar{position:sticky;bottom:0;z-index:5;background:var(--paper);border-top:1px solid var(--line);margin:14px -18px 0;padding:10px 18px;display:flex;gap:8px}
+.pf-bar .btn.primary{flex:1}
+#pf-at{display:block;width:100%;box-sizing:border-box;min-height:46px;margin-top:4px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;font-size:16px}
+.pf-strip{display:flex;gap:7px;overflow-x:auto;padding:4px 0 8px}
+.pf-strip .pf-th{width:84px;height:84px}
+.pf-prog{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin:14px 0 8px}.pf-prog i{display:block;height:100%;width:0;background:var(--pine);transition:width .2s}
 .am-sheet{flex:none;max-height:38vh;overflow-y:auto;background:var(--card);border-top:1px solid var(--line);border-radius:18px 18px 0 0;padding:8px 14px 12px;margin-top:-14px;position:relative;z-index:500}
 .am-row{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;color:var(--ink);padding:9px 2px;border-bottom:1px solid var(--line);font-size:15px;text-align:left;cursor:pointer}
 .am-row:last-child{border-bottom:0}
@@ -663,8 +685,8 @@ button.ti-b{cursor:pointer}
 .mp.wish .mpb{background:#E4EAF2}.mp.wish .mpb:after{border-top-color:#E4EAF2}.mp.wish .mpb i{opacity:.7}
 .clu{background:#FFC83D!important;color:#5a3a00!important;font-weight:800!important}
 .tm-wrap{position:relative}
-.tm-pbtn{display:none;position:absolute;right:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:700;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:19px;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer;opacity:.6}
-.tm-wrap.full .tm-pbtn{display:grid;place-items:center}.tm-pbtn.on{opacity:1;border-color:#FFC83D;box-shadow:0 0 0 2px #FFC83D}
+.tm-pbtn{display:grid;place-items:center;position:absolute;right:12px;top:calc(64px + env(safe-area-inset-top,0px));z-index:700;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-size:19px;box-shadow:0 2px 6px rgba(0,0,0,.3);cursor:pointer;opacity:.6}
+.tm-wrap:not(.full) .tm-pbtn{right:8px;top:50px;width:36px;height:36px;font-size:16px;padding:0;opacity:1}.tm-pbtn.on{opacity:1;border-color:#FFC83D;box-shadow:0 0 0 2px #FFC83D}
 .tm-ph{position:relative;width:46px;height:46px;border-radius:9px;overflow:visible;border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.5);background:#222;box-sizing:border-box}
 .tm-ph img{width:100%;height:100%;object-fit:cover;border-radius:7px;display:block}
 .tm-ph b{position:absolute;right:-7px;top:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#FFC83D;color:#5a3a00;font:800 10.5px/18px system-ui;text-align:center;box-sizing:border-box}
@@ -1050,7 +1072,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v180 (2026.12.22)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v182 (2026.12.22)</span></div>
             </div>
           </div>
 
@@ -2682,7 +2704,7 @@ function longOK(){
 }
 /* ---------- 바텀 시트 ---------- */
 let sheetOpen=false, mm=null, mmMarker=null;
-function userClose(){const r=sheetRet;sheetRet=null;closeSheet();if(r&&tripById(r.id))tripRestore(r)}
+function userClose(){if(pfBack())return;const r=sheetRet;sheetRet=null;closeSheet();if(r&&tripById(r.id))tripRestore(r)}
 function sheet(html){
   if(document.querySelector('body > .tm-wrap.full'))tmFull(false);   // 크게 보던 지도에서 다른 창을 열면 지도를 먼저 작게
   resPins=[];if(mm){mm.destroy();mm=null;mmMarker=null}
@@ -4571,7 +4593,7 @@ async function tripCollect(pt,src,at,t){
   }finally{tripBusy=false}
 }
 function tripAdd(t,c,at,src,opt={}){
-  if(src!=='manual'&&src!=='open'&&isFinite(c.lat)){
+  if(src!=='manual'&&src!=='open'&&!opt.force&&isFinite(c.lat)){
     const mine=(t.stops||[]).some(s=>(s.src==='manual'||s.edited)&&isFinite(s.lat)&&dist(s,c)<=50)||S.places.some(p=>isFinite(p.lat)&&dist(p,c)<=50);
     if(mine)return null;
   }
@@ -4700,7 +4722,7 @@ async function tripTitleFromPlaces(t){
 const tripEmpty=t=>!t.stops.some(s=>!s.pending&&!s.dep)&&!tripPlaces(t).length&&!(t.eps||[]).length&&!tripItems(t).some(i=>i.k==='track')&&!((t.trail||[]).filter(q=>!inKorea({lat:q[0],lng:q[1]})).length>=10);
 function tripEnd(t,at){
   t.end=at||Date.now();if(S.tripOn===t.id)S.tripOn=null;
-  if(tripEmpty(t)){S.trips=S.trips.filter(x=>x!==t);save();natTripSync();renderTripPane();toast('담긴 곳이 없어 이 여행은 저장하지 않았습니다.');return}
+  if(tripEmpty(t)){TDB.del('phgeo:'+t.id).catch(()=>{});S.trips=S.trips.filter(x=>x!==t);save();natTripSync();renderTripPane();toast('담긴 곳이 없어 이 여행은 저장하지 않았습니다.');return}
   save();natTripSync();renderTripPane();toast(`‘${t.title}’ 여행 기록을 마쳤습니다.`);
   try{buMini()}catch(e){}
   if(NAT)setTimeout(()=>backupSave(true),2500);
@@ -4785,7 +4807,7 @@ function longPress(box,sel,fn){
 longPress($('#tripPane'),'[data-trip]',b=>{const t=tripById(b.dataset.trip);if(!t)return;
   if(confirm(`‘${t.title}’ 여행을 삭제할까요? 에피소드와 사진도 지워집니다. 내 장소와 이동 기록은 그대로 남습니다.`)){
     (t.eps||[]).forEach(ep=>(ep.photos||[]).forEach(pid=>PDB.del(pid).catch(()=>{})));
-    S.trips=S.trips.filter(x=>x.id!==t.id);if(S.tripOn===t.id)S.tripOn=null;save();natTripSync();renderTripPane();toast('삭제했습니다.')}});
+    TDB.del('phgeo:'+t.id).catch(()=>{});S.trips=S.trips.filter(x=>x.id!==t.id);if(S.tripOn===t.id)S.tripOn=null;save();natTripSync();renderTripPane();toast('삭제했습니다.')}});
 
 /* 여행 상세 */
 let tripDay=0, curTrip=null, tripScrollTo=0;
@@ -5025,15 +5047,21 @@ async function tmPhDraw(){
   cl.forEach(c=>{const g=c.many[0];if(!PTH[g.id])return;
     TM.phPins.push(trkMap.pin(c.lat,c.lng,`<div class="tm-ph"><img src="data:image/jpeg;base64,${PTH[g.id]}" alt="">${c.many.length>1?`<b>${c.many.length}</b>`:''}</div>`,{size:[46,46],anchor:[23,23],z:800,title:`사진 ${c.many.length}장`,onClick:()=>tmPhOpen(c.many)}))});
 }
-async function tmPhOpen(list){
+async function tmPhOpen(list,startId){
   list=list.slice().sort((a,b)=>a.at-b.at).slice(0,40);
   const need=list.map(g=>g.id).filter(id=>!PTH[id]);
   if(need.length){try{const r=await NAT.call('photoThumbs',{ids:need.join(','),size:160});(r.list||[]).forEach(g=>PTH[g.id]=g.thumb)}catch(e){}}
   const key='map:'+list[0].id;
   PHC[key]={list:list.filter(g=>PTH[g.id]).map(g=>({id:g.id,at:g.at,thumb:PTH[g.id]})),name:'찍은 사진',total:list.length,noLoc:0,ml:true,wide:false,at:list[0].at};
-  if(PHC[key].list.length)phOpen(key,0);
+  if(PHC[key].list.length)phOpen(key,Math.max(0,PHC[key].list.findIndex(g=>g.id===startId)));
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-tmph]');if(!b)return;e.preventDefault();tmPh(!(TM&&TM.phOn))});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tmph]');if(!b)return;e.preventDefault();
+  const w=b.closest('.tm-wrap');
+  if(w&&!w.classList.contains('full')){   // 작은 지도에서 누르면: 화면 전체로 키우면서 사진 보기를 켬
+    if(!NAT){toast('사진 보기는 앱에서만 됩니다.');return}
+    if(!TM||!trkMap){toast('지도를 불러오는 중입니다. 잠시 뒤 다시 눌러 주세요.');return}
+    S.settings.tmPh=true;save();tmFull(true);return}
+  tmPh(!(TM&&TM.phOn))});
 let tmHold=null;
 function tmFull(on){
   const w=document.querySelector('.tm-wrap'), inf=$('#tmInfo');if(!w)return;
@@ -5307,7 +5335,7 @@ $('#tripPhIn').addEventListener('change',async e=>{
   const t=tripById(curTrip);if(!t||!fs.length)return;
   toast(`사진 ${fs.length}장의 위치를 읽는 중…`);
   const geo=[];let noLoc=0,outside=0;
-  for(const f of fs){const g=await exifGeo(f);if(!g||g.lat==null||!isFinite(g.lat)||(g.lat===0&&g.lng===0)){noLoc++;continue}if(!inTrip(t,g.at)){outside++;continue}geo.push(g)}
+  for(const f of fs){const g=await exifGeo(f);if(!g||g.lat==null||!isFinite(g.lat)||(g.lat===0&&g.lng===0)){noLoc++;continue}if(!inTrip(t,g.at)){outside++;continue}g.file=f;geo.push(g)}
   await tripPhotoGeo(t,geo,fs.length,noLoc,outside);
 });
 // 앱: 여행 기간에 찍은 폰 사진을 직접 찾아 위치를 읽음 (사진을 고를 필요 없음)
@@ -5323,21 +5351,168 @@ async function natPhotoFind(t){
     await tripPhotoGeo(t,geo,r.total,r.noLoc||0,0);
   }catch(err){toast('사진을 읽지 못했습니다.')}
 }
+/* 사진에서 찾은 장소는 바로 담지 않고 '후보'로 보여 줌 → 고르고 고친 뒤 담기.
+   PF.c: 후보 {id, at, ats(같은 곳의 다른 시각), photos, lat, lng, pick(장소 또는 null), alts(주변 장소), on(고름), edited, gone(전에 뺀 곳)} */
+let PF=null;
+const PF_KEEP=30*60000;
+const pfSame=(a,b)=>!!((a.gid&&a.gid===b.gid)||(normN(a.name)===normN(b.name)&&dist(a,b)<200));
+const pfKnown=(t,x)=>(t.stops||[]).some(s=>pfSame(s,x)||((s.src==='manual'||s.edited)&&isFinite(s.lat)&&dist(s,x)<=50))||S.places.some(p=>isFinite(p.lat)&&dist(p,x)<=50);
 async function tripPhotoGeo(t,geo,total,noLoc,outside){
   geo.sort((a,b)=>a.at-b.at);
-  // 가까운 곳(100m)에서 45분 안에 이어 찍은 사진은 한 묶음 → 묶음마다 주변 검색 1번 (지금과 같은 횟수)
+  if(!geo.length){toast([noLoc?`위치 정보가 없는 사진 ${noLoc}장`:'',outside?`여행 기간 밖 사진 ${outside}장`:''].filter(Boolean).join(' · ')+(noLoc?' — 카메라의 위치 태그 설정을 확인하세요.':' — 찾을 사진이 없습니다.'));return}
+  // 가까운 곳(100m)에서 45분 안에 이어 찍은 사진은 한 묶음 → 묶음마다 주변 검색 1번
   const grp=[];geo.forEach(g=>{const l=grp[grp.length-1];if(l&&dist(l.f,g)<100&&g.at-l.last<45*60000){l.p.push(g);l.last=g.at;return}grp.push({f:g,p:[g],at:g.at,last:g.at})});
   grp.forEach(g=>{g.n=g.p.length;g.lat=g.p.reduce((a,x)=>a+x.lat,0)/g.n;g.lng=g.p.reduce((a,x)=>a+x.lng,0)/g.n;g.r=Math.max(...g.p.map(x=>dist(x,g)))});
-  let added=0,shots=0;
-  for(const g of grp){const r=await tripPhotoPick(t,g);if(r==='add')added++;else if(r==='shot')shots++;await new Promise(r=>setTimeout(r,250))}
-  const msg=[`장소 ${added}곳을 담았습니다.`];
-  if(shots)msg.push(`길에서 찍은 곳 ${shots}곳은 ‘📷 사진 찍은 곳’에 모았습니다`);
-  if(noLoc)msg.push(`위치 정보가 없는 사진 ${noLoc}장`);
-  if(outside)msg.push(`여행 기간 밖 사진 ${outside}장`);
-  toast(msg.join(' · ')+(noLoc===total?' — 사진에 위치 정보가 없습니다(카메라의 위치 태그 설정을 확인하세요).':''));
-  if(sheetOpen&&curTrip===t.id)openTrip(t.id,true);
-  if(shots)shotStreets(t);
+  pfFree();
+  const F=PF={tid:t.id,at:Date.now(),ready:false,c:[],known:[],noLoc,outside,ed:null,sc:0};
+  sheetRet=sheetOpen&&curTrip===t.id?tripSnap(t):{id:t.id,day:0,scroll:0,open:[]};
+  curTrip=null;   // 후보를 보는 동안 여행 상세가 뒤에서 다시 그려져 덮는 일을 막음
+  sheet(`<h2 class="sh-title">사진에서 장소 찾기</h2><p class="hint" id="pfMsg">사진 ${geo.length}장을 찍은 ${grp.length}곳의 주변 장소를 찾는 중…</p><div class="pf-prog"><i id="pfProg"></i></div>
+    <p class="hint">다 찾으면 후보를 보여 드립니다. 고르기 전에는 여행에 담지 않습니다.</p><div class="btns end"><button class="btn" data-act="close">취소</button></div>`);
+  for(let i=0;i<grp.length;i++){
+    const g=grp[i], r=await photoGuess(t,g);
+    if(PF!==F)return;
+    const c={id:'c'+i,at:g.at,last:g.last,ats:[g.at],n:g.n,photos:g.p,lat:g.lat,lng:g.lng,pick:r.pick,alts:altsOf(r.list,g),on:false,g,list:r.list};
+    if(c.pick){
+      const same=F.c.find(x=>x.pick&&pfSame(x.pick,c.pick));
+      if(same){same.ats.push(c.at);same.photos=same.photos.concat(c.photos);same.n+=c.n}
+      else if(pfKnown(t,c.pick))F.known.push(c);
+      else{c.gone=(t.gone||[]).some(s=>pfSame(s,c.pick));c.on=!c.gone;c.auto=c.pick;F.c.push(c)}
+    }else if(shotNear(t,g))F.known.push(c);
+    else F.c.push(c);
+    const b=$('#pfProg'),m=$('#pfMsg');if(b)b.style.width=Math.round((i+1)/grp.length*100)+'%';if(m)m.textContent=`주변 장소를 찾는 중… ${i+1} / ${grp.length}곳`;
+    await new Promise(r=>setTimeout(r,250));
+    if(PF!==F)return;
+  }
+  F.ready=true;pfList();pfThumbs(F.c.map(c=>c.photos[0]));
 }
+function pfFree(){if(PF)PF.c.concat(PF.known).forEach(c=>c.photos.forEach(g=>{if(g.url){URL.revokeObjectURL(g.url);g.url=''}}));PF=null}
+// 뒤로·닫기: 고치는 화면이면 후보 목록으로, 찾는 중이면 그만둠. 후보 목록에서 나가면 30분 동안 고른 것을 기억
+function pfBack(){
+  if(!PF)return false;
+  if($('#pfEdit')){PF.ed=null;pfList();return true}
+  if($('#pfProg'))PF=null;
+  return false;
+}
+function pfResume(t){
+  if(!PF||PF.tid!==t.id||!PF.ready||Date.now()-PF.at>PF_KEEP)return false;
+  sheetRet=tripSnap(t);curTrip=null;PF.sc=0;pfList();return true;
+}
+const pfImg=g=>g.url||(g.id&&PTH[g.id]?'data:image/jpeg;base64,'+PTH[g.id]:'');
+const pfTh=(c,g,n)=>{const u=pfImg(g);return `<button class="pf-th" data-pfv="${c.id}" data-pfg="${c.photos.indexOf(g)}" aria-label="사진 크게 보기">${u?`<img src="${u}" alt="">`:'📷'}${n>1?`<b>${n}</b>`:''}</button>`};
+async function pfThumbs(gs){
+  const F=PF;gs.forEach(g=>{if(g.file&&!g.url)g.url=URL.createObjectURL(g.file)});
+  const need=NAT?gs.filter(g=>g.id&&!PTH[g.id]).map(g=>g.id):[];
+  const put=()=>document.querySelectorAll('#sheetBody [data-pfv]').forEach(b=>{if(b.querySelector('img'))return;const c=PF&&PF.c.find(x=>x.id===b.dataset.pfv),u=c&&pfImg(c.photos[+b.dataset.pfg]);
+    if(u){const n=b.querySelector('b');b.innerHTML=`<img src="${u}" alt="">`;if(n)b.append(n)}});
+  put();
+  for(let i=0;i<need.length;i+=30){try{const r=await NAT.call('photoThumbs',{ids:need.slice(i,i+30).join(','),size:160});(r.list||[]).forEach(g=>PTH[g.id]=g.thumb)}catch(e){}if(PF!==F)return;put()}
+}
+const pfCount=()=>PF.c.filter(c=>c.on&&c.pick).length;
+function pfList(){
+  const t=PF&&tripById(PF.tid);if(!t)return;PF.ed=null;
+  const A=PF.c.filter(c=>c.pick).sort((a,b)=>a.at-b.at), B=PF.c.filter(c=>!c.pick);
+  const row=c=>{const p=c.pick,[ic,lb]=p?(KIND[p.kind]||KIND.etc):['📷',''];
+    const nb=!p&&c.alts[0];
+    return `<div class="pf-i${c.on&&p?' on':''}" data-pfr="${c.id}"><button class="pf-ck" data-pfc="${c.id}" role="checkbox" aria-checked="${!!(c.on&&p)}" aria-label="담기"><i>✓</i></button>${pfTh(c,c.photos[0],c.n)}
+      <button class="pf-n" data-pfc="${c.id}"><b>${p?ic+' '+esc(p.name):nb?esc(nb.name)+' 근처':'길에서 찍은 사진'}</b><small>${p?'':'Day '+dayNo(t,c.at)+' · '}${hm(c.at)}${p?' · '+lb:''}${c.ats.length>1?` · ${c.ats.length}번 들름`:''}${c.edited?' · 고침':''}${c.gone?' · 전에 뺀 곳':''}</small></button>
+      <button class="btn small" data-pfe="${c.id}">${p?'수정':'장소 고르기'}</button></div>`};
+  let d=0;const rows=A.map(c=>{const n=dayNo(t,c.at),h=n!==d?`<h3 class="grp"><span class="gname">Day ${n}</span><span>${md(c.at)}</span></h3>`:'';d=n;return h+row(c)}).join('');
+  const info=[PF.known.length?`이미 담긴 ${PF.known.length}곳은 뺐습니다`:'',PF.noLoc?`위치 정보 없는 사진 ${PF.noLoc}장`:'',PF.outside?`여행 기간 밖 사진 ${PF.outside}장`:''].filter(Boolean).join(' · ');
+  const n=pfCount(), all=A.length&&A.every(c=>c.on);
+  sheet(`<h2 class="sh-title">사진에서 찾은 장소</h2>
+    <p class="hint" style="margin-top:-6px">담을 곳만 체크하고, 이름이 다르면 ‘수정’으로 바꾸세요.${info?`<br>${info}`:''}</p>
+    <div class="btns" style="margin-top:8px">${A.length?`<button class="btn small" data-pfall="${all?0:1}">${all?'전체 해제':'전체 선택'}</button>`:''}<button class="btn small" data-pfre>사진 다시 찾기</button></div>
+    ${A.length?rows:'<p class="hint" style="margin-top:14px">새로 담을 만한 장소를 찾지 못했습니다.</p>'}
+    ${B.length?`<h3 class="grp"><span class="gname">어디인지 분명하지 않은 사진</span><span>${B.length}곳</span></h3><p class="hint" style="margin:0 0 4px">길에서 찍은 사진으로 보입니다. 들른 곳이면 장소를 골라 주세요.</p>${B.map(row).join('')}
+      <label class="srow" style="margin-top:8px"><span class="st">나머지는 ‘📷 사진 찍은 곳’에 모으기<small>일정에는 넣지 않고 따로 모아 둡니다</small></span><input type="checkbox" class="sw" id="pfShot"${S.settings.pfShot!==false?' checked':''}></label>`:''}
+    <div class="pf-bar"><button class="btn" data-act="close">닫기</button><button class="btn primary" data-pfok>${pfOkTxt(n)}</button></div>`);
+  $('.sheet').scrollTop=PF.sc||0;
+  const k=$('#pfShot');if(k)k.onchange=()=>{S.settings.pfShot=k.checked;save();pfBtn()};
+  pfBtn();
+}
+const pfShots=()=>S.settings.pfShot!==false?PF.c.filter(c=>!c.pick):[];
+const pfOkTxt=n=>n?`고른 ${n}곳 담기`:pfShots().length?'사진 찍은 곳만 모으기':'담을 곳을 고르세요';
+function pfBtn(){const b=document.querySelector('[data-pfok]');if(!b)return;const n=pfCount();b.textContent=pfOkTxt(n);b.disabled=!n&&!pfShots().length}
+let PFX=[];
+function pfEdit(id){
+  const c=PF&&PF.c.find(x=>x.id===id),t=PF&&tripById(PF.tid);if(!c||!t)return;
+  PF.sc=$('.sheet').scrollTop;PF.ed=id;PFX=[];
+  const kd=(c.pick&&c.pick.kind)||'food', ks=['food','cafe','sight','hotel','etc'];if(!ks.includes(kd))ks.unshift(kd);
+  sheet(`<div id="pfEdit"><h2 class="sh-title">어디였나요?</h2>
+    <p class="hint" style="margin-top:-6px">Day ${dayNo(t,c.at)} · ${md(c.at)} ${hm(c.at)} · 사진 ${c.n}장${c.pick?` · 지금: ${esc(c.pick.name)}`:''}</p>
+    <div class="pf-strip">${c.photos.slice(0,12).map(g=>pfTh(c,g,1)).join('')}</div>
+    <label style="margin-top:4px">들른 시각<input id="pf-at" type="datetime-local" value="${toLocalInput(c.at)}"></label>
+    <h3 class="grp"><span class="gname">사진 찍은 자리 주변</span></h3><div id="pfAlts"></div>
+    <div class="btns" style="margin-top:6px"><button class="btn small" data-pfwide>더 넓게 찾기</button></div>
+    <label>이름으로 찾기<span class="st-row"><input id="pf-q" placeholder="상호나 주소" enterkeyhint="search"><button class="btn small" data-pffind>찾기</button></span></label><div id="pfRes"></div>
+    <label>목록에 없으면 직접 입력<input id="pf-name" value="${c.pick?esc(c.pick.name):''}" placeholder="장소 이름"></label>
+    <label>종류<select id="pf-kind">${ks.map(k=>`<option value="${k}"${kd===k?' selected':''}>${KIND[k][0]} ${KIND[k][1]}</option>`).join('')}</select></label>
+    <div class="pf-bar"><button class="btn" data-pfback>목록으로</button><button class="btn primary" data-pfset>입력한 대로 적용</button></div></div>`);
+  pfAlts();pfThumbs(c.photos.slice(0,12));
+  $('#pf-q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pfFind()}});
+}
+const pfCur=()=>PF&&PF.c.find(x=>x.id===PF.ed);
+const pfRows=(L,c,at)=>`<div class="sp-l">${L.map((x,i)=>{const cur=c.pick&&pfSame(x,c.pick);return `<button class="sp-i${cur?' cur':''}" ${at}="${i}"><span class="sp-ic">${(KIND[x.kind]||KIND.etc)[0]}</span><span class="sp-n"><b>${esc(x.name)}</b><small>${(KIND[x.kind]||KIND.etc)[1]}${x.address?' · '+esc(x.address):''}</small></span><span class="sp-d">${cur?'✓ 지금':fmtD(dist(x,c))}</span></button>`}).join('')}</div>`;
+function pfAlts(msg){const b=$('#pfAlts'),c=pfCur();if(!b||!c)return;b.innerHTML=msg?`<p class="hint">${msg}</p>`:c.alts.length?pfRows(c.alts,c,'data-pfa'):'<p class="hint">주변에서 장소를 찾지 못했습니다. ‘더 넓게 찾기’나 이름으로 찾아보세요.</p>'}
+async function pfWide(){
+  const c=pfCur();if(!c)return;pfAlts('더 넓게 찾는 중…');
+  let l=[];try{l=await tripNearby({lat:c.lat,lng:c.lng},300)}catch(e){}
+  c.alts=altsOf([...c.alts,...l],c,24);if(pfCur()===c)pfAlts();
+}
+async function pfFind(){
+  const c=pfCur(),q=(($('#pf-q')||{}).value||'').trim();if(!c||!q)return;
+  $('#pfRes').innerHTML='<p class="hint">찾는 중…</p>';let r=null;
+  try{r=[];if(/[가-힣]/.test(q)&&S.settings.kakaoKey&&inKorea(c)){try{r=await searchKakao(q)}catch(e){r=[]}}if(!r.length)r=await searchWorld(q)}catch(e){r=null}
+  const b=$('#pfRes');if(!b||pfCur()!==c)return;
+  if(!r){b.innerHTML='<p class="hint">검색하지 못했습니다. 인터넷 연결을 확인하세요.</p>';return}
+  PFX=r.filter(x=>isFinite(x.lat)&&isFinite(x.lng)&&(x.name||x.address)).map(x=>({gid:x.gid||null,name:x.name||x.address,address:x.name?x.address||'':'',kind:x.kind||kindFromCat(x.category)||'etc',lat:+x.lat,lng:+x.lng})).sort((a,d)=>dist(a,c)-dist(d,c)).slice(0,10);
+  b.innerHTML=PFX.length?pfRows(PFX,c,'data-pfx'):'<p class="hint">찾지 못했습니다. 지역 이름을 붙여 다시 찾아보세요.</p>';
+}
+function pfSet(x){
+  const c=pfCur(),t=PF&&tripById(PF.tid);if(!c||!t)return;
+  const v=($('#pf-at')||{}).value, at=v&&v!==toLocalInput(c.at)?new Date(v).getTime():c.at;
+  if(at!==c.at&&!inTrip(t,at)){toast('여행 기간 안의 시각을 넣어 주세요.');return}
+  if(!c.pick||!pfSame(x,c.pick)||x.kind!==c.pick.kind||x.name!==c.pick.name||at!==c.at)c.edited=true;
+  c.pick={gid:x.gid||null,name:x.name,kind:x.kind,lat:x.lat,lng:x.lng};
+  if(at!==c.at){c.ats[0]=at;c.at=at}
+  c.on=true;pfList();
+}
+async function pfCommit(){
+  const t=PF&&tripById(PF.tid);if(!t)return;
+  let added=0,dup=0,shots=0;
+  PF.known.filter(c=>c.pick&&c.pick.kind==='hotel').forEach(c=>c.ats.forEach(at=>tripAdd(t,c.pick,at,'photo')));   // 이미 아는 숙소는 잔 날만 더함
+  for(const c of PF.c.filter(c=>c.on&&c.pick).sort((a,b)=>a.at-b.at)){
+    let s=null;c.ats.slice().sort((a,b)=>a-b).forEach(at=>{const r=tripAdd(t,c.pick,at,'photo',{alts:c.alts,force:true});if(r)s=r});
+    if(!s){dup++;continue}
+    added++;if(c.edited)s.edited=true;
+    if(t.gone)t.gone=t.gone.filter(g=>!pfSame(g,c.pick));
+  }
+  pfShots().forEach(c=>{if(shotAdd(t,c.g,c.list))shots++});
+  save();pfFree();
+  toast([added?`장소 ${added}곳을 담았습니다.`:'',dup?`이미 있는 ${dup}곳은 건너뛰었습니다`:'',shots?`사진 찍은 곳 ${shots}곳을 모았습니다`:''].filter(Boolean).join(' · ')||'새로 담은 곳이 없습니다.');
+  backToTrip(t);if(shots)shotStreets(t);
+}
+document.addEventListener('click',e=>{
+  if(!PF||!PF.ready)return;const q=k=>e.target.closest('#sheetBody ['+k+']');let b;
+  if(b=q('data-pfv')){const c=PF.c.find(x=>x.id===b.dataset.pfv);if(c&&NAT)tmPhOpen(c.photos,(c.photos[+b.dataset.pfg||0]||{}).id);return}
+  if(b=q('data-pfe')){pfEdit(b.dataset.pfe);return}
+  if(b=q('data-pfc')){const c=PF.c.find(x=>x.id===b.dataset.pfc);if(!c)return;if(!c.pick){pfEdit(c.id);return}
+    c.on=!c.on;const r=b.closest('.pf-i');r.classList.toggle('on',c.on);r.querySelector('.pf-ck').setAttribute('aria-checked',String(c.on));
+    const A=PF.c.filter(x=>x.pick),al=document.querySelector('[data-pfall]');if(al){const y=A.every(x=>x.on);al.dataset.pfall=y?0:1;al.textContent=y?'전체 해제':'전체 선택'}
+    pfBtn();return}
+  if(b=q('data-pfall')){const on=b.dataset.pfall==='1';PF.c.forEach(c=>{if(c.pick)c.on=on});PF.sc=$('.sheet').scrollTop;pfList();return}
+  if(q('data-pfre')){const t=tripById(PF.tid);if(PF.c.some(c=>c.edited)&&!confirm('고친 내용이 사라집니다. 사진을 다시 찾을까요?'))return;pfFree();if(!t)return;backToTrip(t);if(NAT)natPhotoFind(t);else $('#tripPhIn').click();return}
+  if(q('data-pfok')){pfCommit();return}
+  if(q('data-pfback')){pfBack();return}
+  if(q('data-pfwide')){pfWide();return}
+  if(q('data-pffind')){pfFind();return}
+  const c=pfCur();if(!c)return;
+  if(b=q('data-pfa')){pfSet(c.alts[+b.dataset.pfa]);return}
+  if(b=q('data-pfx')){pfSet(PFX[+b.dataset.pfx]);return}
+  if(q('data-pfset')){const nm=$('#pf-name').value.trim();if(!nm){toast('이름을 넣거나 위 목록에서 고르세요.');return}
+    const same=c.pick&&nm===c.pick.name;pfSet({gid:same?c.pick.gid:null,name:nm,kind:$('#pf-kind').value,lat:same?c.pick.lat:+c.lat.toFixed(5),lng:same?c.pick.lng:+c.lng.toFixed(5)})}
+});
 // 한자리에 머물렀는지: 같은 자리(50m 안)에서 10분 넘게 여러 장 찍었거나, 다닌 길에서 그 근처에 20분 넘게 멈춰 있었음
 function photoStay(t,g){
   if(g.n>=2&&g.last-g.at>=10*60000&&g.r<=50)return true;
@@ -5346,9 +5521,10 @@ function photoStay(t,g){
     if(dist({lat:a[0],lng:a[1]},g)<=100&&b[2]-a[2]>=20*60000&&a[2]<=g.last+10*60000&&b[2]>=g.at-10*60000)return true}
   return false;
 }
-async function tripPhotoPick(t,g){
+// 사진 묶음이 어느 장소인지 짐작만 함 (담지는 않음)
+async function photoGuess(t,g){
   const m={lat:g.lat,lng:g.lng};
-  const list=(await tripLook(t,m,150,false,g.at))||[];
+  let list=[];try{list=(await tripLook(t,m,150,false,g.at))||[]}catch(e){}
   const inV=(x,mg)=>!!x.vp&&inVp(x.vp,m,mg), near=(a,b)=>dist(a,m)-dist(b,m);
   // 1) 공항·역·터미널 안
   const tr=list.filter(x=>(x.kind==='air'&&(inV(x,100)||dist(x,m)<=300))||(x.kind==='tr'&&(inV(x,30)||dist(x,m)<=60))).sort(near)[0];
@@ -5367,14 +5543,12 @@ async function tripPhotoPick(t,g){
   else if(sight)pick=sight;
   else if(hot)pick=hot;
   else if(photoStay(t,g))pick=list.filter(x=>(x.kind==='food'||x.kind==='cafe')&&dist(x,m)<=50).sort(near)[0]||null;
-  if(pick)return tripAdd(t,pick,g.at,'photo',{alts:list})?'add':'dup';
-  return shotAdd(t,g,list)?'shot':'dup';
+  return{list,pick};
 }
 // 길에서 찍은 사진: 가게 이름을 붙이지 않고 '사진 찍은 곳'으로 따로 모음 (일정에는 넣지 않음)
+const shotNear=(t,g)=>(t.shots||[]).some(s=>dist(s,g)<60&&Math.abs(s.at-g.at)<2*3600000)||(t.stops||[]).some(s=>dist(s,g)<60&&Math.abs(s.at-g.at)<3*3600000);
 function shotAdd(t,g,list){
-  t.shots=t.shots||[];
-  if(t.shots.some(s=>dist(s,g)<60&&Math.abs(s.at-g.at)<2*3600000))return false;
-  if((t.stops||[]).some(s=>dist(s,g)<60&&Math.abs(s.at-g.at)<3*3600000))return false;
+  t.shots=t.shots||[];if(shotNear(t,g))return false;
   const nb=list.filter(x=>x.kind&&x.kind!=='rest').sort((a,b)=>dist(a,g)-dist(b,g))[0];
   t.shots.push({id:uid(),lat:+g.lat.toFixed(5),lng:+g.lng.toFixed(5),at:g.at,last:g.last,n:g.n,nb:nb?nb.name:''});
   t.shots.sort((a,b)=>a.at-b.at);save();return true;
@@ -5447,7 +5621,7 @@ async function tripAct(e){
     save();renderTripPane();tripDay=0;openTrip(t.id);
   }
   else if(a==='tshare'&&t){tripShare(t)}
-  else if(a==='tdel'&&t){if(confirm(`‘${t.title}’ 여행을 삭제할까요? 에피소드와 사진도 지워집니다. 내 장소와 이동 기록은 그대로 남습니다.`)){(t.eps||[]).forEach(ep=>(ep.photos||[]).forEach(p=>PDB.del(p).catch(()=>{})));S.trips=S.trips.filter(x=>x!==t);if(S.tripOn===t.id)S.tripOn=null;save();closeSheet();renderTripPane()}}
+  else if(a==='tdel'&&t){if(confirm(`‘${t.title}’ 여행을 삭제할까요? 에피소드와 사진도 지워집니다. 내 장소와 이동 기록은 그대로 남습니다.`)){(t.eps||[]).forEach(ep=>(ep.photos||[]).forEach(p=>PDB.del(p).catch(()=>{})));TDB.del('phgeo:'+t.id).catch(()=>{});S.trips=S.trips.filter(x=>x!==t);if(S.tripOn===t.id)S.tripOn=null;save();closeSheet();renderTripPane()}}
   else if(a==='stopok'&&t){const s=t.stops.find(x=>x.id===id);if(s){delete s.pending;save();openTrip(t.id,true)}}
   else if(a==='stopdel'&&t){const st=t.stops.find(s=>s.id===id);if(!st)return;
     if(!confirm(`‘${st.name}’을(를) 이 여행에서 뺄까요?\n뺀 곳은 여행 상세 맨 아래 ‘이 여행에서 뺀 곳’에서 다시 넣을 수 있습니다.`))return;
@@ -5525,7 +5699,7 @@ async function tripAct(e){
     save();renderTripPane();epAdded=[];epClose(true);
   }
   else if(a==='epdel'&&epDraft){const tt=tripById(epDraft._tid);if(tt&&confirm('이 에피소드를 지울까요?')){const old=(tt.eps||[]).find(x=>x.id===epDraft.id);(old?old.photos:[]).concat(epAdded).forEach(p=>PDB.del(p).catch(()=>{}));tt.eps=tt.eps.filter(x=>x.id!==epDraft.id);save();renderTripPane();epAdded=[];epClose(true)}}
-  else if(a==='phfind'&&t){curTrip=t.id;if(NAT)natPhotoFind(t);else $('#tripPhIn').click()}
+  else if(a==='phfind'&&t){if(pfResume(t))return;curTrip=t.id;if(NAT)natPhotoFind(t);else $('#tripPhIn').click()}
 }
 renderTripPane();
 // 앱으로 돌아올 때(5분 넘게 지났으면) 위치를 다시 확인해서 여행 시작·종료·수집
@@ -5896,7 +6070,7 @@ function natTripQ(){
         const title=t.title;tripEnd(t,e.t);msg.push(`‘${title}’ 여행을 마쳤습니다`);
       }else if(e.a==='discard'){
         const t=tripNow();if(!t)continue;
-        S.trips=S.trips.filter(x=>x!==t);if(S.tripOn===t.id)S.tripOn=null;msg.push('배웅·마중으로 보고 여행 기록을 지웠습니다');
+        TDB.del('phgeo:'+t.id).catch(()=>{});S.trips=S.trips.filter(x=>x!==t);if(S.tripOn===t.id)S.tripOn=null;msg.push('배웅·마중으로 보고 여행 기록을 지웠습니다');
       }else if(e.a==='pick'){
         const t=tripNow();if(!t||!isFinite(e.lat))continue;
         if(t.stops.some(s=>s.src==='manual'&&normN(s.name)===normN(e.n||'')&&Math.abs(s.at-e.t)<600000))continue;
@@ -6059,11 +6233,12 @@ function phMark(key,t){
   const n=sc.cnt[key];return n?`📷${n}`:'';
 }
 async function phScan(t,force){
-  const sc=PHS[t.id];if(!force&&sc&&(t.end||Date.now()-sc.at<600000))return phPaint(t);
+  const sc=PHS[t.id];if(!force&&sc&&!sc.cached&&(t.end||Date.now()-sc.at<600000))return phPaint(t);
   const p=await NAT.call('perms').catch(()=>({}));
   if(!p.photos||!p.mediaLocation){PHS[t.id]={at:Date.now(),noPerm:true,cnt:{},geo:[]};return phPaint(t)}
   let r;try{r=await NAT.call('photos',{from:t.start,to:tEnd(t)})}catch(e){return}
   PHS[t.id]={at:Date.now(),cnt:{},geo:(r.list||[]).filter(g=>isFinite(g.lat))};phPaint(t);
+  if(t.end)TDB.put('phgeo:'+t.id,{s:t.start,e:t.end,geo:PHS[t.id].geo}).catch(()=>{});
 }
 function phPaint(t){
   if(curTrip!==t.id||!sheetOpen)return;
@@ -6089,7 +6264,7 @@ function openAllMap(tid){
   let el=$('#allMap');if(!el){el=document.createElement('div');el.id='allMap';document.body.append(el)}
   AM.trip=tid||null;AM.day=0;amRender();
 }
-function closeAllMap(){const el=$('#allMap');if(el)el.remove();AM.map=null}
+function closeAllMap(){const el=$('#allMap');if(el)el.remove();AM.map=null;AM.tok++;AM.phOn=false;AM.phPins=[]}
 function amRender(){
   const el=$('#allMap');if(!el)return;
   const trips=amTrips(), t=AM.trip&&tripById(AM.trip);
@@ -6110,7 +6285,7 @@ function amRender(){
       +`<p class="hint" style="margin:4px 0 0">선은 장소와 장소를 시간 순서로 이은 것입니다. 실제로 걸은 길은 '걸은 길 보기'로 봅니다.</p>`;
   }
   el.innerHTML=`<div class="am-bar"><b>${title}</b>${t?`<small>${md(t.start)} ~ ${t.end?md(t.end):'진행 중'}</small>`:''}<button class="btn small" data-amclose>닫기</button></div>
-    <div class="chips">${chips}</div><div id="amMap"></div>
+    <div class="chips">${chips}</div><div class="am-wrap"><div id="amMap"></div>${NAT?`<button class="am-pbtn${S.settings.amPh!==false?' on':''}" data-amph aria-pressed="${S.settings.amPh!==false}">📷 사진</button>`:''}<div class="am-pst" id="amPst" hidden></div></div>
     <div class="am-sheet">${list}<div class="am-tools"><button class="btn small${AM.trk?' soft':''}" data-amtrk>${AM.trk?'✓ ':''}걸은 길 보기</button>${t?`<button class="btn small" data-sh="trip" data-id="${esc(t.id)}">⤴ 이 여행 공유</button>`:''}</div></div>`;
   amDraw(++AM.tok);
 }
@@ -6145,10 +6320,65 @@ async function amDraw(tok){
     });
   }
   if(fitPts.length>1)mp.fit(fitPts,16,40);else if(fitPts.length)mp.setView(fitPts[0][0],fitPts[0][1],15);
+  let zt=0;mp.onZoom(()=>{clearTimeout(zt);zt=setTimeout(()=>{if(tok===AM.tok&&AM.phOn)amPhDraw(tok)},220)});
+  AM.phPins=[];AM.phOn=false;
+  if(NAT&&S.settings.amPh!==false)setTimeout(()=>{if(tok===AM.tok)amPh(false)},350);
+}
+/* 전체 지도에서 사진 보기: 보이는 여행(또는 고른 여행·날짜)의 사진을 찍은 자리에. 테두리 색 = 여행 색(여행을 고르면 날짜 색) */
+const amPhSt=s=>{const e=$('#amPst');if(e){e.textContent=s||'';e.hidden=!s}};
+async function amPh(ask){
+  const tok=AM.tok, live=()=>tok===AM.tok&&!!$('#amMap')&&S.settings.amPh!==false;
+  let p=await NAT.call('perms').catch(()=>({}));
+  if(ask&&(!p.photos||!p.mediaLocation))p=await NAT.call('askPerm',{which:'photos'}).catch(()=>p);
+  if(!live())return;
+  if(!p.photos||!p.mediaLocation){if(ask)toast('사진과 사진 위치 권한이 있어야 사진을 볼 수 있습니다.');AM.phOn=false;amPhBtn(false);return}
+  AM.phOn=true;amPhBtn(true);
+  const t=AM.trip&&tripById(AM.trip), L=t?[t]:amTrips();let i=0;
+  for(const x of L){i++;
+    const sc=PHS[x.id];
+    if(!sc||sc.noPerm||(!x.end&&Date.now()-sc.at>600000)){
+      const c=x.end?await TDB.get('phgeo:'+x.id).catch(()=>null):null;   // 끝난 여행은 한 번 읽은 사진 위치를 다시 씀 (배터리)
+      if(c&&c.s===x.start&&c.e===x.end)PHS[x.id]={at:Date.now(),cnt:{},geo:c.geo,cached:true};
+      else{if(!live())return;amPhSt(L.length>1?`사진 위치를 읽는 중… ${i}/${L.length}`:'사진 위치를 읽는 중…');await phScan(x,true)}
+      if(!live())return;
+      if(L.length>1&&i<L.length&&PHS[x.id]&&!PHS[x.id].cached)await amPhDraw(tok);
+      if(!live())return;
+    }
+  }
+  amPhSt('');
+  if(!await amPhDraw(tok)&&live()&&ask)toast('위치가 있는 사진이 없습니다.');
+}
+const amPhBtn=on=>{const b=document.querySelector('[data-amph]');if(b){b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))}};
+function amPhClear(){(AM.phPins||[]).forEach(x=>x.remove());AM.phPins=[]}
+async function amPhDraw(tok){
+  const mp=AM.map;if(!mp||tok!==AM.tok||!AM.phOn)return 0;
+  const run=AM.phRun=(AM.phRun||0)+1, ok=()=>tok===AM.tok&&AM.phOn&&run===AM.phRun;
+  const t=AM.trip&&tripById(AM.trip), ps=[], seen=new Set();
+  (t?[t]:amTrips()).forEach(x=>{const sc=PHS[x.id];if(!sc)return;
+    sc.geo.forEach(g=>{if(!g.id||seen.has(g.id)||(t&&AM.day&&dayNo(t,g.at)!==AM.day))return;seen.add(g.id);
+      ps.push({id:g.id,at:g.at,lat:g.lat,lng:g.lng,col:t?AMC[(Math.max(1,dayNo(t,g.at))-1)%AMC.length]:amCol(x)})})});
+  if(!ps.length){amPhClear();return 0}
+  const cl=clusterize(ps,Math.min(mp.zoom(),16)).map(c=>c.one?{lat:c.one.lat,lng:c.one.lng,many:[c.one]}:c);
+  const need=cl.map(c=>c.many[0].id).filter(id=>!PTH[id]);
+  for(let i=0;i<need.length;i+=30){try{const r=await NAT.call('photoThumbs',{ids:need.slice(i,i+30).join(','),size:160});(r.list||[]).forEach(g=>PTH[g.id]=g.thumb)}catch(e){}if(!ok())return ps.length}
+  // 대표 사진이 지워졌으면 같은 묶음의 다른 사진으로
+  {const miss=cl.filter(c=>!c.many.some(g=>PTH[g.id])).flatMap(c=>c.many.slice(1,4).map(g=>g.id)).slice(0,30);
+   if(miss.length){try{const r=await NAT.call('photoThumbs',{ids:miss.join(','),size:160});(r.list||[]).forEach(g=>PTH[g.id]=g.thumb)}catch(e){}if(!ok())return ps.length}}
+  amPhClear();
+  cl.forEach(c=>{const g=c.many.find(x=>PTH[x.id]);if(!g)return;const n=c.many.length;
+    AM.phPins.push(mp.pin(c.lat,c.lng,`<div class="tm-ph" style="border-color:${g.col}"><img src="data:image/jpeg;base64,${PTH[g.id]}" alt="">${n>1?`<b>${n}</b>`:''}</div>`,{size:[46,46],anchor:[23,23],z:800,title:`사진 ${n}장`,onClick:()=>amPhTap(c)}))});
+  return ps.length;
+}
+// 사진이 40장 넘게 묶여 있고 더 확대할 수 있으면 확대, 아니면 바로 크게 보기
+function amPhTap(c){
+  const mp=AM.map;if(!mp)return;
+  if(c.many.length>40&&mp.zoom()<15&&c.many.some(g=>dist(g,c)>150)){const z=mp.zoom();mp.fit(c.many.map(g=>[g.lat,g.lng]),16,50);setTimeout(()=>{if(AM.map===mp&&mp.zoom()<=z)mp.setView(c.lat,c.lng,Math.min(16,z+2))},450);return}
+  tmPhOpen(c.many);
 }
 document.addEventListener('click',e=>{
   const el=$('#allMap');if(!el||!el.contains(e.target))return;
   if(e.target.closest('[data-amclose]')){closeAllMap();return}
+  if(e.target.closest('[data-amph]')){const on=!AM.phOn;S.settings.amPh=on;save();if(on)amPh(true);else{AM.phOn=false;amPhClear();amPhSt('');amPhBtn(false)}return}
   if(e.target.closest('[data-amback]')){AM.trip=null;AM.day=0;amRender();return}
   if(e.target.closest('[data-amtrk]')){AM.trk=!AM.trk;amRender();return}
   const tb=e.target.closest('[data-amt]');if(tb){AM.trip=tb.dataset.amt;AM.day=0;amRender();return}
