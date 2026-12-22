@@ -1021,7 +1021,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v170 (2026.12.22)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v173 (2026.12.22)</span></div>
             </div>
           </div>
 
@@ -3224,7 +3224,7 @@ function savePlace(){
   const now=Date.now(), isNew=!draft.id;
   delete draft._auto;
   draft.updatedAt=now;
-  if(isNew){draft.id=uid();draft.createdAt=now;S.places.push(draft)}
+  if(isNew){draft.id=uid();draft.createdAt=now;if(me)draft.from={lat:+me.lat.toFixed(4),lng:+me.lng.toFixed(4)};S.places.push(draft)}
   else{const i=S.places.findIndex(x=>x.id===draft.id);if(i>=0)S.places[i]=draft;else S.places.push(draft)}
   const keep=new Set(draft.photos||[]);phOrig.filter(id=>!keep.has(id)).forEach(id=>PDB.del(id).catch(()=>{}));phAdded=[];phOrig=[];
   draft.area=areaParse(draft);
@@ -4334,7 +4334,8 @@ async function tripLook(t,m,r,auto,at){
 let tObsAt=0;
 // (앱에서는 기록 서비스가 모은 위치를 시간 순서대로 넣으므로, 판단이 끝날 때까지 기다릴 수 있게 Promise를 돌려줌)
 function tripObserve(pt,now){
-  const t=tripNow();if(!t||(inKorea(pt)&&!t.local))return Promise.resolve();   // 국내는 '지금 여행 시작'으로 연 여행만
+  const t=tripNow();if(t&&inKorea(pt)&&!t.local)tripDepAir(t,pt,now);
+  if(!t||(inKorea(pt)&&!t.local))return Promise.resolve();   // 국내는 '지금 여행 시작'으로 연 여행만
   if(now-tObsAt<60000)return Promise.resolve();tObsAt=now;      // 1분에 한 번만 봄
   tripCountryOf(t,pt,now);
   const ps=[], done=()=>Promise.all(ps).catch(()=>{});
@@ -4515,6 +4516,10 @@ async function tripCollect(pt,src,at,t){
   }finally{tripBusy=false}
 }
 function tripAdd(t,c,at,src,opt={}){
+  if(src!=='manual'&&src!=='open'&&isFinite(c.lat)){
+    const mine=(t.stops||[]).some(s=>(s.src==='manual'||s.edited)&&isFinite(s.lat)&&dist(s,c)<=50)||S.places.some(p=>isFinite(p.lat)&&dist(p,c)<=50);
+    if(mine)return null;
+  }
   {
     const hr=new Date(at).getHours(), night=hr>=21||hr<6;
     const dup=t.stops.find(s=>(s.gid&&s.gid===c.gid)||(normN(s.name)===normN(c.name)&&dist(s,c)<200));
@@ -4598,6 +4603,16 @@ function tripAskEnd(t,ap){
     <p class="hint">${ap==='home'?'집 근처로 돌아오셨네요.':ap?esc(ap)+'에 도착했네요.':'한국에 돌아오셨네요.'} ‘${esc(t.title)}’ 기록을 마치면 기록 탭 ‘여행 기록’에서 날짜별로 다시 볼 수 있습니다.</p>
     <div class="btns end"><button class="btn" data-tact="endlater">아직 여행 중</button><button class="btn primary" data-tact="tend" data-ok="1" data-id="${esc(t.id)}">여행 마치기</button></div>`);
 }
+function tripDepAir(t,pt,at){
+  if(!t||t.local||t.end||!pt||!inKorea(pt))return;
+  const nm=airportAt(pt);if(!nm)return;
+  if((t.stops||[]).some(s=>s.dep)||(t.gone||[]).some(s=>s.dep))return;
+  if(at-t.start>6*3600000)return;                       // 출발 뒤 한참 지나 공항에 들른 것(귀국 등)은 아님
+  const a=AIRPORTS.find(x=>x[0]===nm);
+  const s={id:uid(),gid:'kapt:'+nm,name:nm,kind:'air',lat:a?a[1]:pt.lat,lng:a?a[2]:pt.lng,at:Math.min(at,Math.max(t.start,at-3*3600000)),src:'stay',dep:true};
+  if(t.start<s.at&&s.at-t.start<4*3600000)s.at=t.start;   // 공항에 들어온 때(여행 시작 시각)로
+  t.stops.unshift(s);t.stops.sort((x,y)=>x.at-y.at);save();try{renderTripPane()}catch(e){}
+}
 function tripStart(opt={}){
   const now=Date.now();
   if(!opt.end&&!opt.local&&!opt.fresh){
@@ -4614,6 +4629,7 @@ function tripStart(opt={}){
   if(!t.end)S.tripOn=t.id;
   save();
   if(!t.end&&me&&!inKorea(me)){tripOnMe(me)}
+  if(!t.end&&!t.local){const w=opt.where||me;if(w)tripDepAir(t,w,t.start)}
   if(t.titleAuto&&t.end)tripTitleFromPlaces(t);
   natTripSync();
   return t;
@@ -4626,7 +4642,7 @@ async function tripTitleFromPlaces(t){
   t.title=`${a[2]||a[1]||a[0]} 여행 ${tYM(t)}`;save();renderTripPane();
 }
 // 담긴 것이 하나도 없는 여행: 자동으로 담긴 곳·내 장소·트레킹 기록·에피소드가 모두 없음
-const tripEmpty=t=>!t.stops.some(s=>!s.pending)&&!tripPlaces(t).length&&!(t.eps||[]).length&&!tripItems(t).some(i=>i.k==='track')&&!((t.trail||[]).filter(q=>!inKorea({lat:q[0],lng:q[1]})).length>=10);
+const tripEmpty=t=>!t.stops.some(s=>!s.pending&&!s.dep)&&!tripPlaces(t).length&&!(t.eps||[]).length&&!tripItems(t).some(i=>i.k==='track')&&!((t.trail||[]).filter(q=>!inKorea({lat:q[0],lng:q[1]})).length>=10);
 function tripEnd(t,at){
   t.end=at||Date.now();if(S.tripOn===t.id)S.tripOn=null;
   if(tripEmpty(t)){S.trips=S.trips.filter(x=>x!==t);save();natTripSync();renderTripPane();toast('담긴 곳이 없어 이 여행은 저장하지 않았습니다.');return}
@@ -4645,7 +4661,16 @@ const inTrip=(t,ms)=>ms>=day0(t.start)&&ms<day0(tEnd(t))+DAY;
 // 저장 시각을 아는 것은 여행 시작~마친 시각 안에 있을 때만 담음 (날짜만 있는 것은 날짜로)
 const inTripAt=(t,ms)=>ms>=t.start-60000&&ms<=tEnd(t)+60000;
 const placeExact=p=>!p.visited||(p.createdAt&&dayKey(p.createdAt)===p.visited);
-const tripPlaces=t=>S.places.filter(p=>p.status!=='wish'&&(placeExact(p)?inTripAt(t,placeAt(p)):inTrip(t,placeAt(p)))&&!(t.hide||[]).includes('p:'+p.id));
+function placeBeen(t,p){
+  if(p.autoVisited||p.src==='widget'||(t.pin||[]).includes(p.id)||!isFinite(p.lat))return true;
+  if(p.from&&dist(p.from,p)<=300)return true;
+  const at=placeAt(p),day=p.visited||dayKey(at);
+  const tr=(t.trail||[]).filter(q=>dayKey(q[2])===day);
+  if(tr.some(q=>dist({lat:q[0],lng:q[1]},p)<=150))return true;
+  if((t.stops||[]).some(s=>dayKey(s.at)===day&&dist(s,p)<=100))return true;
+  return !tr.length&&!p.from;          // 그날 다닌 길 기록이 없는 옛 여행은 예전처럼 담음
+}
+const tripPlaces=t=>S.places.filter(p=>p.status!=='wish'&&(placeExact(p)?inTripAt(t,placeAt(p)):inTrip(t,placeAt(p)))&&!(t.hide||[]).includes('p:'+p.id)&&placeBeen(t,p));
 const tripTracks=t=>(S.tracks||[]).filter(x=>inTripAt(t,x.start)&&!(t.hide||[]).includes('t:'+x.id));
 function tripItems(t){
   const ps=tripPlaces(t);
@@ -4910,6 +4935,44 @@ document.addEventListener('click',e=>{
   if(x.kind==='hotel'){s.nights=s.nights&&s.nights.length?s.nights:[nightKey(s.at)]}else delete s.nights;
   tripCountryOf(t,s);t.stops.sort((p,q)=>p.at-q.at);save();
   toast(`‘${x.name}’(으)로 ${SP.sid?'바꿨습니다':'담았습니다'}.`);SP=null;backToTrip(t);
+});
+
+async function hereStopPick(t){
+  toast('지금 위치를 확인하는 중…');
+  let m;try{m=await locate()}catch(e){locFail();return}
+  sheetRet=null;openStopPick(t,null,{lat:+m.lat.toFixed(5),lng:+m.lng.toFixed(5),at:Date.now()});
+}
+// 내 장소 추가(위젯 ＋ 등): 지금 위치 주변 후보에서 골라 장소 추가 창으로
+let PP=null;
+const catOfKind=k=>{const re={hotel:/숙소|호텔|숙박/,food:/식당|맛집|음식/,cafe:/카페|커피/,sight:/관광|명소|여행지|볼거리/,air:/교통|공항/,tr:/교통|역|터미널/}[k];return re?(S.cats.find(c=>re.test(c.name))||{}).id:null};
+async function herePlacePick(){
+  toast('지금 위치를 확인하는 중…');
+  let m;try{m=await locate()}catch(e){locFail();return}
+  PP={m:{lat:+m.lat.toFixed(5),lng:+m.lng.toFixed(5)},list:null};
+  sheet(`<h2 class="sh-title">어디를 저장할까요?</h2>
+    <p class="hint" style="margin-top:-6px">지금 위치 주변 장소입니다. 누르면 이름·분류가 채워진 장소 추가 창이 열립니다.</p>
+    <div id="ppList"><p class="hint">주변 장소를 찾는 중…</p></div>
+    <div class="btns"><button class="btn soft" data-pp="wide">더 넓게 찾기</button><button class="btn" data-pp="addr">지금 위치로 직접 입력</button></div>
+    <div class="btns end"><button class="btn" data-act="close">취소</button></div>`);
+  ppLoad(150);
+}
+async function ppLoad(r){
+  if(!PP)return;const box=$('#ppList');if(box)box.innerHTML='<p class="hint">주변 장소를 찾는 중…</p>';
+  let l=[];try{l=await tripNearby(PP.m,r)}catch(e){}
+  if(!PP)return;
+  PP.list=altsOf([...(r>150?PP.list||[]:[]),...l],PP.m,r>150?24:16);
+  const b=$('#ppList');if(!b)return;
+  const L=PP.list.slice().sort((a,c)=>dist(a,PP.m)-dist(c,PP.m));   // 내 장소는 가까운 순서 (지금 서 있는 가게가 맨 위)
+  b.innerHTML=L.length?`<div class="sp-l">${L.map(x=>`<button class="sp-i" data-ppi="${PP.list.indexOf(x)}"><span class="sp-ic">${(KIND[x.kind]||KIND.etc)[0]}</span><span class="sp-n"><b>${esc(x.name)}</b><small>${(KIND[x.kind]||KIND.etc)[1]}${S.places.some(p=>normN(p.name)===normN(x.name)&&dist(p,x)<200)?' · 이미 저장됨':''}</small></span><span class="sp-d">${fmtD(dist(x,PP.m))}</span></button>`).join('')}</div>`
+    :'<p class="hint">주변에서 장소를 찾지 못했습니다. ‘더 넓게 찾기’나 ‘지금 위치로 직접 입력’을 눌러 주세요.</p>';
+}
+document.addEventListener('click',e=>{
+  const w=e.target.closest('[data-pp]');
+  if(w&&PP){e.preventDefault();if(w.dataset.pp==='wide')ppLoad(300);else{const m=PP.m;PP=null;openForm(null,{lat:m.lat,lng:m.lng,region:inKorea(m)?'국내':'해외',status:'visited'})}return}
+  const b=e.target.closest('[data-ppi]');if(!b||!PP)return;e.preventDefault();
+  const x=PP.list[+b.dataset.ppi];if(!x)return;PP=null;
+  const pre={name:x.name,lat:x.lat,lng:x.lng,address:'',region:inKorea(x)?'국내':'해외',status:'visited'};const ci=catOfKind(x.kind);if(ci)pre.cat=ci;
+  openForm(null,pre);
 });
 
 /* 머문 곳 보기·직접 추가·고치기 */
@@ -5178,7 +5241,8 @@ async function tripAct(e){
   else if(a==='endlater'){S.settings.tripEndAskAt=Date.now();save();closeSheet()}
   else if(a==='tend'&&t){if(b.dataset.ok||confirm(tripEmpty(t)?`‘${t.title}’ 여행을 마칠까요?\n아직 담긴 곳이 없어서 마치면 이 여행은 저장되지 않습니다.`:`‘${t.title}’ 여행을 마칠까요?`)){tripEnd(t);closeSheet();S.settings.recMode='trip';save();go(3);renderTripPane()}}
   else if(a==='open'&&t)openTrip(t.id);
-  else if(a==='here'&&t){toast('지금 위치 주변을 찾는 중…');try{const m=await locate();const s=await tripCollect(m,'open',Date.now(),t);toast(s?`‘${s.name}’을(를) 담았습니다.`:'주변에서 숙소·관광지·식당을 찾지 못했습니다. 내 장소로 직접 등록해도 여행에 담깁니다.')}catch(err){locFail()}}
+  else if(a==='here'&&t){hereStopPick(t)}
+  else if(a==='here_old'&&t){toast('지금 위치 주변을 찾는 중…');try{const m=await locate();const s=await tripCollect(m,'open',Date.now(),t);toast(s?`‘${s.name}’을(를) 담았습니다.`:'주변에서 숙소·관광지·식당을 찾지 못했습니다. 내 장소로 직접 등록해도 여행에 담깁니다.')}catch(err){locFail()}}
   else if(a==='tpast')openTripEdit(null);
   else if(a==='pastcancel')closeSheet();
   else if(a==='pastsave'){
@@ -5661,13 +5725,15 @@ async function natDo(a){
   }
   if(a==='add'||a==='near'){runAct(a);return}
   if(a==='open:rec'||a==='open:trip'){go(3);return}
-  if(a==='trip:here'||a==='trip:ep'){
+  if(a==='trip:here'||a==='trip:pick'||a==='trip:ep'){
     const t=tripNow();go(3);S.settings.recMode='trip';save();renderTripPane();
     if(!t){toast('진행 중인 여행이 없습니다.');return}
     if(a==='trip:ep'){openEp(t.id);return}
+    hereStopPick(t);return;
     toast('지금 위치 주변을 찾는 중…');try{const m=await locate();const s=await tripCollect(m,'open',Date.now(),t);toast(s?`‘${s.name}’을(를) 일정에 담았습니다.`:'주변에서 숙소·관광지·식당을 찾지 못했습니다.');renderTripPane();widgetSync()}catch(err){locFail()}
     return;
   }
+  if(a==='addpick'){go(1);herePlacePick();return}
   if(a.startsWith('addplace:')){
     let d={};try{d=JSON.parse(a.slice(9))}catch(e){}
     go(1);

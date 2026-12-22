@@ -50,21 +50,8 @@ public class PlaceWidget extends AppWidgetProvider {
             return;
         }
         if (i != null && A_ADD_HERE.equals(i.getAction())) {
-            SharedPreferences sp = Store.p(c);
-            boolean fresh = sp.getFloat("hLat", 0) != 0 && System.currentTimeMillis() - sp.getLong("hAt", 0) < 15 * 60_000L;
-            if (!fresh) {
-                try { Store.openApp(c, "trip:here", 470).send(); } catch (Exception ignored) {}
-                return;
-            }
-            try {
-                org.json.JSONArray q = new org.json.JSONArray(sp.getString("tripQ", "[]"));
-                q.put(new JSONObject().put("a", "here").put("t", System.currentTimeMillis())
-                    .put("lat", sp.getFloat("hLat", 0)).put("lng", sp.getFloat("hLng", 0))
-                    .put("n", sp.getString("hIsPlace", "").isEmpty() ? "" : sp.getString("hName", "")));
-                sp.edit().putString("tripQ", q.toString()).apply();
-            } catch (Exception ignored) {}
-            String n = sp.getString("hIsPlace", "").isEmpty() ? "지금 위치" : "‘" + sp.getString("hName", "") + "’";
-            android.widget.Toast.makeText(c, n + "을(를) 일정에 담았습니다. 앱을 열면 정리됩니다", android.widget.Toast.LENGTH_SHORT).show();
+            // 머문 곳 담기: 앱을 열어 지금 위치 주변 후보 목록에서 고르게 함
+            try { Store.openApp(c, "trip:pick", 470).send(); } catch (Exception ignored) {}
             return;
         }
         super.onReceive(c, i);
@@ -98,10 +85,10 @@ public class PlaceWidget extends AppWidgetProvider {
         return Store.openApp(c, act, req);
     }
 
-    /** ＋ 버튼: 상호·분류를 작은 창으로 확인하고 앱을 열지 않고 저장 (다르면 앱에서 고쳐 저장) */
+    /** ＋ 버튼: 앱을 열어 지금 위치 주변 후보 목록에서 골라 저장 */
     static PendingIntent confirmIntent(Context c, int req) {
-        Intent i = new Intent(c, SaveHereActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
-        return PendingIntent.getActivity(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        // 내 장소 추가: 앱을 열어 지금 위치 주변 후보 목록에서 고르게 함
+        return Store.openApp(c, "addpick", req);
     }
 
     static String hereName(SharedPreferences sp) {
