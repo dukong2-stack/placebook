@@ -10,7 +10,7 @@
         <FrameLayout android:id="@+id/w_pmain" android:layout_width="44dp" android:layout_height="44dp" android:background="@drawable/w_circle_blue">
             <ImageView android:id="@+id/w_pmainic" android:layout_width="21dp" android:layout_height="21dp" android:layout_gravity="center" android:src="@drawable/ic_w_plane_wh" android:contentDescription="여행 시작·마치기" />
         </FrameLayout>
-        <LinearLayout android:id="@+id/w_pleft" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.15" android:layout_marginStart="8dp" android:orientation="vertical">
+        <LinearLayout android:id="@+id/w_pleft" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1.3" android:layout_marginStart="8dp" android:orientation="vertical">
             <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
                 <TextView android:id="@+id/w_ptitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="여행 시작" android:textColor="@color/w_ink" android:textSize="13.5sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:textStyle="bold" android:ellipsize="end" />
                 <TextView android:id="@+id/w_pday" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="@color/w_ac" android:textSize="11.5sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:layout_marginStart="4dp" android:textStyle="bold" android:visibility="gone" />
@@ -18,13 +18,11 @@
             <TextView android:id="@+id/w_psub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="@color/w_mu" android:textSize="10.5sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:layout_marginTop="1dp" android:ellipsize="end" />
             <TextView android:id="@+id/w_psub2" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" android:textColor="@color/w_mu" android:textSize="10.5sp" android:maxLines="1" android:shadowColor="@color/w_sh" android:shadowDx="0" android:shadowDy="1" android:shadowRadius="3" android:ellipsize="end" />
         </LinearLayout>
-        <FrameLayout android:id="@+id/w_padd" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="2dp" android:visibility="gone">
-            <ImageView android:id="@+id/w_padd_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_circle" android:contentDescription="@null" />
-            <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/ic_w_tripadd" android:contentDescription="일정에 담기" />
-        </FrameLayout>
-        <FrameLayout android:id="@+id/w_proute" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="4dp" android:background="@drawable/w_circle" android:visibility="gone" android:contentDescription="동선 기록 켜기·끄기">
-            <TextView android:id="@+id/w_proute_tx" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="🛤" android:textSize="15sp" android:textColor="#FFFFFF" />
-        </FrameLayout>
+        <!-- 여행 중: 🛤 동선 기록(위) · 📍 머문 곳 기록(아래) 글자 버튼을 위아래로, 위젯 높이를 채움 -->
+        <LinearLayout android:id="@+id/w_pstack" android:layout_width="wrap_content" android:layout_height="match_parent" android:orientation="vertical" android:layout_marginStart="4dp" android:paddingTop="6dp" android:paddingBottom="11dp" android:visibility="gone">
+            <TextView android:id="@+id/w_proute" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:minWidth="92dp" android:gravity="center" android:paddingStart="8dp" android:paddingEnd="8dp" android:background="@drawable/w_pill_blue" android:text="🛤 동선 기록" android:textColor="#FFFFFF" android:textSize="11.5sp" android:textStyle="bold" android:maxLines="1" android:contentDescription="동선 기록 켜기·끄기" />
+            <TextView android:id="@+id/w_padd" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="4dp" android:gravity="center" android:paddingStart="8dp" android:paddingEnd="8dp" android:background="@drawable/w_pill_gray" android:text="📍 머문 곳 기록" android:textColor="#FFFFFF" android:textSize="11.5sp" android:textStyle="bold" android:maxLines="1" android:contentDescription="머문 곳 기록" />
+        </LinearLayout>
         <FrameLayout android:layout_width="1dp" android:layout_height="40dp" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:background="@drawable/w_div" />
         <FrameLayout android:id="@+id/w_href" android:layout_width="30dp" android:layout_height="30dp" android:layout_marginEnd="8dp" android:contentDescription="다시 찾기">
             <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_circle" android:contentDescription="@null" />

@@ -688,6 +688,18 @@ button.ti-b{cursor:pointer}
 .mp.wish .mpb{background:#E4EAF2}.mp.wish .mpb:after{border-top-color:#E4EAF2}.mp.wish .mpb i{opacity:.7}
 .clu{background:#FFC83D!important;color:#5a3a00!important;font-weight:800!important}
 .tm-wrap{position:relative}
+.trip-on{white-space:nowrap;flex:none}
+.tl-g{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px}.tl-g>div{min-width:0;display:flex;flex-direction:column;gap:4px}
+.trip-live .btns.one{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.trip-live .btns.one .btn{padding:9px 4px;font-size:13px;white-space:nowrap;min-width:0}
+.rt-sw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:86px;height:58px;padding:0 8px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink);font:inherit;cursor:pointer}
+.rt-sw b{font-size:12px;white-space:nowrap}.rt-sw .sw{width:38px;height:22px;border-radius:11px;background:#46536a;position:relative;display:block}
+.rt-sw .sw:after{content:"";position:absolute;left:3px;top:3px;width:16px;height:16px;border-radius:50%;background:#cfd8e3;transition:left .2s}
+.rt-sw.on{border-color:#E5484D;background:rgba(229,72,77,.12)}.rt-sw.on .sw{background:#E5484D}.rt-sw.on .sw:after{left:19px;background:#fff}
+.rt-ctl2{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 6px 6px 12px;margin:8px 0}
+.rt-ctl2>span{flex:1;font-size:13.5px}.rt-ctl2 small{display:block;color:var(--muted);font-size:11.5px;margin-top:2px}.rt-ctl2 .rt-sw{height:50px;min-width:80px}
+.rt-cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:4px 0 10px}.rt-cmp>div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:9px}
+.rt-cmp b{font-size:13px}.rt-cmp em{font-style:normal;font-size:11px;color:#9fd0ff}.rt-cmp small{display:block;color:var(--muted);font-size:11.5px;margin-top:4px;line-height:1.5}.rt-cmp .on{border-color:#2F7DD8;background:rgba(47,125,216,.14)}
+.rt-opt{width:100%;border:1px solid var(--line)!important;border-radius:12px;margin:6px 0}.rt-opt.cur{border-color:#6FB6F5!important}
 .rt-go{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;color:var(--ink);font:inherit;cursor:pointer}
 .rt-go b{font-size:14px}.rt-go small{flex:1;color:var(--muted);font-size:12px}.rt-go span{color:var(--muted);font-size:18px}
 .rt-day{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px;margin:8px 0;color:var(--ink);font:inherit;cursor:pointer}
@@ -1091,7 +1103,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v189 (2026.12.23)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v190 (2026.12.23)</span></div>
             </div>
           </div>
 
@@ -4848,8 +4860,8 @@ function renderTripPane(){widgetSync();
   const done=tc?all.filter(x=>ctOf(x).includes(tc)):all;
   const chips=all.length?`<div class="chips trip-ct"><button class="chip" data-tct="" aria-pressed="${!tc}">전체 ${all.length}</button>${Object.keys(cc).sort((a,b)=>cc[b]-cc[a]||a.localeCompare(b,'ko')).map(c=>`<button class="chip" data-tct="${esc(c)}" aria-pressed="${tc===c}">${esc(c)} ${cc[c]}</button>`).join('')}</div>`:'';
   $('#tripPane').innerHTML=autoChips()+homeNote()+(t?`<div class="trip-live"><div class="tl-top"><span class="tl-tag">여행 중 · Day ${dayNo(t,Date.now())}</span><button class="btn small" data-tact="open" data-id="${esc(t.id)}">열기</button></div>
-      <b class="tl-title">${esc(t.title)}</b><span class="hint">장소 ${tripStats(t).spots}곳 모음${(t.trail||[]).length>1?` · 다닌 길 ${fmtD((t.trail||[]).reduce((s,q,i,a)=>i&&a[i][2]-a[i-1][2]<3*3600000?s+dist({lat:a[i-1][0],lng:a[i-1][1]},{lat:q[0],lng:q[1]}):s,0))}`:''}${t.cand&&!t.cand.done&&t.cand.last-t.cand.at>=5*60000?` · 지금 한곳에 ${Math.round((t.cand.last-t.cand.at)/60000)}분째 (20분 넘으면 담음)`:''}</span>
-      <div class="btns"><button class="btn soft" data-tact="epnew" data-id="${esc(t.id)}">에피소드 쓰기</button><button class="btn" data-tact="here" data-id="${esc(t.id)}">지금 여기 담기</button><button class="btn" data-tact="tend" data-id="${esc(t.id)}">여행 마치기</button></div></div>`
+      <div class="tl-g"><div><b class="tl-title">${esc(t.title)}</b><span class="hint">장소 ${tripStats(t).spots}곳 모음${(t.trail||[]).length>1?` · 다닌 길 ${fmtD((t.trail||[]).reduce((s,q,i,a)=>i&&a[i][2]-a[i-1][2]<3*3600000?s+dist({lat:a[i-1][0],lng:a[i-1][1]},{lat:q[0],lng:q[1]}):s,0))}`:''}${t.cand&&!t.cand.done&&t.cand.last-t.cand.at>=5*60000?` · 지금 한곳에 ${Math.round((t.cand.last-t.cand.at)/60000)}분째 (20분 넘으면 담음)`:''}</span></div>${rtSwitch(t)}</div>
+      <div class="btns one"><button class="btn soft" data-tact="epnew" data-id="${esc(t.id)}">에피소드 쓰기</button><button class="btn" data-tact="here" data-id="${esc(t.id)}">지금 여기 담기</button><button class="btn" data-tact="tend" data-id="${esc(t.id)}">여행 마치기</button></div></div>`
     :`<p class="hint" style="margin:0 0 10px">여행 중에 들른 숙소·관광지·식당을 자동으로 모읍니다.</p>
       <div class="btns trip-btns"><button class="btn primary" data-tact="tstart">직접 여행 시작</button><button class="btn" data-tact="tpast">지난 여행 추가</button>${S.trips.length?'<button class="btn" data-tact="allmap">🗺 전체 지도</button>':''}</div>`)
     +(all.length?`<h3 class="grp"><span class="gname">지난 여행</span><span>${done.length}개</span>${t?'<button class="btn small" data-tact="allmap" style="margin-left:auto">🗺 전체 지도</button>':''}</h3>${chips}<div class="list">${done.map(cardOf).join('')}</div><p class="hint" style="text-align:center;margin-top:10px">여행을 길게 누르면 삭제할 수 있습니다.</p>`:'');
@@ -5187,14 +5199,33 @@ async function routeSet(t,on,fine){
   rtSes(t,on,Date.now());t.routeOn=on;if(fine!=null)t.routeFine=fine;save();
   if(NAT)await NAT.call('routeSet',{on,fine:!!t.routeFine,hotels:routeHotels(t)}).catch(()=>{});
   toast(on?`🛤 동선 기록을 켰습니다 (${t.routeFine?'정밀':'보통'}). 숙소에 오면 자동으로 꺼집니다.`:'동선 기록을 껐습니다.');
-  openTrip(t.id,true);
+  renderTripPane();if(sheetOpen&&curTrip===t.id&&document.querySelector('#sheetBody .rt-ctl2'))openTrip(t.id,true);
 }
 function routeCtlHTML(t){
   if(t.end)return '';
-  return t.routeOn?`<div class="rt-ctl on"><span>🛤 <b>동선 기록 중</b> · ${t.routeFine?'정밀(5초)':'보통(15초)'}<small>숙소에 오면 자동으로 꺼집니다</small></span><button class="btn small" data-rt="off">끄기</button></div>`
-    :`<div class="rt-ctl"><span>🛤 <b>동선 기록</b><small>걷고 버스 탄 길을 촘촘히 · 배터리 조금 더 씀</small></span><button class="btn small" data-rt="fine">정밀</button><button class="btn small primary" data-rt="on">보통으로 켜기</button></div>`;
+  return `<div class="rt-ctl2"><span>🛤 <b>동선 기록</b> <small>${t.routeOn?(t.routeFine?'정밀':'보통')+' · 숙소 오면 자동 끔':'선택 · 켜면 다닌 길을 촘촘히'}</small></span>${rtSwitch(t)}</div>`;
+}
+// 동선 기록 스위치: 꺼짐 → 보통·정밀 고르기 / 켜짐 → 끌지 묻기
+function rtSwitch(t){
+  const L=(t.rtSes||[]).slice(-1)[0],since=t.routeOn&&L&&!L[1]?hm(L[0]):'';
+  return `<button class="rt-sw${t.routeOn?' on':''}" data-rtsw="${esc(t.id)}" aria-label="동선 기록 ${t.routeOn?'끄기':'켜기'}"><b>🛤 ${t.routeOn?(since?since+'~':'기록 중'):'동선 기록'}</b><i class="sw"></i></button>`;
+}
+function rtChoose(t){
+  const fine=!!S.settings.rtFine;
+  sheet(`<h2 class="sh-title">🛤 동선 기록 시작</h2>
+    <div class="rt-cmp"><div><b>✈️ 여행 기록</b><small>항상 자동<br>머문 곳·사진·대략적인 길<br>배터리 거의 안 씀</small></div>
+      <div class="on"><b>🛤 동선 기록 <em>선택</em></b><small>켠 동안만<br>걷고 버스 탄 길을 촘촘히<br>배터리 조금 더 씀</small></div></div>
+    <p class="hint" style="margin:0 0 6px">숙소에 돌아오면 자동으로 꺼져요. 걷기·등산 기록을 하는 동안은 그 기록을 그대로 씁니다.</p>
+    <button class="sp-i rt-opt${fine?'':' cur'}" data-rtgo="0"><span class="sp-ic">🚶</span><span class="sp-n"><b>보통으로 시작 (추천)</b><small>걸을 때 15초마다</small></span><span class="sp-d">${fine?'':'✓ 지난번'}</span></button>
+    <button class="sp-i rt-opt${fine?' cur':''}" data-rtgo="1"><span class="sp-ic">🎯</span><span class="sp-n"><b>정밀하게 시작</b><small>걸을 때 5초마다 · 골목까지 · 배터리 더 씀</small></span><span class="sp-d">${fine?'✓ 지난번':''}</span></button>
+    <div class="btns end"><button class="btn" data-act="close">취소</button></div>`);
 }
 document.addEventListener('click',e=>{
+  const w=e.target.closest('[data-rtsw]');
+  if(w){e.preventDefault();e.stopPropagation();const t=tripNow();if(!t)return;
+    if(t.routeOn){if(confirm('동선 기록을 끌까요?'))routeSet(t,false)}else rtChoose(t);return}
+  const g=e.target.closest('[data-rtgo]');
+  if(g){e.preventDefault();const t=tripNow();if(!t)return;const fine=g.dataset.rtgo==='1';S.settings.rtFine=fine;save();closeSheet();routeSet(t,true,fine);return}
   const b=e.target.closest('[data-rt]');
   if(b){const t=tripNow();if(!t)return;e.preventDefault();const v=b.dataset.rt;routeSet(t,v!=='off',v==='fine'?true:v==='on'?false:null);return}
   const v=e.target.closest('[data-tmveh]');

@@ -103,6 +103,11 @@ public class PlaceWidget extends AppWidgetProvider {
         return n.isEmpty() ? "↻를 눌러 찾기" : n;
     }
 
+    @Override
+    public void onAppWidgetOptionsChanged(Context c, AppWidgetManager m, int id, android.os.Bundle o) {
+        update(c);   // 크기를 바꾸면 버튼 글자 길이를 다시 맞춤
+    }
+
     static void update(Context c) {
         TripWidget.update(c);   // 여행 시작 위젯(1×1·4×1)도 같은 때 갱신
         try {
@@ -118,7 +123,7 @@ public class PlaceWidget extends AppWidgetProvider {
             boolean on = sp.getBoolean("tripOn", false);
             JSONObject trip = on ? d.optJSONObject("trip") : null;
             Store.widgetBg(c, v, on ? R.drawable.w_bg_trip : R.drawable.w_bg,
-                new int[] { R.id.w_padd_bg }, new int[] { R.id.w_psub, R.id.w_psub2, R.id.w_hcap });
+                new int[] {}, new int[] { R.id.w_psub, R.id.w_psub2, R.id.w_hcap });
             if (on) {
                 long st = sp.getLong("tripOnAt", System.currentTimeMillis());
                 boolean asking = System.currentTimeMillis() - sp.getLong("endAskAt", 0) < 6000;
@@ -140,15 +145,18 @@ public class PlaceWidget extends AppWidgetProvider {
                 }
                 v.setViewVisibility(R.id.w_pday, View.VISIBLE);
                 v.setTextViewText(R.id.w_psub2, asking ? "■ 한 번 더 누르면 여행을 마칩니다" : "■ 두 번 눌러 여행 마치기");
-                v.setViewVisibility(R.id.w_padd, View.VISIBLE);
+                v.setViewVisibility(R.id.w_pstack, View.VISIBLE);
                 v.setOnClickPendingIntent(R.id.w_padd, pickIntent(c, "stop", 461));
-                // 🛤 동선 기록 켜기·끄기
+                // 🛤 동선 기록 켜기·끄기 (켜면 지난번에 고른 보통·정밀로)
                 boolean rt = sp.getBoolean("routeOn", false);
-                v.setViewVisibility(R.id.w_proute, View.VISIBLE);
-                v.setInt(R.id.w_proute, "setBackgroundResource", rt ? R.drawable.w_circle_red : R.drawable.w_circle);
-                v.setTextViewText(R.id.w_proute_tx, rt ? "■" : "🛤");
+                int mw = 0;
+                try { mw = m.getAppWidgetOptions(ids[0]).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH); } catch (Exception ignored) {}
+                boolean narrow = mw > 0 && mw < 300;   // 4칸 이하로 줄이면 버튼 글자를 짧게
+                v.setInt(R.id.w_proute, "setBackgroundResource", rt ? R.drawable.w_pill_red : R.drawable.w_pill_blue);
+                v.setTextViewText(R.id.w_proute, rt ? "■ 동선 끄기" : (narrow ? "🛤 동선" : "🛤 동선 기록"));
+                v.setTextViewText(R.id.w_padd, narrow ? "📍 머문 곳" : "📍 머문 곳 기록");
                 v.setOnClickPendingIntent(R.id.w_proute, Store.routePI(c, !rt, rt ? 469 : 470));
-                if (rt && !asking) v.setTextViewText(R.id.w_psub2, "🛤 동선 기록 중 · " + new java.text.SimpleDateFormat("HH:mm", java.util.Locale.KOREA).format(new java.util.Date(sp.getLong("routeAt", System.currentTimeMillis()))) + "부터");
+                if (rt && !asking) v.setTextViewText(R.id.w_psub2, "🛤 " + new java.text.SimpleDateFormat("HH:mm", java.util.Locale.KOREA).format(new java.util.Date(sp.getLong("routeAt", System.currentTimeMillis()))) + "부터 동선 기록 중");
             } else {
                 v.setInt(R.id.w_pmain, "setBackgroundResource", R.drawable.w_circle_blue);
                 v.setImageViewResource(R.id.w_pmainic, R.drawable.ic_w_plane_wh);
@@ -158,8 +166,7 @@ public class PlaceWidget extends AppWidgetProvider {
                 JSONObject last = d.optJSONObject("last");
                 v.setTextViewText(R.id.w_psub, last != null ? "지난 여행 · " + last.optString("title") + " (" + last.optInt("m") + "월)" : "아직 여행 기록 없음");
                 v.setTextViewText(R.id.w_psub2, "✈ 누르면 바로 기록 시작");
-                v.setViewVisibility(R.id.w_padd, View.GONE);
-                v.setViewVisibility(R.id.w_proute, View.GONE);
+                v.setViewVisibility(R.id.w_pstack, View.GONE);
             }
             v.setOnClickPendingIntent(R.id.w_pleft, Store.openApp(c, "open:trip", 463));
 
