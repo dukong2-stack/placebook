@@ -142,6 +142,13 @@ public class PlaceWidget extends AppWidgetProvider {
                 v.setTextViewText(R.id.w_psub2, asking ? "■ 한 번 더 누르면 여행을 마칩니다" : "■ 두 번 눌러 여행 마치기");
                 v.setViewVisibility(R.id.w_padd, View.VISIBLE);
                 v.setOnClickPendingIntent(R.id.w_padd, pickIntent(c, "stop", 461));
+                // 🛤 동선 기록 켜기·끄기
+                boolean rt = sp.getBoolean("routeOn", false);
+                v.setViewVisibility(R.id.w_proute, View.VISIBLE);
+                v.setInt(R.id.w_proute, "setBackgroundResource", rt ? R.drawable.w_circle_red : R.drawable.w_circle);
+                v.setTextViewText(R.id.w_proute_tx, rt ? "■" : "🛤");
+                v.setOnClickPendingIntent(R.id.w_proute, Store.routePI(c, !rt, rt ? 469 : 470));
+                if (rt && !asking) v.setTextViewText(R.id.w_psub2, "🛤 동선 기록 중 · " + new java.text.SimpleDateFormat("HH:mm", java.util.Locale.KOREA).format(new java.util.Date(sp.getLong("routeAt", System.currentTimeMillis()))) + "부터");
             } else {
                 v.setInt(R.id.w_pmain, "setBackgroundResource", R.drawable.w_circle_blue);
                 v.setImageViewResource(R.id.w_pmainic, R.drawable.ic_w_plane_wh);
@@ -152,6 +159,7 @@ public class PlaceWidget extends AppWidgetProvider {
                 v.setTextViewText(R.id.w_psub, last != null ? "지난 여행 · " + last.optString("title") + " (" + last.optInt("m") + "월)" : "아직 여행 기록 없음");
                 v.setTextViewText(R.id.w_psub2, "✈ 누르면 바로 기록 시작");
                 v.setViewVisibility(R.id.w_padd, View.GONE);
+                v.setViewVisibility(R.id.w_proute, View.GONE);
             }
             v.setOnClickPendingIntent(R.id.w_pleft, Store.openApp(c, "open:trip", 463));
 

@@ -138,6 +138,14 @@ final class Store {
     }
 
     /** 여행 시작·마치기 버튼: 위치 권한이 있으면 앱을 열지 않고 서비스로 바로, 없으면 앱을 열어 권한부터 */
+    /** 위젯 🛤: 동선 기록 켜기·끄기 (앱을 열지 않음) */
+    static PendingIntent routePI(Context c, boolean on, int req) {
+        if (!TrackService.hasFine(c)) return openApp(c, "open:trip", req);
+        Intent i = new Intent(c, TrackService.class).setAction(on ? TrackService.A_ROUTE_ON : TrackService.A_ROUTE_OFF);
+        int fl = PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE;
+        return Build.VERSION.SDK_INT >= 26 ? PendingIntent.getForegroundService(c, req, i, fl) : PendingIntent.getService(c, req, i, fl);
+    }
+
     static PendingIntent tripPI(Context c, boolean start, boolean local, int req) {
         if (!TrackService.hasFine(c)) return openApp(c, start ? (local ? "tripstartlocal" : "tripstart") : "tripend", req);
         Intent i = new Intent(c, TrackService.class).setAction(start ? TrackService.A_TRIP_START : TrackService.A_TRIP_STOP);

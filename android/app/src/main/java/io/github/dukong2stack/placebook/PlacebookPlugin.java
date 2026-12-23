@@ -282,6 +282,30 @@ public class PlacebookPlugin extends Plugin {
         call.resolve();
     }
 
+    /* 동선 기록 켜기·끄기: on, fine(정밀), hotels = "[[lat,lng],...]" (숙소에 오면 자동으로 끔) */
+    @PluginMethod
+    public void routeSet(PluginCall call) {
+        Context c = getContext();
+        SharedPreferences sp = Store.p(c);
+        if (call.getBoolean("on") == null) {   // 숙소 목록만 새로 (켜짐 상태는 그대로)
+            sp.edit().putString("routeHotels", call.getString("hotels", "[]")).apply();
+            call.resolve();
+            return;
+        }
+        boolean on = Boolean.TRUE.equals(call.getBoolean("on", false));
+        SharedPreferences.Editor e = sp.edit().putBoolean("routeOn", on)
+            .putBoolean("routeFine", Boolean.TRUE.equals(call.getBoolean("fine", false)))
+            .putString("routeHotels", call.getString("hotels", "[]"));
+        if (on && !sp.getBoolean("routeOn", false)) e.putLong("routeAt", System.currentTimeMillis());
+        if (on) e.putBoolean("routeEcoTold", false);
+        e.commit();
+        PlaceWidget.update(c);
+        if (sp.getBoolean("tripSvc", false) && TrackService.hasFine(c)) TrackService.send(c, TrackService.A_ROUTE, null, true);
+        JSObject o = new JSObject();
+        o.put("on", on);
+        call.resolve(o);
+    }
+
     @PluginMethod
     public void tripStop(PluginCall call) {
         Store.p(getContext()).edit().putBoolean("tripOn", false).putBoolean("tripAbroad", false).apply();

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 여행·지금 여기 위젯(4×1): 왼쪽 동그라미(평소 파랑 ✈ 여행 시작 / 여행 중 빨강 ■ 두 번 눌러 마치기, 앱을 열지 않음) + 여행 요약 + 여행 중 '일정에 담기',
+<!-- 여행·지금 여기 위젯(4×1, 5칸까지 늘릴 수 있음): 여행 중 🛤(동선 기록 켜기·끄기) 버튼 추가. 왼쪽 동그라미(평소 파랑 ✈ 여행 시작 / 여행 중 빨강 ■ 두 번 눌러 마치기, 앱을 열지 않음) + 여행 요약 + 여행 중 '일정에 담기',
      오른쪽 ↻(동그라미, 상호 왼쪽) + 지금 여기 상호·거리 + 주황 ＋(내 장소 저장). 바닥 주황 점선 -->
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent">
@@ -21,6 +21,9 @@
         <FrameLayout android:id="@+id/w_padd" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="2dp" android:visibility="gone">
             <ImageView android:id="@+id/w_padd_bg" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitXY" android:src="@drawable/w_circle" android:contentDescription="@null" />
             <ImageView android:layout_width="18dp" android:layout_height="18dp" android:layout_gravity="center" android:src="@drawable/ic_w_tripadd" android:contentDescription="일정에 담기" />
+        </FrameLayout>
+        <FrameLayout android:id="@+id/w_proute" android:layout_width="34dp" android:layout_height="34dp" android:layout_marginStart="4dp" android:background="@drawable/w_circle" android:visibility="gone" android:contentDescription="동선 기록 켜기·끄기">
+            <TextView android:id="@+id/w_proute_tx" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:text="🛤" android:textSize="15sp" android:textColor="#FFFFFF" />
         </FrameLayout>
         <FrameLayout android:layout_width="1dp" android:layout_height="40dp" android:layout_marginStart="8dp" android:layout_marginEnd="8dp" android:background="@drawable/w_div" />
         <FrameLayout android:id="@+id/w_href" android:layout_width="30dp" android:layout_height="30dp" android:layout_marginEnd="8dp" android:contentDescription="다시 찾기">

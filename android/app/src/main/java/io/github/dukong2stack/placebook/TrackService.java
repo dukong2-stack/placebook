@@ -51,7 +51,10 @@ public class TrackService extends Service {
     static final String A_AUTO_END = "pb.AUTO_END";     // '마치기' (멈춤 확인 알림)
     static final String A_AUTO_OK = "pb.AUTO_OK";       // 자동 시작한 산행: '맞아요'
     static final String A_AUTO_DEL = "pb.AUTO_DEL";     // 자동 시작한 산행: '아니에요 · 기록 지우기'
-    static final String A_SEE_KEEP = "pb.SEE_KEEP";     // 배웅·마중 물음: '그대로 두기'
+    static final String A_SEE_KEEP = "pb.SEE_KEEP";
+    static final String A_ROUTE = "pb.ROUTE";           // 동선 기록 켜기·끄기·모드 바뀜 (앱이 설정을 바꾼 뒤)
+    static final String A_ROUTE_OFF = "pb.ROUTE_OFF";
+    static final String A_ROUTE_ON = "pb.ROUTE_ON";     // 위젯의 🛤 (앱을 열지 않고 동선 기록 켜기)   // 알림의 '동선 끄기'     // 배웅·마중 물음: '그대로 두기'
 
     private FusedLocationProviderClient fused;
     private LocationCallback cb;
@@ -230,11 +233,30 @@ public class TrackService extends Service {
                 ed.putBoolean("tripSvc", false);
                 Store.clear(this, Store.TRIP_LOG);
                 break;
+            case A_ROUTE:
+                tripRate = "";   // 아래에서 위치 간격을 다시 정함
+                break;
+            case A_ROUTE_ON:
+                if (sp.getBoolean("tripOn", false) && !sp.getBoolean("routeOn", false)) {
+                    ed.putBoolean("routeOn", true).putLong("routeAt", now).putBoolean("routeEcoTold", false);
+                    Store.tripQ(this, "routeon", now);
+                    toast("🛤 동선 기록을 켰습니다. 숙소에 오면 자동으로 꺼집니다");
+                }
+                tripRate = "";
+                break;
+            case A_ROUTE_OFF:
+                if (sp.getBoolean("routeOn", false)) {
+                    ed.putBoolean("routeOn", false);
+                    Store.tripQ(this, "routeoff", now);
+                    toast("🛤 동선 기록을 껐습니다");
+                }
+                tripRate = "";
+                break;
             default:
                 break;
         }
         ed.commit();
-        if (A_TRIP_START.equals(a) || A_TRIP_STOP.equals(a)) PlaceWidget.update(this);
+        if (A_TRIP_START.equals(a) || A_TRIP_STOP.equals(a) || A_ROUTE.equals(a) || A_ROUTE_ON.equals(a) || A_ROUTE_OFF.equals(a)) PlaceWidget.update(this);
 
         String want = wantMode();
         // startForegroundService 로 불렸으면 반드시 startForeground 를 먼저 불러야 함 (멈출 때도)
@@ -262,6 +284,7 @@ public class TrackService extends Service {
         }
         if (!a.equals(A_SYNC) || !want.equals(mode)) Diag.log(this, "서비스 " + a.replace("pb.", "") + " → " + want);
         applyMode(want);
+        if ("trip".equals(mode) && tripRate.isEmpty() && cb != null) reRate(sp, now);
         stepSensor("rec".equals(want) && !"bike".equals(sp.getString("recType", "walk")) && hasActivity(this));
         baroSensor("rec".equals(want));
         RecWidget.update(this);
@@ -357,6 +380,13 @@ public class TrackService extends Service {
         }
 
         if (sp.getBoolean("tripSvc", false) && !sp.getBoolean("recOn", false)) tripAdapt(sp, l, t);
+        if (sp.getBoolean("tripSvc", false) && sp.getBoolean("routeOn", false) && !sp.getBoolean("recOn", false) && acc <= 40
+            && (lastRoute == null || lastRoute.distanceTo(l) >= 8 || t - lastRoute.getTime() >= 10 * 60_000)) {
+            boolean vh = sp.getBoolean("veh", false) || spd > 7;
+            Store.append(this, Store.TRIP_LOG,
+                String.format(Locale.US, "{\"k\":\"p\",\"a\":%.6f,\"o\":%.6f,\"c\":%.0f,\"t\":%d,\"v\":%d,\"r\":1}", lat, lng, acc, t, vh ? 1 : 0));
+            lastRoute = l;
+        }
         if (sp.getBoolean("tripSvc", false) && acc <= 60 && t - sp.getLong("tripLastT", 0) >= 60_000) {
             boolean veh = sp.getBoolean("veh", false) || spd > 7;
             Store.append(this, Store.TRIP_LOG,
@@ -465,11 +495,67 @@ public class TrackService extends Service {
     private int seeFar;
     private long seeFarT;
 
+    /* ---------- 동선 기록 (여행 중 직접 켬) ----------
+       rwalk : 걷기 15초·10m (보통) / rwalkF : 5초·5m (정밀)
+       rveh  : 차량 15초·30m
+       rstill: 한자리 10분 넘게 → 1분·절전 (움직이면 바로 원래대로)
+       배터리 20% 아래(충전 중 아님)면 예전 여행 간격으로 (한 번 알림) */
+    private Location lastRoute;
+
+    private void reRate(SharedPreferences sp, long t) {
+        String w = tripRateWant(sp, t);
+        tripRate = w;
+        try {
+            fused.removeLocationUpdates(cb);
+            fused.requestLocationUpdates(tripReq(w), cb, Looper.getMainLooper());
+            Diag.log(this, "여행 위치 간격 → " + w);
+        } catch (Exception ignored) {}
+        try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(Store.N_SERVICE, buildNotification()); } catch (Exception ignored) {}
+    }
+
+    private boolean batteryLow() {
+        try {
+            android.os.BatteryManager bm = (android.os.BatteryManager) getSystemService(BATTERY_SERVICE);
+            int pct = bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY);
+            return pct > 0 && pct < 20 && !bm.isCharging();
+        } catch (Exception e) { return false; }
+    }
+
+    private boolean nearHotel(SharedPreferences sp, double lat, double lng) {
+        try {
+            org.json.JSONArray a = new org.json.JSONArray(sp.getString("routeHotels", "[]"));
+            for (int i = 0; i < a.length(); i++) {
+                org.json.JSONArray h = a.getJSONArray(i);
+                if (Home.dist(h.getDouble(0), h.getDouble(1), lat, lng) <= 150) return true;
+            }
+        } catch (Exception ignored) {}
+        return false;
+    }
+
+    private void routeNotice(String title, String txt, int id) {
+        try {
+            Notification n = new NotificationCompat.Builder(this, Store.CH_ASK)
+                .setSmallIcon(R.drawable.ic_stat_pb).setColor(0xFF1F4D3A)
+                .setContentTitle(title).setContentText(txt)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(txt))
+                .setAutoCancel(true).setContentIntent(Store.openApp(this, "open:trip", 108)).build();
+            ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(id, n);
+        } catch (Exception ignored) {}
+    }
+
     private long recMs() {
         return "bike".equals(Store.p(this).getString("recType", "walk")) ? 2000 : 1000;
     }
 
     private static LocationRequest tripReq(String r) {
+        if ("rwalk".equals(r)) return new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 15_000)
+            .setMinUpdateIntervalMillis(10_000).setMinUpdateDistanceMeters(10).setMaxUpdateDelayMillis(60_000).build();
+        if ("rwalkF".equals(r)) return new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 5_000)
+            .setMinUpdateIntervalMillis(3_000).setMinUpdateDistanceMeters(5).setMaxUpdateDelayMillis(30_000).build();
+        if ("rveh".equals(r)) return new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 15_000)
+            .setMinUpdateIntervalMillis(10_000).setMinUpdateDistanceMeters(30).setMaxUpdateDelayMillis(60_000).build();
+        if ("rstill".equals(r)) return new LocationRequest.Builder(Priority.PRIORITY_BALANCED_POWER_ACCURACY, 60_000)
+            .setMinUpdateIntervalMillis(30_000).setMaxUpdateDelayMillis(120_000).build();
         if ("pre".equals(r)) return new LocationRequest.Builder(Priority.PRIORITY_BALANCED_POWER_ACCURACY, 600_000)
             .setMinUpdateIntervalMillis(300_000).setMaxUpdateDelayMillis(1_200_000).build();
         if ("veh".equals(r) || "still".equals(r)) return new LocationRequest.Builder(Priority.PRIORITY_BALANCED_POWER_ACCURACY, 300_000)
@@ -479,6 +565,19 @@ public class TrackService extends Service {
     }
 
     private String tripRateWant(SharedPreferences sp, long t) {
+        if (sp.getBoolean("routeOn", false)) {
+            if (batteryLow()) {
+                if (!sp.getBoolean("routeEcoTold", false)) {
+                    sp.edit().putBoolean("routeEcoTold", true).apply();
+                    routeNotice("🔋 동선 기록을 절전으로 바꿨어요", "배터리가 20% 아래라 위치를 드물게 받습니다. 충전하면 다시 촘촘하게 기록합니다.", Store.N_SEE + 20);
+                }
+            } else {
+                boolean veh = sp.getBoolean("veh", false) && t - sp.getLong("vehAt", 0) < 6 * 3600_000L;
+                if (stillT > 0 && t - stillT >= 10 * 60_000) return "rstill";
+                if (veh) return "rveh";
+                return sp.getBoolean("routeFine", false) ? "rwalkF" : "rwalk";
+            }
+        }
         if (!sp.getBoolean("tripAbroad", false) && !sp.getBoolean("tripLocal", false)) return "pre";
         if (sp.getBoolean("veh", false) && t - sp.getLong("vehAt", 0) < 6 * 3600_000L) return "veh";
         if (stillT > 0 && t - stillT >= 30 * 60_000) return "still";
@@ -497,6 +596,15 @@ public class TrackService extends Service {
         if (acc <= 150) {
             if (stillLat > 900 || Home.dist(stillLat, stillLng, lat, lng) > 150) { stillLat = lat; stillLng = lng; stillT = t; }
         }
+        // 동선 기록을 켠 채 숙소에 와서 15분 넘게 있으면 자동으로 끔
+        if (sp.getBoolean("routeOn", false) && stillT > 0 && t - stillT >= 15 * 60_000 && nearHotel(sp, stillLat, stillLng)) {
+            sp.edit().putBoolean("routeOn", false).apply();
+            Store.tripQ(this, "routeoff", t);
+            routeNotice("🏨 숙소에 도착해 동선 기록을 껐어요", "내일 다시 다닐 때 앱이나 알림에서 동선 기록을 켜 주세요.", Store.N_SEE + 21);
+            Diag.log(this, "숙소 도착 → 동선 기록 자동 끔");
+            PlaceWidget.update(this);
+            tripRate = "";
+        }
         // 배웅·마중: 공항에서 자동 시작했는데 해외에 안 가고 공항에서 5km 넘게 떠남(비행기 속도 아님)이 8분 넘게 이어지면 한 번 물음
         if (sp.getBoolean("tripAutoOn", false) && !sp.getBoolean("tripAbroad", false) && !sp.getBoolean("tripSeeAsked", false)
             && sp.contains("tripAirLat") && t - sp.getLong("tripOnAt", t) > 30 * 60_000 && acc <= 500) {
@@ -513,8 +621,9 @@ public class TrackService extends Service {
             try {
                 fused.removeLocationUpdates(cb);
                 fused.requestLocationUpdates(tripReq(want), cb, Looper.getMainLooper());
-                Diag.log(this, "여행 위치 간격 → " + ("pre".equals(want) ? "출국 전 10분" : "veh".equals(want) ? "차 이동 5분" : "still".equals(want) ? "머묾 5분" : "걷기 2분"));
+                Diag.log(this, "여행 위치 간격 → " + want);
             } catch (Exception ignored) {}
+            try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(Store.N_SERVICE, buildNotification()); } catch (Exception ignored) {}
         }
     }
 
@@ -790,12 +899,14 @@ public class TrackService extends Service {
             }
             b.addAction(0, "종료·저장", Store.openApp(this, "rec:stop", 104));
         } else {
+            boolean rt = Store.p(this).getBoolean("routeOn", false);
             b = new NotificationCompat.Builder(this, Store.CH_TRIP)
-                .setContentTitle("✈️ 여행 기록 중")
-                .setContentText("머문 곳을 모으고 있습니다. 앱을 열면 정리됩니다.")
+                .setContentTitle(rt ? "🛤 동선 기록 중 (" + (Store.p(this).getBoolean("routeFine", false) ? "정밀" : "보통") + ")" : "✈️ 여행 기록 중")
+                .setContentText(rt ? "다닌 길을 촘촘히 기록하고 있습니다. 숙소에 오면 자동으로 꺼집니다." : "머문 곳을 모으고 있습니다. 앱을 열면 정리됩니다.")
                 .setShowWhen(false)
-                .setContentIntent(Store.openApp(this, "open:trip", 105))
-                .addAction(0, "여행 마치기", Store.tripPI(this, false, false, 106));
+                .setContentIntent(Store.openApp(this, "open:trip", 105));
+            if (rt) b.addAction(0, "동선 끄기", svc(A_ROUTE_OFF, 107));
+            b.addAction(0, "여행 마치기", Store.tripPI(this, false, false, 106));
         }
         return b.setSmallIcon(R.drawable.ic_stat_pb)
             .setColor(0xFF1F4D3A)
