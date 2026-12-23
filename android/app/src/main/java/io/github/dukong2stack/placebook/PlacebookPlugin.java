@@ -287,6 +287,7 @@ public class PlacebookPlugin extends Plugin {
     public void routeSet(PluginCall call) {
         Context c = getContext();
         SharedPreferences sp = Store.p(c);
+        if (call.getBoolean("morning") != null) sp.edit().putBoolean("rtMorning", Boolean.TRUE.equals(call.getBoolean("morning"))).apply();
         if (call.getBoolean("on") == null) {   // 숙소 목록만 새로 (켜짐 상태는 그대로)
             sp.edit().putString("routeHotels", call.getString("hotels", "[]")).apply();
             call.resolve();
@@ -297,7 +298,7 @@ public class PlacebookPlugin extends Plugin {
             .putBoolean("routeFine", Boolean.TRUE.equals(call.getBoolean("fine", false)))
             .putString("routeHotels", call.getString("hotels", "[]"));
         if (on && !sp.getBoolean("routeOn", false)) e.putLong("routeAt", System.currentTimeMillis());
-        if (on) e.putBoolean("routeEcoTold", false);
+        if (on) e.putBoolean("routeEcoTold", false).putBoolean("rtUsed", true);
         e.commit();
         PlaceWidget.update(c);
         if (sp.getBoolean("tripSvc", false) && TrackService.hasFine(c)) TrackService.send(c, TrackService.A_ROUTE, null, true);
@@ -533,6 +534,57 @@ public class PlacebookPlugin extends Plugin {
 
     private OutputStream fileOut;
     private String fileWhere = "";
+    private Uri fileUri;
+    private File fileLocal;
+    private String importText;
+
+    /** 다른 앱에서 연 백업 파일: 있으면 {has,size}, 글자를 나눠 읽음 {from} → {data,next,end} */
+    @PluginMethod
+    public void importRead(PluginCall call) {
+        JSObject o = new JSObject();
+        File f = new File(getContext().getCacheDir(), "import.json");
+        try {
+            if (importText == null) {
+                if (!f.exists()) { o.put("has", false); call.resolve(o); return; }
+                byte[] b = new byte[(int) f.length()];
+                try (java.io.FileInputStream is = new java.io.FileInputStream(f)) { int off = 0, n; while (off < b.length && (n = is.read(b, off, b.length - off)) > 0) off += n; }
+                importText = new String(b, StandardCharsets.UTF_8);
+            }
+            int from = call.getInt("from", 0), len = 512 * 1024, end = Math.min(importText.length(), from + len);
+            if (end < importText.length() && Character.isHighSurrogate(importText.charAt(end - 1))) end--;
+            o.put("has", true);
+            o.put("size", importText.length());
+            o.put("data", importText.substring(Math.min(from, importText.length()), end));
+            o.put("next", end);
+            boolean done = end >= importText.length();
+            o.put("end", done);
+            if (done || call.getBoolean("drop", false)) { importText = null; f.delete(); }
+            call.resolve(o);
+        } catch (Throwable e) {
+            importText = null;
+            f.delete();
+            call.reject("가져온 파일을 읽지 못했습니다: " + e.getMessage());
+        }
+    }
+
+    /** 방금 저장한 백업 파일을 안드로이드 공유 창으로 보냄 (카톡·메일·드라이브 등 사용자가 고름) */
+    @PluginMethod
+    public void fileShare(PluginCall call) {
+        try {
+            Uri u = fileUri;
+            if (u == null && fileLocal != null) u = androidx.core.content.FileProvider.getUriForFile(getContext(), getContext().getPackageName() + ".fileprovider", fileLocal);
+            if (u == null) throw new Exception("no file");
+            Intent i = new Intent(Intent.ACTION_SEND).setType("application/json").putExtra(Intent.EXTRA_STREAM, u)
+                .putExtra(Intent.EXTRA_SUBJECT, call.getString("subject", "마이트립로그 백업"))
+                .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            Intent ch = Intent.createChooser(i, call.getString("title", "백업 파일 보내기"));
+            ch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            getContext().startActivity(ch);
+            call.resolve();
+        } catch (Exception e) {
+            call.reject("보내기 창을 열지 못했습니다: " + e.getMessage());
+        }
+    }
 
     @PluginMethod
     public void fileBegin(PluginCall call) {
@@ -552,12 +604,16 @@ public class PlacebookPlugin extends Plugin {
                 Uri u = cr.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                 if (u == null) throw new Exception("insert");
                 fileOut = cr.openOutputStream(u);
+                fileUri = u;
+                fileLocal = null;
                 fileWhere = "다운로드 › 마이트립로그 › " + name;
             } else {
                 File dir = new File(getContext().getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS), "");
                 dir.mkdirs();
                 File f = new File(dir, name);
                 fileOut = new FileOutputStream(f);
+                fileUri = null;
+                fileLocal = f;
                 fileWhere = f.getAbsolutePath();
             }
             call.resolve();

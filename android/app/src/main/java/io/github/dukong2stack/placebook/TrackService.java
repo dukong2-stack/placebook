@@ -54,6 +54,7 @@ public class TrackService extends Service {
     static final String A_SEE_KEEP = "pb.SEE_KEEP";
     static final String A_ROUTE = "pb.ROUTE";           // 동선 기록 켜기·끄기·모드 바뀜 (앱이 설정을 바꾼 뒤)
     static final String A_ROUTE_OFF = "pb.ROUTE_OFF";
+    static final String A_RT_MUTE = "pb.RT_MUTE";
     static final String A_ROUTE_ON = "pb.ROUTE_ON";     // 위젯의 🛤 (앱을 열지 않고 동선 기록 켜기)   // 알림의 '동선 끄기'     // 배웅·마중 물음: '그대로 두기'
 
     private FusedLocationProviderClient fused;
@@ -222,7 +223,7 @@ public class TrackService extends Service {
                     boolean discard = intent.getBooleanExtra("discard", false);
                     ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(Store.N_SEE);
                     Store.tripQ(this, discard ? "discard" : "end", now);
-                    ed.putBoolean("tripOn", false).putBoolean("tripAbroad", false).putBoolean("tripSvc", false);
+                    ed.putBoolean("tripOn", false).putBoolean("tripAbroad", false).putBoolean("tripSvc", false).putBoolean("routeOn", false).putBoolean("rtUsed", false).putBoolean("rtAtHotel", false);   // 여행을 마치면 동선도 끔
                     Diag.log(this, "앱 없이 여행 마침 → 앱을 열면 정리");
                     Geo.activity(this, false);
                     ed.putBoolean("tripAutoOn", false);
@@ -230,7 +231,7 @@ public class TrackService extends Service {
                     else toast(discard ? "배웅·마중으로 보고 여행 기록을 지웠습니다" : "여행 기록을 마쳤습니다. 앱을 열면 정리됩니다");
                     break;   // 점은 앱이 정리할 때까지 남겨 둠
                 }
-                ed.putBoolean("tripSvc", false);
+                ed.putBoolean("tripSvc", false).putBoolean("routeOn", false).putBoolean("rtUsed", false).putBoolean("rtAtHotel", false);
                 Store.clear(this, Store.TRIP_LOG);
                 break;
             case A_ROUTE:
@@ -238,7 +239,8 @@ public class TrackService extends Service {
                 break;
             case A_ROUTE_ON:
                 if (sp.getBoolean("tripOn", false) && !sp.getBoolean("routeOn", false)) {
-                    ed.putBoolean("routeOn", true).putLong("routeAt", now).putBoolean("routeEcoTold", false);
+                    ed.putBoolean("routeOn", true).putLong("routeAt", now).putBoolean("routeEcoTold", false).putBoolean("rtUsed", true);
+                    ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(Store.N_SEE + 22);
                     Store.tripQ(this, "routeon", now);
                     toast("🛤 동선 기록을 켰습니다. 숙소에 오면 자동으로 꺼집니다");
                 }
@@ -251,6 +253,12 @@ public class TrackService extends Service {
                     toast("🛤 동선 기록을 껐습니다");
                 }
                 tripRate = "";
+                break;
+            case A_RT_MUTE:   // 아침 '오늘도 동선?' 알림 그만 받기
+                ed.putBoolean("rtMorning", false);
+                Store.tripQ(this, "rtmute", now);
+                ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(Store.N_SEE + 22);
+                toast("아침 동선 알림을 껐어요. 설정 › 여행 기록에서 다시 켤 수 있어요");
                 break;
             default:
                 break;
@@ -521,15 +529,32 @@ public class TrackService extends Service {
         } catch (Exception e) { return false; }
     }
 
-    private boolean nearHotel(SharedPreferences sp, double lat, double lng) {
+    private boolean nearHotel(SharedPreferences sp, double lat, double lng) { return nearHotel(sp, lat, lng, 150); }
+    private boolean nearHotel(SharedPreferences sp, double lat, double lng, float r) {
         try {
             org.json.JSONArray a = new org.json.JSONArray(sp.getString("routeHotels", "[]"));
             for (int i = 0; i < a.length(); i++) {
                 org.json.JSONArray h = a.getJSONArray(i);
-                if (Home.dist(h.getDouble(0), h.getDouble(1), lat, lng) <= 150) return true;
+                if (Home.dist(h.getDouble(0), h.getDouble(1), lat, lng) <= r) return true;
             }
         } catch (Exception ignored) {}
         return false;
+    }
+
+    private void morningNotice() {
+        try {
+            String txt = "숙소를 나서셨네요. 오늘 다닌 길도 촘촘히 남기려면 '동선 켜기'를 누르세요.";
+            Notification n = new NotificationCompat.Builder(this, Store.CH_ASK)
+                .setSmallIcon(R.drawable.ic_stat_pb).setColor(0xFF1F4D3A)
+                .setContentTitle("🛤 오늘도 동선을 기록할까요?").setContentText(txt)
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(txt))
+                .setAutoCancel(true).setTimeoutAfter(3 * 3600_000L)
+                .setContentIntent(Store.openApp(this, "open:trip", 109))
+                .addAction(0, "동선 켜기", svc(A_ROUTE_ON, 110))
+                .addAction(0, "그만 받기", svc(A_RT_MUTE, 111)).build();
+            ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(Store.N_SEE + 22, n);
+            Diag.log(this, "숙소를 나섬 → 아침 동선 알림");
+        } catch (Exception ignored) {}
     }
 
     private void routeNotice(String title, String txt, int id) {
@@ -604,6 +629,16 @@ public class TrackService extends Service {
             Diag.log(this, "숙소 도착 → 동선 기록 자동 끔");
             PlaceWidget.update(this);
             tripRate = "";
+        }
+        // 아침: 이번 여행에서 동선을 쓴 적이 있고, 숙소에서 5시간 넘게 지낸 뒤 숙소를 나서면 '오늘도 동선 기록할까요?' 한 번 물음
+        if (!sp.getBoolean("routeOn", false) && sp.getBoolean("rtUsed", false) && sp.getBoolean("rtMorning", true) && acc <= 100) {
+            if (nearHotel(sp, lat, lng, 150)) {
+                if (!sp.getBoolean("rtAtHotel", false)) sp.edit().putBoolean("rtAtHotel", true).putLong("rtHotelT", t).apply();
+            } else if (sp.getBoolean("rtAtHotel", false) && !nearHotel(sp, lat, lng, 300)) {
+                boolean night = t - sp.getLong("rtHotelT", t) >= 5 * 3600_000L;
+                sp.edit().putBoolean("rtAtHotel", false).apply();
+                if (night) morningNotice();
+            }
         }
         // 배웅·마중: 공항에서 자동 시작했는데 해외에 안 가고 공항에서 5km 넘게 떠남(비행기 속도 아님)이 8분 넘게 이어지면 한 번 물음
         if (sp.getBoolean("tripAutoOn", false) && !sp.getBoolean("tripAbroad", false) && !sp.getBoolean("tripSeeAsked", false)
