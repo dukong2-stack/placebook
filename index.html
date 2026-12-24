@@ -1254,7 +1254,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v208 (2026.12.24)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v209 (2026.12.24)</span></div>
               <button class="srow" data-blog="story"><span class="sic">📖</span><span class="st">사용법·여행 사례 (블로그)<small>dukong2.tistory.com</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="news"><span class="sic">🆕</span><span class="st">새 기능 소식<small>버전마다 바뀐 점</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="talk"><span class="sic">💬</span><span class="st">의견 보내기<small>블로그 방명록</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -1520,8 +1520,8 @@ function pinScale(el,z){
   const s=Math.max(0.4,Math.min(1,0.4+(z-7)*0.075));
   el.style.setProperty('--ps',s.toFixed(2));
 }
-function leafletMap(el,{lat,lng,z,mini}){
-  const m=L.map(el,{zoomControl:false,attributionControl:!mini,maxZoom:19,minZoom:1,worldCopyJump:true,zoomSnap:0.25}).setView([lat,lng],z);
+function leafletMap(el,{lat,lng,z,mini,still}){
+  const m=L.map(el,{zoomControl:false,attributionControl:!mini,maxZoom:19,minZoom:1,worldCopyJump:true,zoomSnap:0.25,zoomAnimation:!still,fadeAnimation:!still}).setView([lat,lng],z);
   let bl=[];
   const icon=o=>L.divIcon({className:'pin-wrap',html:o.h,iconSize:o.size||[34,34],iconAnchor:o.anchor||[17,41]});
   pinScale(el,z);m.on('zoom zoomend',()=>pinScale(el,m.getZoom()));
@@ -4926,7 +4926,7 @@ async function tripNightHotel(t,pt,now){
   if(!t.nightTry||t.nightTry.nk!==nk)t.nightTry={nk,found:false,pts:[]};
   const nt=t.nightTry;
   if(nt.found||nt.pts.some(p=>dist(p,pt)<300))return;
-  {const kh=knownHotel(t,pt,400);if(kh&&kh.h&&!kh.s){nt.found=true;save();tripAdd(t,{gid:'plan:'+kh.h.id,name:kh.h.name,lat:kh.h.lat,lng:kh.h.lng,kind:'hotel'},now,'night');return}}
+  {const kh=knownHotel(t,pt,400,now);if(kh&&kh.h&&!kh.s){nt.found=true;save();tripAdd(t,{gid:'plan:'+kh.h.id,name:kh.h.name,lat:kh.h.lat,lng:kh.h.lng,kind:'hotel'},now,'night');return}}
   if(t.stops.some(s=>s.kind==='hotel'&&dist(s,pt)<400)){        // 이미 아는 숙소(400m 안) → 묻지 않고 밤만 기록
     const h=knownHotel(t,pt,400).s;h.nights=h.nights||[nightKey(h.at)];
     if(!h.nights.includes(nk))h.nights.push(nk);nt.found=true;save();renderTripPane();return;
@@ -4995,13 +4995,18 @@ async function tripCollect(pt,src,at,t){
   }finally{tripBusy=false}
 }
 // 이 여행에서 이미 정한 숙소(머문 곳의 숙소, 계획의 숙소) 중 가까운 곳
-function knownHotel(t,pt,r){
+function knownHotel(t,pt,r,at){
+  const p=planOf(t);
+  if(p&&at&&p.start&&p.hotels.length>1){   // 계획에 숙소가 여럿이면 그날 밤 묵는 숙소를 먼저
+    const d=dnum(at-(zd(at).getHours()<6?DAY:0))-dnum(p.start)+1,h=d>=1?hotelOn(p,d):null;
+    if(h&&isFinite(h.lat)&&dist(h,pt)<=r){const s0=(t.stops||[]).find(x=>x.kind==='hotel'&&(x.gid==='plan:'+h.id||normN(x.name)===normN(h.name)));return s0?{s:s0,d:dist(s0,pt)}:{h,d:dist(h,pt)}}
+  }
   const L=[...(t.stops||[]).filter(s=>s.kind==='hotel'&&isFinite(s.lat)).map(s=>({s,d:dist(s,pt)})),...((planOf(t)||{}).hotels||[]).filter(h=>isFinite(h.lat)).map(h=>({h,d:dist(h,pt)}))].filter(o=>o.d<=r).sort((a,b)=>(a.s?0:1)-(b.s?0:1)||a.d-b.d);
   return L[0]||null;
 }
 function tripAdd(t,c,at,src,opt={}){
   if(c&&c.kind==='hotel'&&src!=='manual'&&!opt.force&&isFinite(c.lat)){   // 숙소는 따로 바꾸지 않는 한 처음 정한 곳(또는 계획한 곳)으로 고정
-    const k=knownHotel(t,c,800);
+    const k=knownHotel(t,c,800,at);
     if(k&&k.s&&!((k.s.gid&&k.s.gid===c.gid)||normN(k.s.name)===normN(c.name))){const nk=nightKey(at),hr=zd(at).getHours();if(hr>=21||hr<6){k.s.nights=k.s.nights||[nightKey(k.s.at)];if(!k.s.nights.includes(nk)){k.s.nights.push(nk);save();renderTripPane()}}return null}
     if(k&&k.h&&normN(k.h.name)!==normN(c.name))c={...c,gid:'plan:'+k.h.id,name:k.h.name,lat:k.h.lat,lng:k.h.lng};
   }
@@ -5818,7 +5823,7 @@ function planRemind(){
     if(t){const td=dayNo(t,now),q=tripItems(t).filter(i=>i.k==='stop'&&!i.s.pending&&!stopSure(i.s)&&i.s.kind!=='hotel'&&dayNo(t,i.at)===td).length;
       const n9=new Date(now);n9.setHours(21,0,0,0);
       if(q&&n9.getTime()>now)L.push({id:3,at:n9.getTime(),title:`📍 오늘 확인할 곳 ${q}곳`,text:'주변에서 이름을 추정한 곳이 있어요. 맞는지 눌러서 확인해 주세요.',act:'open:tripchk'});
-      if(!t.planId&&!t.stops.some(s=>s.kind==='hotel')&&!t.remHotel&&now-tS(t)<6*3600000&&!t.end){t.remHotel=1;save();
+      if(!t.planId&&!t.stops.some(s=>s.kind==='hotel')&&!t.remHotel&&now-(t.start||now)<6*3600000&&!t.end){t.remHotel=1;save();
         L.push({id:4,at:now+60000,title:'🛫 계획 없이 여행 기록을 시작했어요',text:'숙소 하나만 넣어 두면 기록이 훨씬 정확해져요.',act:'open:trip'})}
     }
   }catch(e){}
@@ -5834,7 +5839,7 @@ function liveHotelHTML(t){
   return `<div class="prep-x">🏨 오늘 밤 숙소가 <b>없어요.</b> 넣으면 밤마다 숙소로 고정되고, 동선이 숙소에서 저절로 꺼져요.<div class="btns"><button class="btn small primary" data-prepmk="${esc(t.id)}" data-h="1">숙소 넣기</button><button class="btn small" data-prepxx="${esc(t.id)}">괜찮아요</button></div></div>`;
 }
 function prepPlanFor(t){if(t.planId&&planById(t.planId))return planById(t.planId);
-  const p=planNew({title:t.title,start:day0(tS(t))+12*3600000,end:day0(tS(t))+12*3600000});p.tripId=t.id;t.planId=p.id;save();return p}
+  const p=planNew({title:t.title,start:pn(tS(t)).getTime(),end:pn(tE(t)).getTime()});p.tripId=t.id;t.planId=p.id;save();return p}
 document.addEventListener('click',e=>{
   const w=e.target.closest('[data-prepwhy]');if(w){e.preventDefault();e.stopPropagation();S.settings.prepWhy=false;save();renderTripPane();return}
   const m=e.target.closest('[data-prepmk]');if(m){e.preventDefault();const t=tripById(m.dataset.prepmk);if(!t)return;const p=prepPlanFor(t);if(m.dataset.h){const d=p.start?dnum(Date.now())-dnum(p.start)+1:0;planHotelOpen(p.id,{from:d>0?d:0,back:'rec'})}else planWishOpen(p.id);return}
@@ -5922,7 +5927,7 @@ function planAddHotel(p,x,arr,quiet){
     const first=!p.hotels.length;p.hotels.push(h);if(plNights(p)){if(!first)h.nn=[];const N=plNights(p),free=Array.from({length:N},(_,i)=>i+1).filter(d=>!hotelOn(p,d)||hotelOn(p,d)===h);hAssign(p,h,arr||(first?hDefault(p):free))}}
   else if(arr)hAssign(p,h,arr);
   p.places=p.places.filter(q=>!(q.kind==='hotel'&&isFinite(q.lat)&&dist(q,h)<150));
-  planAuto(p);save();if(!quiet)toast(plNights(p)&&!hNights(p,h).length?`🏨 ‘${h.name}’을 숙소로 넣었어요. 계획 화면 숙소 줄의 [날짜]에서 묵는 날을 골라 주세요.`:`🏨 ‘${h.name}’을 숙소로 넣었어요 (${hRange(p,h)})`);return h;
+  planAuto(p);save();try{routeSyncHotels()}catch(e){}if(!quiet)toast(plNights(p)&&!hNights(p,h).length?`🏨 ‘${h.name}’을 숙소로 넣었어요. 계획 화면 숙소 줄의 [날짜]에서 묵는 날을 골라 주세요.`:`🏨 ‘${h.name}’을 숙소로 넣었어요 (${hRange(p,h)})`);return h;
 }
 // 다녀온 것 맞추기: 계획 장소 근처(80m)나 같은 이름으로 담긴 곳이 있으면 ✓
 function planSync(t){
@@ -5935,12 +5940,31 @@ function planSync(t){
 function planLink(t){
   if(!t||t.end||t.planId)return null;
   planHeal();
-  const now=t.start||Date.now();
-  const c=planLive().filter(p=>p.start&&!p.tripId&&now>=day0(p.start)-2*DAY&&now<=day0(p.end||p.start)+2*DAY).sort((a,b)=>Math.abs(a.start-now)-Math.abs(b.start-now))[0];
+  const a=t.start||Date.now(),b=Date.now(),mid=a+(b-a)/2;
+  // 여행 기간(시작~지금)과 계획 기간(앞뒤 2일 여유)이 겹치면 연결
+  const c=planLive().filter(p=>p.start&&!p.tripId&&!p.noLink&&day0(p.start)-2*DAY<=b&&day0(p.end||p.start)+3*DAY>=a).sort((x,y)=>Math.abs(x.start-mid)-Math.abs(y.start-mid))[0];
   if(!c)return null;
-  t.planId=c.id;c.tripId=t.id;if(t.titleAuto){t.title=c.title;t.titleAuto=false}
-  save();setTimeout(()=>toast(`📋 계획 ‘${c.title}’과 연결했어요. 계획한 곳에 가면 자동으로 담깁니다.`),600);
+  planAttach(c,t,true);
   return c;
+}
+// 계획을 기록 중인 여행에 잇기. 이미 기록된 것은 건드리지 않고, 앞으로의 기록에만 계획을 씀
+function planAttach(p,t,auto){
+  if(!p||!t||t.end)return;
+  const old=planOf(t);if(old&&old!==p)delete old.tripId;
+  if(p.tripId&&p.tripId!==t.id){const o=tripById(p.tripId);if(o&&o.planId===p.id)delete o.planId}
+  planAlign(p,t);delete p.noLink;
+  t.planId=p.id;p.tripId=t.id;t.pw={};
+  const fresh=Date.now()-(t.start||0)<DAY;if(fresh&&t.titleAuto){t.title=p.title;t.titleAuto=false}   // 막 시작한 여행만 제목을 계획 이름으로
+  save();try{planSync(t)}catch(e){}try{routeSyncHotels()}catch(e){}
+  setTimeout(()=>toast(`📋 ‘${p.title}’ 계획을 기록 중인 여행과 연결했어요. 지금부터 계획한 숙소·장소가 그 이름으로 기록돼요.`),auto?600:0);
+}
+function planDetach(p){if(p)p.noLink=1;const t=p&&p.tripId&&tripById(p.tripId);if(t&&t.planId===p.id){delete t.planId;t.pw={}}if(p)delete p.tripId;save();try{routeSyncHotels()}catch(e){}}
+// 계획이 여행보다 늦게 시작하면, 계획의 Day 번호를 여행 기록의 Day 번호에 맞춤 (장소·숙소 날짜는 그대로)
+function planAlign(p,t){
+  if(!p.start)return;const sh=dnum(p.start)-tS(t);if(sh<=0)return;
+  const N0=plNights(p);p.hotels.forEach(h=>{h.nn=(Array.isArray(h.nn)?h.nn:Array.from({length:N0},(_,i)=>i+1)).map(x=>x+sh)});
+  p.places.forEach(q=>{if(q.day)q.day+=sh});
+  p.recFrom=p.recFrom||dayKey(p.start);p.start=pn(tS(t)).getTime();if(!p.end||p.end<p.start)p.end=p.start;
 }
 // 계획 장소에 10분 머물면 그 이름으로 일정에 담고 ✓ (주변 상호보다 우선)
 function planWatch(t,pt,at){
@@ -6005,7 +6029,7 @@ const fmtRange=p=>{const a=pn(dnum(p.start)),b=p.end?pn(dnum(p.end)):null,w=['�
 let PLV={id:null,tab:'day'};
 function openPlan(id,tab){
   const p=planById(id);if(!p)return;const pv=PLV,same=pv.id===id;PLV={id,tab:tab||(same?pv.tab:'day'),multi:same&&pv.multi,sel:same?(pv.sel||[]):[],undo:same?pv.undo:null,mapDay:same?(pv.mapDay||0):0,open:same?pv.open:null,first:!same};
-  {const td=plToday(p);if(!PLV.open){PLV.open=td?[0,td]:null;if(td&&!PLV.mapDay)PLV.mapDay=td}}
+  {const td=plToday(p);if(!PLV.open){PLV.open=td?[0,...Array.from({length:planDays(p)},(_,i)=>i+1).filter(d=>d>=td&&d<=td+1)]:null;if(td&&!PLV.mapDay)PLV.mapDay=td}}
   const ck=p.check.length,cd=p.check.filter(c=>c.done).length;
   const tabs=`<div class="pl-tabs">${[['day','📅 일정'],['prep',`✅ 준비 ${cd}/${ck}`],['book','🧾 예약']].map(([k,n])=>`<button class="${PLV.tab===k?'on':''}" data-pl="tab" data-v="${k}" data-id="${id}">${n}</button>`).join('')}</div>`;
   const hotelBar=()=>`<div class="pl-hb"><div class="r">🏨 <b>숙소</b><small>· 밤마다 이 숙소로 고정돼요</small><button class="pl-mini p" data-pl="hotel" data-id="${id}">＋ 숙소</button></div>
@@ -6017,7 +6041,7 @@ function openPlan(id,tab){
     const row=q=>`<div class="pl-pl${(PLV.sel||[]).includes(q.id)?' sel':''}" data-pid="${q.id}" data-pl="${multi?'msel':'dpick'}" data-q="${q.id}">${multi?`<input type="checkbox" class="pl-ck"${(PLV.sel||[]).includes(q.id)?' checked':''} tabindex="-1">`:''}<span class="pl-ic">${q.done?'✓':(KIND[q.kind]||KIND.etc)[0]}</span><b${q.done?' class="dn"':''}>${q.tm?`<span class="pl-tm">${esc(q.tm)}</span>`:''}${esc(q.name)}${twin(q)?'<span class="pl-rep">🔁</span>':''}${q.memo?`<span class="pl-memo">${esc(q.memo)}</span>`:''}</b>${multi?'':`<button class="pl-dbtn" data-pl="dpick" data-q="${q.id}">${q.day?'Day '+q.day:'Day ▾'}</button><button class="xbtn pl-x" data-pl="pdel" data-id="${id}" data-q="${q.id}" aria-label="빼기">✕</button>`}</div>`;
     const band=d=>{const h=hotelOn(p,d)||(d===n&&n>1?hotelOn(p,d-1):null);return h?`<span class="pl-band">🏨 ${esc(h.name)}${d===n&&!hotelOn(p,d)?' · 체크아웃':''}</span>`:''};
     const sec=(d,lab,sub)=>{const L=p.places.filter(q=>(q.day||0)===d);const fold=d&&PLV.open&&!PLV.open.includes(d),km=d?plDayKm(p,d):null;
-      return `<div class="pl-day${fold?' fold':''}${d&&d===plToday(p)?' today':''}" data-day="${d}" id="pld${d}"><h4><span><span class="ttl" data-plfold="${d}">${d&&PLV.open?(fold?'▸ ':'▾ '):''}${lab}${d===plToday(p)&&d?' · 오늘':''}<small>${sub||''}${fold&&L.length?` · ${L.length}곳`:''}</small></span>${km&&!fold?`<span class="pl-km">${km}</span>`:''}${d&&!fold&&L.some(q=>isFinite(q.lat))?`<button class="pl-dmap${PLV.mapDay===d?' on':''}" data-plmap="${d}">🗺</button>`:''}${d&&!fold&&L.filter(q=>isFinite(q.lat)).length>=3?`<button class="pl-sort" data-pl="dsort" data-id="${id}" data-v="${d}">↕ 동선 순</button>`:''}${d&&!fold&&L.filter(q=>q.tm).length>=2?`<button class="pl-sort" data-pl="tsort" data-id="${id}" data-v="${d}">🕘 시간 순</button>`:''}</span>${d?band(d):''}</h4>${L.map(row).join('')||`<p class="pl-empty">${d?'날짜 미정 장소의 노란 Day 버튼으로 옮겨 오세요':'모두 날짜를 정했어요 👍'}</p>`}${d===0?`<div class="pl-guide">① 담은 곳은 먼저 여기 <b>날짜 미정</b>에 모여요<br>② 장소나 노란 <b>Day ▾</b> 버튼을 누르면 바로 아래에서 날짜를 골라요<br>③ 날짜를 정하면 그날 동선이 그려지고 여행 중 ✓가 붙어요</div>`:''}</div>`};
+      return `<div class="pl-day${fold?' fold':''}${d&&d===plToday(p)?' today':''}" data-day="${d}" id="pld${d}"><h4><span><span class="ttl" data-plfold="${d}">${d&&PLV.open?(fold?'▸ ':'▾ '):''}${lab}${d===plToday(p)&&d?' · 오늘':''}${d&&p.tripId&&plToday(p)&&d<plToday(p)?' · 지난 날':''}<small>${sub||''}${fold&&L.length?` · ${L.length}곳`:''}</small></span>${km&&!fold?`<span class="pl-km">${km}</span>`:''}${d&&!fold&&L.some(q=>isFinite(q.lat))?`<button class="pl-dmap${PLV.mapDay===d?' on':''}" data-plmap="${d}">🗺</button>`:''}${d&&!fold&&L.filter(q=>isFinite(q.lat)).length>=3?`<button class="pl-sort" data-pl="dsort" data-id="${id}" data-v="${d}">↕ 동선 순</button>`:''}${d&&!fold&&L.filter(q=>q.tm).length>=2?`<button class="pl-sort" data-pl="tsort" data-id="${id}" data-v="${d}">🕘 시간 순</button>`:''}</span>${d?band(d):''}</h4>${L.map(row).join('')||`<p class="pl-empty">${d?'날짜 미정 장소의 노란 Day 버튼으로 옮겨 오세요':'모두 날짜를 정했어요 👍'}</p>`}${d===0?`<div class="pl-guide">① 담은 곳은 먼저 여기 <b>날짜 미정</b>에 모여요<br>② 장소나 노란 <b>Day ▾</b> 버튼을 누르면 바로 아래에서 날짜를 골라요<br>③ 날짜를 정하면 그날 동선이 그려지고 여행 중 ✓가 붙어요</div>`:''}</div>`};
     const und=p.places.filter(q=>!q.day).length;
     body=`${hotelBar()}<div class="tm-wrap"><div id="trkMap" class="trk-big trk-sheet" style="height:150px"></div></div>
       <div class="pl-maprow"><button class="pl-mini p" data-pl="wish" data-id="${id}" style="margin-left:0">＋ 가고 싶은 곳 담기</button></div>
@@ -6038,7 +6062,9 @@ function openPlan(id,tab){
       <div class="btns book-row"><button class="btn small" data-book="hotel" data-q="${esc(p.title.replace(/여행|\d+박|\d+일/g,'').trim())}">🏨 숙소 찾아보기</button><button class="btn small" data-book="tour" data-q="${esc(p.title.replace(/여행|\d+박|\d+일/g,'').trim())}">🎟️ 투어·입장권</button></div>`;
   }
   sheet(`<div class="pl-top"><h2 class="sh-title">${esc(p.title)} <small class="pl-ddm">${planDD(p)}</small></h2><button class="pl-sv" data-pl="sheetv" data-id="${id}">📄 일정표</button><button class="pl-edit" data-pl="edit" data-id="${id}">✏️ 고치기·지우기</button></div>
-    <p class="hint" style="margin-top:-6px">${p.start?fmtRange(p):'날짜 미정'}${p.tripId&&tripById(p.tripId)?' · 여행 기록과 연결됨':''}</p>${tabs}<div class="pl-body">${body}</div>
+    <p class="hint" style="margin-top:-6px">${p.start?fmtRange(p):'날짜 미정'}${(()=>{const lt=p.tripId&&tripById(p.tripId),now=tripNow();
+      if(lt)return ` · <b>${lt.end?'여행 기록과 연결됨':'● 기록 중인 여행과 연결됨'}</b> <button class="pl-mini" data-pl="unlink" data-id="${id}" style="margin-left:4px">끊기</button>`;
+      if(now&&!planPast(p))return ` <button class="pl-mini p" data-pl="link" data-id="${id}" style="margin-left:4px">● 기록 중인 ‘${esc(now.title)}’과 연결</button>`;return ''})()}</p>${tabs}<div class="pl-body">${body}</div>
     <div class="btns end"><button class="btn" data-act="close">닫기</button></div>`);
   document.querySelector('.sheet').classList.add('tall');
   if(PLV.tab==='day'){setTimeout(()=>planMapDraw(p),330);if((PLV.sel||[]).length)planPop();
@@ -6216,7 +6242,7 @@ function planMapDraw(p){
   const md=PLV.mapDay||0,hs=md?[hotelOn(p,md-1),hotelOn(p,md)].filter(Boolean):p.hotels;
   const pts=[...(md?p.places.filter(q=>q.day===md):p.places),...hs].filter(x=>isFinite(x.lat));
   const c=pts[0]||me||{lat:37.5665,lng:126.978};
-  trkMap=makeAnyMap($('#trkMap'),{lat:c.lat,lng:c.lng,z:12});trkMap.base(baseKey());
+  trkMap=makeAnyMap($('#trkMap'),{lat:c.lat,lng:c.lng,z:12,still:true});trkMap.base(baseKey());
   const n=planDays(p);for(let d=md||1;d<=(md||n);d++){const L=p.places.filter(q=>q.day===d&&isFinite(q.lat));if(L.length>1)trkMap.line(L.map(q=>[q.lat,q.lng]),['#6FB6F5','#F2A33A','#3BA55C','#B48CF0','#E5484D'][(d-1)%5],3,true)}
   hs.filter(h=>isFinite(h.lat)).forEach(h=>trkMap.pin(h.lat,h.lng,'<div class="tpin">🏨</div>',{size:[28,28],anchor:[14,14],z:400,title:h.name}));
   p.places.filter(q=>isFinite(q.lat)&&q.kind!=='hotel'&&(!md||q.day===md)).forEach((q,i)=>trkMap.pin(q.lat,q.lng,`<div class="tpin${q.done?' mine':''}">${q.done?'✓':(KIND[q.kind]||KIND.etc)[0]}${q.day?`<i>${q.day}</i>`:''}</div>`,{size:[28,28],anchor:[14,14],z:500,title:q.name}));
@@ -6228,6 +6254,7 @@ function planEdit(id){
     <label>제목<input id="pl-t" value="${esc(p?p.title:'')}" placeholder="예: 오사카·교토 여행"></label>
     <div class="bu-row"><label style="flex:1">가는 날<input id="pl-s" type="date" value="${v(p&&p.start)}"></label><label style="flex:1">오는 날<input id="pl-e" type="date" value="${v(p&&p.end)}"></label></div>
     <p class="hint">${p?'날짜를 바꾸면 숙소 묵는 날도 같이 맞춰져요.':'날짜는 나중에 정해도 돼요. 출발일에 여행 기록이 시작되면 이 계획과 자동으로 이어집니다.'}</p>
+    ${(()=>{const t=tripNow();if(!t||(p&&p.tripId))return '';const o=planOf(t);return `<label class="ph-mine" style="margin:4px 0 10px"><input type="checkbox" id="pl-link"${o?'':' checked'}> ● 기록 중인 ‘${esc(t.title)}’ 여행과 연결${o?` <small>(지금은 ‘${esc(o.title)}’과 연결됨)</small>`:''}</label><p class="hint" style="margin-top:-6px">연결하면 이미 기록된 날은 그대로 두고, 오늘부터 계획한 숙소·장소가 그 이름으로 기록돼요. Day 번호는 여행 기록에 맞춰져요.</p>`})()}
     <div class="btns end">${p?`<button class="btn" data-pl="open" data-id="${p.id}">취소</button>`:'<button class="btn" data-act="close">취소</button>'}<button class="btn primary" data-pl="esave" data-id="${p?p.id:''}">저장</button></div>
     ${p?`<div class="ed-del"><button data-pl="del" data-id="${p.id}">🗑 이 계획 지우기</button><small>장소·숙소·준비물이 지워져요 · 여행 기록은 남아요</small></div>`:''}`);
   const sh=document.querySelector('.sheet');sh.classList.add('tall');if(p)sh.classList.add('ed');
@@ -6294,7 +6321,15 @@ document.addEventListener('click',e=>{
   else if(k==='tab'&&p)openPlan(p.id,a.dataset.v);
   else if(k==='edit'&&p)planEdit(p.id);
   else if(k==='esave'){const t=($('#pl-t').value||'').trim()||'새 여행 계획',sv=$('#pl-s').value,ev=$('#pl-e').value;
-    let q=p||planNew({});q.title=t;q.start=sv?new Date(sv+'T12:00:00').getTime():null;q.end=ev?new Date(ev+'T12:00:00').getTime():q.start;if(q.start&&q.end<q.start)q.end=q.start;
+    const lk=$('#pl-link')&&$('#pl-link').checked,live=tripNow();
+    let q=p||planNew({});q.title=t;
+    {const ns=sv?new Date(sv+'T12:00:00').getTime():null,ne=ev?new Date(ev+'T12:00:00').getTime():null;
+      // 날짜를 앞당기거나 미루면 이미 정한 Day는 같은 날짜에 남도록 옮김
+      if(q.start&&ns&&dnum(ns)!==dnum(q.start)&&(q.places.length||q.hotels.length)){const sh=dnum(q.start)-dnum(ns),N0=plNights(q);
+        q.places.forEach(x=>{if(x.day){x.day+=sh;if(x.day<1)x.day=0}});q.hotels.forEach(h=>{h.nn=(Array.isArray(h.nn)?h.nn:Array.from({length:N0},(_,i)=>i+1)).map(x=>x+sh).filter(x=>x>=1)})}
+      q.start=ns;q.end=ne||q.start}
+    if(q.start&&q.end<q.start)q.end=q.start;
+    if(lk&&live){if(!q.start){q.start=day0(Date.now())+12*3600000;if(!q.end||q.end<q.start)q.end=q.start}planAttach(q,live)}
     const n=planDays(q);q.places.forEach(x=>{if(x.day>n)x.day=0});q.hotels.forEach(h=>{if(Array.isArray(h.nn)){h.nn=h.nn.filter(x=>x<n);if(!h.nn.length&&q.hotels.length===1)delete h.nn}});save();buRender();try{renderTripPane()}catch(er){};openPlan(q.id)}
   else if(k==='del'&&p){if(!confirm(`‘${p.title}’ 계획을 지울까요?`))return;S.plans=plans().filter(x=>x!==p);S.trips.forEach(t=>{if(t.planId===p.id)delete t.planId});save();closeSheet();buRender()}
   else if(k==='pdel'&&p){p.places=p.places.filter(q=>q.id!==a.dataset.q);save();openPlan(p.id,'day')}
@@ -6304,6 +6339,8 @@ document.addEventListener('click',e=>{
   else if(k==='hnights'&&p){const h=p.hotels.find(x=>x.id===a.dataset.h);if(h){PLH={id:p.id,edit:h.id,pick:h,nn:hNights(p,h)};drawHotel()}}
   else if(k==='h2p'&&p){const h=p.hotels.find(x=>x.id===a.dataset.h);if(h){p.hotels=p.hotels.filter(x=>x!==h);p.places.push({id:uid(),name:h.name,lat:h.lat,lng:h.lng,kind:'etc',addr:h.addr||'',day:0,done:0});planAuto(p);save();toast(`‘${h.name}’을 장소(날짜 미정)로 옮겼어요.`);openPlan(p.id)}}
   else if(k==='sheetv'&&p)planSheetView(p.id);
+  else if(k==='link'&&p){const t=tripNow();if(!t)return;const o=planOf(t);if(o&&o!==p&&!confirm(`기록 중인 여행이 ‘${o.title}’ 계획과 이어져 있어요. ‘${p.title}’로 바꿀까요?`))return;planAttach(p,t);openPlan(p.id);try{buRender();renderTripPane()}catch(er){}}
+  else if(k==='unlink'&&p){if(!confirm(`‘${p.title}’ 계획을 여행 기록과 끊을까요? 이미 기록된 것은 그대로 남아요.`))return;planDetach(p);toast('연결을 끊었어요. 앞으로는 계획 없이 기록해요.');openPlan(p.id);try{buRender();renderTripPane()}catch(er){}}
   else if(k==='multi'&&p){PLV.multi=!PLV.multi;PLV.sel=[];openPlan(p.id,'day')}
   else if(k==='msel'){if(e.target.closest('.pl-pop'))return;const id=a.dataset.q;PLV.sel=PLV.sel||[];PLV.sel=PLV.sel.includes(id)?PLV.sel.filter(x=>x!==id):[...PLV.sel,id];const c=a.querySelector('input');if(c)c.checked=PLV.sel.includes(id);planPop()}
   else if(k==='dpick'){if(e.target.closest('.pl-pop'))return;if(PLV.one&&(PLV.sel||[])[0]===a.dataset.q){PLV.sel=[];PLV.one=0;planPop();return}PLV.sel=[a.dataset.q];PLV.one=1;planPop()}
