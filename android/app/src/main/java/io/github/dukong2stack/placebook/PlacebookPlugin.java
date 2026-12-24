@@ -49,7 +49,8 @@ import java.nio.charset.StandardCharsets;
         @Permission(alias = "notifications", strings = { Manifest.permission.POST_NOTIFICATIONS }),
         @Permission(alias = "activity", strings = { Manifest.permission.ACTIVITY_RECOGNITION }),
         @Permission(alias = "photos", strings = { Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.ACCESS_MEDIA_LOCATION }),
-        @Permission(alias = "photosOld", strings = { Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.ACCESS_MEDIA_LOCATION })
+        @Permission(alias = "photosOld", strings = { Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.ACCESS_MEDIA_LOCATION }),
+        @Permission(alias = "calendar", strings = { Manifest.permission.READ_CALENDAR })
     }
 )
 public class PlacebookPlugin extends Plugin {
@@ -119,6 +120,7 @@ public class PlacebookPlugin extends Plugin {
             ? (granted(Manifest.permission.READ_MEDIA_IMAGES) || (Build.VERSION.SDK_INT >= 34 && granted("android.permission.READ_MEDIA_VISUAL_USER_SELECTED")))
             : granted(Manifest.permission.READ_EXTERNAL_STORAGE);
         o.put("photos", photos);
+        o.put("calendar", granted(Manifest.permission.READ_CALENDAR));
         o.put("photosAll", Build.VERSION.SDK_INT >= 33 ? granted(Manifest.permission.READ_MEDIA_IMAGES) : photos);
         o.put("mediaLocation", Build.VERSION.SDK_INT < 29 || granted(Manifest.permission.ACCESS_MEDIA_LOCATION));
         PowerManager pm = (PowerManager) c.getSystemService(Context.POWER_SERVICE);
@@ -398,6 +400,50 @@ public class PlacebookPlugin extends Plugin {
         Store.p(c).edit().putString("wData", call.getString("json", "{}")).apply();
         Store.allWidgets(c);   // 버튼이 옛 동작(앱 열기)으로 남지 않게 모든 위젯을 새로 그림
         Here.refresh(c, false);
+        call.resolve();
+    }
+
+    /** 폰 캘린더에서 앞으로 일정 읽기 (구글 캘린더가 Gmail 예약 메일로 자동으로 넣은 항공·숙소 일정을 찾으려고) */
+    @PluginMethod
+    public void calEvents(PluginCall call) {
+        JSObject o = new JSObject();
+        JSArray a = new JSArray();
+        if (!granted(Manifest.permission.READ_CALENDAR)) { o.put("noPerm", true); o.put("ev", a); call.resolve(o); return; }
+        long now = System.currentTimeMillis();
+        long from = call.getLong("from", now - 86400000L);
+        long to = call.getLong("to", now + 120L * 86400000L);
+        android.net.Uri.Builder b = android.provider.CalendarContract.Instances.CONTENT_URI.buildUpon();
+        ContentUris.appendId(b, from);
+        ContentUris.appendId(b, to);
+        String[] cols = { android.provider.CalendarContract.Instances.TITLE, android.provider.CalendarContract.Instances.EVENT_LOCATION,
+            android.provider.CalendarContract.Instances.BEGIN, android.provider.CalendarContract.Instances.END,
+            android.provider.CalendarContract.Instances.ALL_DAY, android.provider.CalendarContract.Instances.EVENT_ID,
+            android.provider.CalendarContract.Instances.DESCRIPTION, android.provider.CalendarContract.Instances.EVENT_TIMEZONE };
+        try (Cursor cu = getContext().getContentResolver().query(b.build(), cols, null, null,
+                android.provider.CalendarContract.Instances.BEGIN + " ASC")) {
+            int n = 0;
+            while (cu != null && cu.moveToNext() && n < 400) {
+                JSObject e = new JSObject();
+                e.put("t", cu.getString(0));
+                e.put("loc", cu.getString(1));
+                e.put("b", cu.getLong(2));
+                e.put("e", cu.getLong(3));
+                e.put("ad", cu.getInt(4) == 1);
+                e.put("id", cu.getLong(5));
+                String desc = cu.getString(6);
+                e.put("d", desc == null ? "" : desc.substring(0, Math.min(300, desc.length())));
+                e.put("tz", cu.getString(7));
+                a.put(e);
+                n++;
+            }
+        } catch (Exception ex) { o.put("err", String.valueOf(ex.getMessage())); }
+        o.put("ev", a);
+        call.resolve(o);
+    }
+
+    @PluginMethod
+    public void remindSet(PluginCall call) {
+        Remind.set(getContext(), call.getString("json", "[]"));
         call.resolve();
     }
 

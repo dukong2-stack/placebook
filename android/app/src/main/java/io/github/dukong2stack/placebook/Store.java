@@ -21,7 +21,8 @@ final class Store {
 
     static final String CH_REC = "rec";
     static final String CH_TRIP = "trip";
-    static final String CH_ASK = "ask_v2";   // 진동을 분명히 넣으며 새 채널로 (채널 설정은 만든 뒤 못 바꿈)
+    static final String CH_ASK = "ask_v2";
+    static final String CH_PLAN = "plan";   // 진동을 분명히 넣으며 새 채널로 (채널 설정은 만든 뒤 못 바꿈)
 
     static final int N_SERVICE = 7;
     static final int N_ASK = 8;
@@ -183,6 +184,9 @@ final class Store {
         nm.createNotificationChannel(rec);
         nm.createNotificationChannel(trip);
         nm.createNotificationChannel(ask);
+        NotificationChannel plan = new NotificationChannel(CH_PLAN, "여행 준비 알림", NotificationManager.IMPORTANCE_DEFAULT);
+        plan.setDescription("출발 전 숙소·가고 싶은 곳 담기, 여행 중 확인할 곳 알림");
+        nm.createNotificationChannel(plan);
     }
 
     static String typeName(String t) {

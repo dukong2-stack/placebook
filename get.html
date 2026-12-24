@@ -3,49 +3,79 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#1E63B8">
-<title>마이트립로그 — 다닌 곳이 지도에 칠해지는 여행 기록</title>
-<meta property="og:title" content="마이트립로그 — 나도 내 여행 지도 만들기">
-<meta property="og:description" content="다닌 곳이 자동으로 기록되고, 세계·국내 지도가 하나씩 색칠돼요. 무료.">
+<meta name="theme-color" content="#16243c">
+<title>마이트립로그 — 떠나기 전에 담고, 다녀오면 저절로 정리되는 여행 기록</title>
+<meta property="og:title" content="마이트립로그 — 떠나기 전에 담고, 다녀오면 저절로 정리되는 여행 기록">
+<meta property="og:description" content="공항에 도착하면 기록이 시작되고, 머문 곳·동선·걸음이 하루별로 모여 여행 리포트가 됩니다. 무료.">
 <meta property="og:image" content="https://dukong2-stack.github.io/placebook/icon-512.png">
 <link rel="icon" href="icon-192.png">
 <style>
-*{box-sizing:border-box}
-body{margin:0;font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;background:#0F2A4C;color:#fff;line-height:1.5}
-.wrap{max-width:460px;margin:0 auto;padding:36px 22px 40px}
-.top{display:flex;align-items:center;gap:12px}
-.top img{width:52px;height:52px;border-radius:14px}
-.top b{font-size:20px}.top small{display:block;color:#9FC2E8;font-size:13px}
-h1{font-size:30px;line-height:1.3;margin:30px 0 10px}
-.lead{color:#CFE0F3;margin:0 0 26px}
-.f{background:rgba(255,255,255,.07);border-radius:16px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px}
-.f i{font-style:normal;font-size:22px}.f b{display:block}.f span{color:#B8CCE4;font-size:14px}
-.btn{display:block;text-align:center;text-decoration:none;font-weight:700;border-radius:14px;padding:16px;margin-top:12px;font-size:17px}
-.p{background:#4F9BE6;color:#fff}.s{background:rgba(255,255,255,.1);color:#fff}
-.note{color:#8FA9C8;font-size:13px;margin-top:10px;text-align:center}
-</style>
-</head>
-<body>
-<div class="wrap">
-  <div class="top"><img src="icon-192.png" alt=""><div><b>마이트립로그</b><small>MyTripLog · 무료</small></div></div>
-  <h1>다닌 곳이<br>지도에 칠해지는<br>여행 기록</h1>
-  <p class="lead">친구가 보낸 결산 카드, 나도 만들 수 있어요.</p>
-  <div class="f"><i>✈️</i><div><b>해외여행 자동 기록</b><span>공항에 도착하면 알아서 시작하고, 귀국하면 알아서 마쳐요.</span></div></div>
-  <div class="f"><i>🗺️</i><div><b>색칠 지도</b><span>세계 나라, 미국·일본 주, 국내 시·군·구까지 가 본 곳이 칠해져요.</span></div></div>
-  <div class="f"><i>📍</i><div><b>내 장소 수첩</b><span>맛집·카페·관광지를 저장하고 내 주변에서 다시 찾아요.</span></div></div>
-  <div class="f"><i>🏅</i><div><b>결산 카드</b><span>올해, 이번 달, 지난 여행… 언제든 카드로 만들어 공유해요.</span></div></div>
-  <a class="btn p" id="play" href="#">안드로이드 앱 받기</a>
-  <a class="btn s" href="index.html">설치 없이 웹에서 바로 써 보기</a>
-  <p class="note" id="nt"></p>
+body{margin:0;font-family:'Noto Sans CJK KR','Apple SD Gothic Neo',sans-serif;color:#1F2A2E;background:#fff;-webkit-font-smoothing:antialiased}
+.w{max-width:440px;margin:0 auto}
+.hero{background:linear-gradient(160deg,#16243c,#1d3a63);color:#fff;padding:28px 22px 26px}
+.logo{font-weight:900;font-size:22px;letter-spacing:-.5px}.logo span span{color:#F0525A}
+.hero h1{font-size:23px;word-break:keep-all;line-height:1.35;margin:16px 0 8px;letter-spacing:-.5px}.hero p{margin:0;color:#c9d6e8;font-size:14px;line-height:1.6}
+.cta{display:flex;gap:8px;margin-top:18px}.btn{display:inline-block;border-radius:12px;padding:11px 16px;font-weight:800;font-size:14px;text-decoration:none}
+.b1{background:#F0525A;color:#fff}.b2{background:#ffffff1a;color:#fff;border:1px solid #ffffff44}
+.shotrow{display:flex;gap:10px;margin-top:20px;overflow:hidden}.shotrow img{width:150px;border-radius:14px;border:2px solid #ffffff22}
+sec,section{display:block;padding:24px 22px;border-bottom:8px solid #F3F4F6}
+h2{font-size:19px;margin:0 0 4px;letter-spacing:-.3px}.lead{color:#667;font-size:13.5px;margin:0 0 14px;line-height:1.6}
+.step{display:flex;gap:12px;margin-bottom:14px}.num{flex:none;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center}
+.step>div>b{display:block;font-size:15px;margin-bottom:2px}.step p{margin:0;font-size:13.5px;color:#4a555b;line-height:1.6}
+.tip{background:#FFF6E8;border:1px solid #F4D7A6;border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.f{background:#F6F8FA;border-radius:12px;padding:11px}.f i{font-style:normal;font-size:20px}.f b{display:block;font-size:13.5px;margin:4px 0 2px}.f small{color:#667;font-size:12px;line-height:1.5;display:block}
+.tab{border:1px solid #E5E7EB;border-radius:12px;margin-bottom:8px;overflow:hidden}.tab summary{padding:12px 13px;font-weight:800;font-size:14.5px;list-style:none;display:flex;gap:8px;align-items:center}.tab summary:after{content:'›';margin-left:auto;color:#aaa;transform:rotate(90deg)}
+.tab ol{margin:0;padding:0 16px 12px 32px;font-size:13px;line-height:1.7;color:#3f4a50}
+.tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:0 6px;margin:0 2px}
+.blogs a{display:flex;gap:10px;align-items:center;text-decoration:none;color:inherit;padding:10px 0;border-bottom:1px solid #eee}.blogs img{width:64px;height:64px;object-fit:cover;object-position:top;border-radius:10px}.blogs b{font-size:14px;display:block}.blogs small{color:#889;font-size:12px}
+footer{padding:22px;text-align:center;font-size:12px;color:#889;line-height:1.8}
+</style></head><body><div class="w">
+<div class="hero"><div class="logo" style="display:flex;align-items:center;gap:10px"><img src="icon-192.png" alt="" style="width:40px;height:40px;border-radius:11px"><span>My<span>Trip</span>Log</span></div>
+<h1>떠나기 전에 담고,<br>다녀오면 저절로 정리되는 여행 기록</h1>
+<p>공항에 도착하면 기록이 시작되고, 머문 곳·동선·걸음이 하루별로 모입니다. 미리 담아 둔 숙소와 가고 싶은 곳은 그 이름 그대로 남아요.</p>
+<div class="cta"><a class="btn b1" id="play" href="#">앱 받기 (Android)</a><a class="btn b2" href="https://dukong2.tistory.com/entry/My-trip-log" target="_blank" rel="noopener">📖 여행 사례 보기</a></div><p id="nt" style="font-size:12px;color:#9fb6d3;margin:10px 0 0"></p><div></div>
+</div>
+
+<section><h2>세 단계면 충분해요</h2><p class="lead">기록은 앱이 합니다. 사람이 할 일은 떠나기 전 10분이에요.</p>
+<div class="step"><span class="num" style="background:#F0525A">1</span><div><b>떠나기 전 — 계획에 담기</b><p>버킷 탭에서 계획을 만들고 숙소와 가고 싶은 곳을 담으세요. 지도 검색 결과에서 버튼 하나로 담깁니다. 기록 탭의 <b>준비도</b>가 100%에 가까울수록 기록이 정확해져요.</p></div></div>
+<div class="step"><span class="num" style="background:#1F6FD1">2</span><div><b>여행 중 — 저절로 기록</b><p>공항에서 여행이 시작되고, 20~30분 머문 곳이 이름과 함께 담깁니다. 밤에 <span class="tag" style="background:#FDECC8;color:#9A5B00">? 추정</span> 표시만 한 번 확인해 주세요.</p></div></div>
+<div class="step"><span class="num" style="background:#2E8B4A">3</span><div><b>다녀와서 — 리포트로 공유</b><p>여행 일기와 메모를 모아 한 화면짜리 <b>여행 리포트 링크</b>를 만듭니다. 받는 사람은 앱 없이 바로 봐요.</p></div></div>
+<div class="tip">💡 <b>왜 미리 담아야 하나요?</b> 담아 둔 곳은 근처에 가면 그 이름 그대로 기록돼요. 담지 않은 곳은 주변 가게 중에서 추정하므로, 옆 가게가 잡힐 수 있어요.</div></section>
+
+<section><h2>이런 걸 해 줘요</h2><p class="lead">기본 기록은 무료예요.</p><div class="grid">
+<div class="f"><i>✈️</i><b>공항 자동 시작</b><small>인천·김포·김해 등에서 3분 넘게 있으면 여행 기록 시작</small></div>
+<div class="f"><i>📍</i><b>머문 곳 자동 수집</b><small>숙소·관광지·식당을 하루별로</small></div>
+<div class="f"><i>🛤</i><b>동선 기록</b><small>걸은 길·지하철·택시를 색으로, 화살표까지</small></div>
+<div class="f"><i>🚶</i><b>걸음·등산 기록</b><small>하루 걸음, 산행 오르막과 100대 명산</small></div>
+<div class="f"><i>✍️</i><b>여행 일기</b><small>날짜별 소감·사진, 리포트의 이야기로</small></div>
+<div class="f"><i>📰</i><b>여행 리포트</b><small>지도·일정·활동·장소·이야기를 링크 하나로</small></div>
+<div class="f"><i>★</i><b>버킷 리스트</b><small>가 보고 싶은 곳에 가면 저절로 달성</small></div>
+<div class="f"><i>🗺</i><b>색칠 지도·배지</b><small>다녀온 나라·시군구가 채워져요</small></div></div></section>
+
+<section><h2>탭별 사용법</h2><p class="lead">앱 안에서는 각 탭 오른쪽 위 <b>?</b>를 누르면 같은 안내가 나와요.</p>
+<details class="tab" open><summary>🧭 기록</summary><ol><li>출발 30일 전부터 맨 위에 <b>다음 여행 준비</b> 카드가 나와요.</li><li>여행 중에는 <b>지금 여기 담기</b>, <b>✍️ 일기 쓰기</b>, 동선 스위치를 써요.</li><li>여행 상세에서 <span class="tag" style="background:#FDECC8;color:#9A5B00">? 추정</span>은 <b>맞아요</b> 또는 눌러서 다른 후보를 골라요.</li><li>여행이 끝나면 <b>📰 여행 리포트</b>로 공유해요.</li></ol></details>
+<details class="tab"><summary>📍 내 장소</summary><ol><li>방문 여부를 꼭 골라요: 가 봤어요 / 가 보고 싶어요 / 기타.</li><li>가 보고 싶어요는 버킷 ‘가고 싶은 곳’에 저절로 들어가요.</li><li>분류는 발자취 › ⚙ 설정 › 분류 관리에서 바꿔요.</li></ol></details>
+<details class="tab"><summary>★ 버킷</summary><ol><li>맨 위가 여행 계획이에요. 숙소·항공·가고 싶은 곳을 Day별로 정리해요.</li><li>목록을 만들고 가고 싶은 곳을 담으면, 가면 저절로 체크돼요.</li></ol></details>
+<details class="tab"><summary>🗺 지도 · 👣 발자취</summary><ol><li>지도 검색 결과에서 계획·내 장소·버킷에 바로 담아요.</li><li>발자취에서 색칠 지도, 배지, 올해 결산 카드를 봐요.</li></ol></details></section>
+
+<section class="blogs"><h2>여행 사례 · 자세한 사용법 (블로그)</h2><p class="lead">사진과 함께 자세히 보려면 블로그로 오세요.</p>
+<a href="https://dukong2.tistory.com/entry/My-trip-log" target="_blank" rel="noopener"><span style="font-size:28px">🗽</span><span><b>뉴욕 7일, 계획만 담고 갔더니 여행기가 저절로 써졌다</b><small>실제 사용 후기 · 여행 리포트 링크 포함</small></span></a>
+<a href="https://dukong2.tistory.com/search/마이트립로그%20계획" target="_blank" rel="noopener"><span style="font-size:28px">📋</span><span><b>해외여행 가기 전 10분, 마이트립로그에 담는 법</b><small>사용법 ① 계획과 준비도</small></span></a>
+<a href="https://dukong2.tistory.com/search/마이트립로그%20여행%20기록" target="_blank" rel="noopener"><span style="font-size:28px">📰</span><span><b>여행 중 ‘? 추정’ 확인하고 리포트 만들기</b><small>사용법 ② 여행 중·다녀와서</small></span></a>
+<a href="https://dukong2.tistory.com" target="_blank" rel="noopener"><span style="font-size:28px">📖</span><span><b>블로그 전체 글 보기</b><small>dukong2.tistory.com</small></span></a></section>
+
+<section style="text-align:center;border-bottom:0"><a class="btn b1" id="play2" href="#" style="display:block">마이트립로그 받기</a><a href="index.html" style="display:block;margin-top:10px;color:#1F6FD1;font-size:14px">설치 없이 웹에서 써 보기</a></section>
+<footer>마이트립로그 · 만든 이 듀콩<br><a href="https://dukong2.tistory.com" style="color:#1F6FD1">dukong2.tistory.com</a></footer>
 </div>
 <script>
 // 플레이스토어에 올리면 아래 PLAY에 주소만 넣으면 됩니다.
 const PLAY='';
 const APK='https://github.com/dukong2-stack/placebook/releases/download/android-latest/placebook.apk';
-const a=document.getElementById('play'),nt=document.getElementById('nt');
-if(PLAY){a.href=PLAY;a.textContent='Google Play에서 받기'}
-else{a.href=APK;nt.textContent='지금은 시험판(APK)입니다. 설치할 때 “출처를 알 수 없는 앱 허용”을 물으면 허용해 주세요.'}
-if(/iPhone|iPad/.test(navigator.userAgent)){a.style.display='none';nt.textContent='아이폰은 아직 앱이 없어요. 웹에서 바로 써 보세요.'}
+const nt=document.getElementById('nt');
+['play','play2'].forEach(id=>{const a=document.getElementById(id);if(!a)return;
+  if(PLAY){a.href=PLAY;if(id==='play')a.textContent='Google Play에서 받기'}else a.href=APK;
+  if(/iPhone|iPad/.test(navigator.userAgent))a.style.display='none'});
+if(!PLAY)nt.textContent='지금은 시험판(APK)입니다. 설치할 때 “출처를 알 수 없는 앱 허용”을 물으면 허용해 주세요.';
+if(/iPhone|iPad/.test(navigator.userAgent))nt.textContent='아이폰은 아직 앱이 없어요. 아래 ‘웹에서 써 보기’로 써 보세요.';
 </script>
-</body>
-</html>
+</body></html>
