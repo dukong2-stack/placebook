@@ -700,7 +700,7 @@ button.ti-b{cursor:pointer}
 .clu{background:#FFC83D!important;color:#5a3a00!important;font-weight:800!important}
 .tm-wrap{position:relative}
 .trip-on{white-space:nowrap;flex:none}
-.tl-g{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:10px}.tl-g>div{min-width:0;display:flex;flex-direction:column;gap:4px}
+.tl-g{display:grid;grid-template-columns:1fr auto auto;align-items:center;column-gap:8px}.tl-g>div{min-width:0;display:flex;flex-direction:column;gap:4px}
 .trip-live .btns.one{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.trip-live .btns.one .btn{padding:9px 4px;font-size:13px;white-space:nowrap;min-width:0}
 .rt-sw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:86px;height:58px;padding:0 8px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--ink);font:inherit;cursor:pointer}
 .rt-sw b{font-size:12px;white-space:nowrap}.rt-sw .sw{width:38px;height:22px;border-radius:11px;background:#46536a;position:relative;display:block}
@@ -731,6 +731,10 @@ button.ti-b{cursor:pointer}
  :root:not([data-theme="dark"]) .my-yseg{background:#E6ECF4}:root:not([data-theme="dark"]) .my-yseg button{color:#5A6E88}
  :root:not([data-theme="dark"]) .my-yseg button[aria-pressed=true]{background:#fff;color:#1E63B8;box-shadow:0 1px 4px rgba(20,40,80,.18)}}
 .my-lg i{outline:1px solid var(--line)}
+.r-arw{width:15px;height:15px;filter:drop-shadow(0 0 1px rgba(0,0,0,.35));pointer-events:none}.r-arw svg{display:block}
+.r-se{width:20px;height:20px;border-radius:50%;border:2.5px solid #fff;color:#fff;font:800 10px/15px system-ui;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.4)}.r-se.s{background:#22A35A}.r-se.e{background:#E5484D}
+.rt-vw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:58px;height:58px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,#2F7DD8 14%,var(--card));color:var(--ink);font:700 11px system-ui;cursor:pointer;padding:0}
+.rt-vw svg{display:block}
 #visitWrap[hidden]{display:none!important}
 #f-status.need{outline:2px solid #E5484D;border-radius:12px;animation:shk .35s}
 @keyframes shk{0%,100%{transform:none}30%{transform:translateX(-5px)}60%{transform:translateX(5px)}}
@@ -1185,7 +1189,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v198 (2026.12.24)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v199 (2026.12.24)</span></div>
             </div>
           </div>
 
@@ -2776,7 +2780,7 @@ async function openTrack(id){
     const all=t.segs.flat();if(!all.length)return;
     trkMap=makeAnyMap($('#trkMap'),{lat:all[0][0],lng:all[0][1],z:15});keepSheetTop();
     trkMap.base(baseKey());
-    t.segs.forEach(s=>{if(s.length>1)trkMap.line(s.map(q=>[q[0],q[1]]),recCol(),5)});
+    t.segs.forEach(s=>{if(s.length>1)routeDraw(trkMap,s.map(q=>[q[0],q[1]]),recCol(),5)});
     trkMap.pin(all[0][0],all[0][1],'<div class="trk-pt st">출발</div>',{size:[44,24],anchor:[22,12]});
     const e=all[all.length-1];trkMap.pin(e[0],e[1],'<div class="trk-pt en">도착</div>',{size:[44,24],anchor:[22,12]});
     trkMap.fit(all.map(q=>[q[0],q[1]]),17,24);
@@ -2829,7 +2833,7 @@ async function openAllTracks(){
   trkMap=(naverOK&&kr)?naverMap($('#trkMap'),{lat:c.lat,lng:c.lng,z:13}):googleOK?googleMap($('#trkMap'),{lat:c.lat,lng:c.lng,z:13}):leafletMap($('#trkMap'),{lat:c.lat,lng:c.lng,z:13});
   trkMap.base(baseKey());
   recs.forEach(r=>{
-    r.segs.forEach(s=>{if(s.length>1)trkMap.line(thin(s,400).map(q=>[q[0],q[1]]),TCOL[r.type]||'#6FB6F5',4)});
+    r.segs.forEach(s=>{if(s.length>1)routeDraw(trkMap,thin(s,400).map(q=>[q[0],q[1]]),TCOL[r.type]||'#6FB6F5',4,false,recs.length<6)});
     const f=r.segs.flat()[0];if(!f)return;const d=new Date(r.start);
     trkMap.pin(f[0],f[1],`<div class="tstart" style="--tc:${TCOL[r.type]||'#6FB6F5'}">${rtName(r)} ${fmtKm(r.dist)}km<small>${d.getMonth()+1}/${d.getDate()}</small></div>`,{size:[96,34],anchor:[10,34],z:600,title:`${rtName(r)} ${fmtKm(r.dist)}km`,onClick:()=>openTrack(r.id)});
   });
@@ -5163,7 +5167,7 @@ function renderTripPane(){widgetSync();
   if(t){try{if(!t.planId)planLink(t);planSync(t)}catch(e){}}
   const tdp=t?planToday(t):null;
   $('#tripPane').innerHTML=autoChips()+homeNote()+(t?`<div class="trip-live"><div class="tl-top"><span class="tl-tag">여행 중 · Day ${dayNo(t,Date.now())}</span><button class="btn small" data-tact="open" data-id="${esc(t.id)}">열기</button></div>
-      <div class="tl-g"><div><b class="tl-title">${esc(t.title)}</b><span class="hint">장소 ${tripStats(t).spots}곳 모음${tdp&&tdp.L.length?` · 📋 오늘 ${tdp.ok}/${tdp.L.length}`:''}${(t.trail||[]).length>1?` · 다닌 길 ${fmtD((t.trail||[]).reduce((s,q,i,a)=>i&&a[i][2]-a[i-1][2]<3*3600000?s+dist({lat:a[i-1][0],lng:a[i-1][1]},{lat:q[0],lng:q[1]}):s,0))}`:''}${t.cand&&!t.cand.done&&t.cand.last-t.cand.at>=5*60000?` · 지금 한곳에 ${Math.round((t.cand.last-t.cand.at)/60000)}분째 (20분 넘으면 담음)`:''}</span></div>${rtSwitch(t)}</div>
+      <div class="tl-g"><div><b class="tl-title">${esc(t.title)}</b><span class="hint">장소 ${tripStats(t).spots}곳 모음${tdp&&tdp.L.length?` · 📋 오늘 ${tdp.ok}/${tdp.L.length}`:''}${(t.trail||[]).length>1?` · 다닌 길 ${fmtD((t.trail||[]).reduce((s,q,i,a)=>i&&a[i][2]-a[i-1][2]<3*3600000?s+dist({lat:a[i-1][0],lng:a[i-1][1]},{lat:q[0],lng:q[1]}):s,0))}`:''}${t.cand&&!t.cand.done&&t.cand.last-t.cand.at>=5*60000?` · 지금 한곳에 ${Math.round((t.cand.last-t.cand.at)/60000)}분째 (20분 넘으면 담음)`:''}</span></div>${rtView(t)}${rtSwitch(t)}</div>
       <div class="btns one"><button class="btn soft" data-tact="epnew" data-id="${esc(t.id)}">에피소드 쓰기</button><button class="btn" data-tact="here" data-id="${esc(t.id)}">지금 여기 담기</button><button class="btn" data-tact="tend" data-id="${esc(t.id)}">여행 마치기</button></div></div>`
     :`<p class="hint" style="margin:0 0 10px">여행 중에 들른 숙소·관광지·식당을 자동으로 모읍니다.</p>
       <div class="btns trip-btns"><button class="btn primary" data-tact="tstart">직접 여행 시작</button><button class="btn" data-tact="tpast">지난 여행 추가</button>${S.trips.length?'<button class="btn" data-tact="allmap">🗺 전체 지도</button>':''}</div>`)
@@ -5290,7 +5294,7 @@ async function drawTripMap(t,items,tok){
     if(!run)run={f,p:[[a[0],a[1]]]};run.p.push([b[0],b[1]])}
    flush()}
   const runs=routeRuns(t,rtAll.filter(q=>!inRec(q[2])));
-  runs.forEach(u=>{const c=RTC[u.m]||RTC.walk;if(u.p.length>1)trkMap.line(thin(u.p.map(q=>[q[0],q[1]]),500),c[0],c[1],c[2])});
+  runs.forEach(u=>{const c=RTC[u.m]||RTC.walk;if(u.p.length>1)routeDraw(trkMap,thin(u.p.map(q=>[q[0],q[1]]),500),c[0],c[1],c[2])});
   rtAll.forEach(q=>pts.push([q[0],q[1]]));
   // 비행 구간: 멀리 떨어진 공항끼리 곡선 (여행 전체를 볼 때)
   if(!tripDay){const ap=t.stops.filter(s=>s.kind==='air').sort((a,b)=>a.at-b.at);
@@ -5300,7 +5304,7 @@ async function drawTripMap(t,items,tok){
   TM.rt=rtAll;TM.runs=routeRuns(t,rtAll);if(rtAll.length>2)subwayCheck(t,rtAll);
   tmSummary(t,trAll,trks,items);
   if(trAll.length>2)subwayCheck(t,trAll);
-  trks.forEach(r=>r.segs.forEach(s=>{if(s.length>1)trkMap.line(thin(s,300).map(q=>[q[0],q[1]]),TCOL[r.type]||'#6FB6F5',4.5)}));
+  trks.forEach(r=>r.segs.forEach(s=>{if(s.length>1)routeDraw(trkMap,thin(s,300).map(q=>[q[0],q[1]]),TCOL[r.type]||'#6FB6F5',4.5)}));
   // 출발·끝 (하루를 골랐을 때)
   if(tripDay&&trAll.length>1){const a=trAll[0],b=trAll[trAll.length-1];
     trkMap.pin(a[0],a[1],'<div class="tm-se s">출발</div>',{size:[34,18],anchor:[17,9],z:350});
@@ -5454,7 +5458,26 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-tmph]');if
 const RT={}, RTD={};   // 여행별 동선 점 [lat,lng,at,차량?] (폰 저장소 TDB 'route:여행id'), 저장 대기
 const VEH={car:['🚗','차량'],bus:['🚌','버스'],taxi:['🚕','택시'],train:['🚆','기차']};
 const MODE={walk:['🚶','걷기'],car:['🚗','차량'],bus:['🚌','버스'],taxi:['🚕','택시'],train:['🚆','기차'],sub:['🚇','지하철']};
-const RTC={walk:['#6FB6F5',4,false],car:['#8E9AAB',3.5,true],bus:['#F2A33A',4,false],taxi:['#E8D44D',3.5,true],train:['#B0805A',4,false],sub:['#B48CF0',3.5,true]};
+const RTC={walk:['#E6337A',5,false],car:['#6B7280',4,true],bus:['#F57C00',5,false],taxi:['#E0A800',4,true],train:['#8D5A3B',5,false],sub:['#7B2CFF',4,true]};
+// 동선·기록 선: 흰 테두리 + 색 선 + 가는 방향 화살표 (어떤 지도 위에서도 잘 보이게)
+function routeDraw(mp,pts,col,w=5,dash=false,arrows=true){
+  if(!mp||!pts||pts.length<2)return null;const out=[];
+  out.push(mp.line(pts,'#ffffff',w+4,false));out.push(mp.line(pts,col,w,dash));
+  if(arrows){
+    const D=[0];for(let i=1;i<pts.length;i++)D.push(D[i-1]+dist({lat:pts[i-1][0],lng:pts[i-1][1]},{lat:pts[i][0],lng:pts[i][1]}));
+    const tot=D[D.length-1];if(tot>=60){
+      const step=Math.max(tot/12,Math.min(400,tot/3));
+      for(let d=step/2,j=1;d<tot;d+=step){while(j<pts.length-1&&D[j]<d)j++;const a=pts[j-1],b=pts[j],f=(d-D[j-1])/((D[j]-D[j-1])||1);
+        const lat=a[0]+(b[0]-a[0])*f,lng=a[1]+(b[1]-a[1])*f,ang=Math.atan2(-(b[0]-a[0]),(b[1]-a[1])*Math.cos(lat*Math.PI/180))*180/Math.PI;
+        try{out.push(mp.pin(lat,lng,`<div class="r-arw" style="transform:rotate(${ang.toFixed(0)}deg)"><svg viewBox="0 0 12 12" width="15" height="15"><path d="M2 1.5 L11 6 L2 10.5 L4.5 6Z" fill="#fff" stroke="${col}" stroke-width="1" stroke-linejoin="round"/></svg></div>`,{size:[15,15],anchor:[7,7],z:420}))}catch(e){}}
+    }
+  }
+  return {remove(){out.forEach(o=>{try{o&&o.remove()}catch(e){}})}};
+}
+function routeSE(mp,a,b){
+  if(!mp)return;if(a)mp.pin(a[0],a[1],'<div class="r-se s">S</div>',{size:[20,20],anchor:[10,10],z:460,title:'출발'});
+  if(b)mp.pin(b[0],b[1],'<div class="r-se e">E</div>',{size:[20,20],anchor:[10,10],z:460,title:'끝'});
+}
 async function routeLoad(t){if(RT[t.id])return RT[t.id];let a=null;try{a=await TDB.get('route:'+t.id)}catch(e){}RT[t.id]=Array.isArray(a)?a:[];return RT[t.id]}
 function routeAdd(t,o){const a=RT[t.id]||(RT[t.id]=[]);const L=a[a.length-1];if(L&&o.t<=L[2])return;a.push([+o.a.toFixed(6),+o.o.toFixed(6),o.t,o.v?1:0]);RTD[t.id]=1;t.rtd=t.rtd||{};t.rtd[dayNo(t,o.t)]=1}
 function routeSave(t){if(!RTD[t.id]||!RT[t.id])return;RTD[t.id]=0;
@@ -5515,6 +5538,8 @@ function routeCtlHTML(t){
   return `<div class="rt-ctl2"><span>🛤 <b>동선 기록</b> <small>${t.routeOn?(t.routeFine?'정밀':'보통')+' · 숙소 오면 자동 끔':'선택 · 켜면 다닌 길을 촘촘히'}</small></span>${rtSwitch(t)}</div>`;
 }
 // 동선 기록 스위치: 꺼짐 → 보통·정밀 고르기 / 켜짐 → 끌지 묻기
+function rtView(t){const n=routeDays(t).length;if(!n)return '';
+  return `<button class="rt-vw" data-tact="rtlist" data-id="${esc(t.id)}" aria-label="동선 ${n}개 보기"><svg viewBox="0 0 34 22" width="34" height="22"><polyline points="2,19 9,13 15,12 21,7 27,6 32,3" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="2,19 9,13 15,12 21,7 27,6 32,3" fill="none" stroke="#E6337A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>동선 ${n}</span></button>`}
 function rtSwitch(t){
   const L=(t.rtSes||[]).slice(-1)[0],since=t.routeOn&&L&&!L[1]?hm(L[0]):'';
   return `<button class="rt-sw${t.routeOn?' on':''}" data-rtsw="${esc(t.id)}" aria-label="동선 기록 ${t.routeOn?'끄기':'켜기'}"><b>🛤 ${t.routeOn?(since?since+'~':'기록 중'):'동선 기록'}</b><i class="sw"></i></button>`;
@@ -5870,8 +5895,9 @@ async function openRouteDay(t,k){
   setTimeout(()=>{if(!RD||RD.t!==t||RD.d!==k||!$('#trkMap'))return;
     trkMap=makeAnyMap($('#trkMap'),{lat:x.pts[0]?x.pts[0][0]:37.5,lng:x.pts[0]?x.pts[0][1]:127,z:14});trkMap.base(baseKey());
     const pts=x.pts.map(q=>[q[0],q[1]]).concat(stops.map(s=>[s.lat,s.lng]));
-    x.runs.forEach(u=>{const c=RTC[u.m]||RTC.walk;if(u.p.length>1)trkMap.line(thin(u.p.map(q=>[q[0],q[1]]),500),c[0],c[1],c[2])});
-    x.tkr.forEach(r=>r.segs.forEach(sg=>{if(sg.length>1){trkMap.line(thin(sg,300).map(q=>[q[0],q[1]]),TCOL[r.type]||'#6FB6F5',4.5);sg.forEach(q=>pts.push([q[0],q[1]]))}}));
+    x.runs.forEach(u=>{const c=RTC[u.m]||RTC.walk;if(u.p.length>1)routeDraw(trkMap,thin(u.p.map(q=>[q[0],q[1]]),500),c[0],c[1],c[2])});
+    x.tkr.forEach(r=>r.segs.forEach(sg=>{if(sg.length>1){routeDraw(trkMap,thin(sg,300).map(q=>[q[0],q[1]]),TCOL[r.type]||'#6FB6F5',4.5);sg.forEach(q=>pts.push([q[0],q[1]]))}}));
+    {const seq=[...x.runs.flatMap(u=>u.p.map(q=>[q[0],q[1],q[2]||u.a])),...x.tkr.flatMap(r=>r.segs.flat().map(q=>[q[0],q[1],r.start+(q[2]||0)*1000]))].sort((a,b)=>a[2]-b[2]);if(seq.length>1)routeSE(trkMap,seq[0],seq[seq.length-1])}
     let n=0;stops.forEach(s=>trkMap.pin(s.lat,s.lng,`<div class="tpin">${(KIND[s.kind]||KIND.etc)[0]}<i>${++n}</i></div>`,{size:[28,28],anchor:[14,14],z:500,title:s.name}));
     TM={t,tr:[],trks:x.tkr,rt:x.pts,runs:x.runs,pts};trkMap.onTap((a,b)=>tmTap(a,b));
     if(pts.length>1)trkMap.fit(pts,17,30);
