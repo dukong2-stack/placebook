@@ -809,11 +809,26 @@ button.ti-b{cursor:pointer}
 .pl-mini{margin-left:auto;font:inherit;font-size:11.5px;border-radius:8px;padding:3px 9px;border:1px solid var(--line);background:var(--paper);color:var(--ink);white-space:nowrap;cursor:pointer;flex:none}.pl-mini.p{background:var(--pine);border-color:var(--pine);color:var(--on-pine)}
 .pl-jump{display:flex;gap:5px;overflow-x:auto;margin:0 0 6px;padding-bottom:2px;scrollbar-width:none}.pl-jump button{flex:none;font:inherit;font-size:11.5px;border-radius:14px;padding:3px 9px;border:0;background:var(--card);color:var(--ink);cursor:pointer}
 .pl-band{font-size:10.5px;font-weight:700;border-radius:6px;padding:1px 6px;background:color-mix(in srgb,#9B7BE6 22%,var(--card));color:color-mix(in srgb,#9B7BE6 70%,var(--ink));max-width:48%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pl-dbtn{font:inherit;font-size:10.5px;border:1px solid var(--line);color:var(--pine);background:none;border-radius:7px;padding:1px 7px;cursor:pointer;flex:none}
+.pl-dbtn{font:inherit;font-size:12px;font-weight:800;border:0;color:#2a1f00;background:#FFC83D;border-radius:8px;padding:4px 10px;cursor:pointer;flex:none;white-space:nowrap}
+.pl-pl{cursor:pointer}.pl-pl.sel{outline:2px solid #FFC83D;border-radius:8px}
+.pl-tm{font-size:11px;font-weight:800;color:#C98A00;margin-right:5px}:root:not([data-theme="light"]) .pl-tm{color:#FFC83D}
+.pl-memo{display:block;font-weight:400;font-size:11px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-km{font-size:10.5px;color:var(--muted);font-weight:400;margin-left:6px}
+.pl-dmap{font:inherit;font-size:10.5px;border:1px solid var(--line);background:none;color:var(--ink);border-radius:7px;padding:1px 6px;margin-left:6px;cursor:pointer}.pl-dmap.on{background:var(--pine);color:var(--on-pine);border-color:var(--pine)}
+.pl-day h4 .ttl{cursor:pointer}.pl-day.fold>.pl-pl,.pl-day.fold>.pl-empty,.pl-day.fold>.pl-pop,.pl-day.fold>div:not(.pl-guide){display:none}
+.pl-day.today{border-color:#FFC83D}
+.pl-day h4{flex-wrap:wrap;gap:4px;align-items:center}.pl-day h4>span:first-child{flex:1 1 auto;min-width:0}.pl-day h4 .pl-band{max-width:100%}
+.pl-top .sh-title{min-width:0;font-size:18px}.pl-top .pl-ddm{white-space:nowrap}
+.pl-jump button.on{background:#FFC83D;color:#2a1f00;font-weight:800}
+.pl-tmrow{display:flex;gap:6px;margin-top:8px}.pl-tmrow input{min-width:0}.pl-tmrow input[type=time]{flex:0 0 108px}.pl-tmrow input:not([type]){flex:1}
+.pl-maprow{display:flex;justify-content:flex-end;margin:6px 0 8px}
+.pl-sort{font:inherit;font-size:10.5px;border:1px solid var(--line);background:none;color:var(--muted);border-radius:7px;padding:1px 6px;margin-left:6px;cursor:pointer}
+.pl-rep{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 4px;margin-left:4px}
+.ph-mine{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin:6px 0 2px}
 .pl-ck{width:18px;height:18px;flex:none;accent-color:#3BA55C}
 .pl-guide{margin:12px 2px 4px;font-size:11.5px;line-height:1.65;color:var(--muted);background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:9px;padding:7px 9px}.pl-guide b{color:var(--ink)}
 .pl-tool{display:flex;gap:6px;margin:0 0 6px}.pl-tool button{flex:1;font:inherit;font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 4px;cursor:pointer}.pl-tool button.on{border-color:#3BA55C;color:#3BA55C;font-weight:800}
-.pl-pop{position:sticky;bottom:6px;z-index:8;background:var(--card);border:1px solid var(--pine);border-radius:16px;padding:10px;margin-top:10px;box-shadow:0 -6px 24px #0005}
+.pl-pop{position:relative;z-index:8;margin-bottom:8px;background:var(--card);border:1px solid var(--pine);border-radius:16px;padding:10px;margin-top:10px;box-shadow:0 -6px 24px #0005}
 .pl-pop h3{margin:0 0 7px;font-size:14px}.pl-dg{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.pl-dg button{font:inherit;font-size:11.5px;line-height:1.3;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:9px;padding:5px 0;cursor:pointer}.pl-dg button small{display:block;color:var(--muted);font-size:10.5px}
 .ph-lbl{font-size:12px;font-weight:800;color:#C98A00;margin:14px 0 6px}:root:not([data-theme="light"]) .ph-lbl{color:#FFC83D}
 .ph-row{display:flex;align-items:center;gap:9px;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 10px;margin-top:6px;font:inherit;cursor:pointer}.ph-row small{display:block;color:var(--muted);font-size:11.5px}.ph-row span{flex:1;min-width:0}.ph-row b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1239,7 +1254,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v206 (2026.12.24)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v208 (2026.12.24)</span></div>
               <button class="srow" data-blog="story"><span class="sic">📖</span><span class="st">사용법·여행 사례 (블로그)<small>dukong2.tistory.com</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="news"><span class="sic">🆕</span><span class="st">새 기능 소식<small>버전마다 바뀐 점</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="talk"><span class="sic">💬</span><span class="st">의견 보내기<small>블로그 방명록</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -5869,11 +5884,20 @@ function planNew(o={}){
   if(S.settings.plTplOnly)p.check=S.settings.plTplOnly.map(t=>({id:uid(),t,done:0}));
   plans().push(p);save();return p;
 }
+// 계획에서 찾은 곳을 내 장소에도 저장 (가 보고 싶어요)
+function planToMine(x,hotel){
+  if(!x||!isFinite(x.lat))return null;const ex=S.places.find(p=>normN(p.name)===normN(x.name)&&dist(p,x)<200);if(ex)return ex;
+  const ci=(hotel?null:catOfKind(planKind(x)))||(S.cats.find(c=>c.id==='etc')||S.cats[S.cats.length-1]).id;
+  const p={...blank(),id:uid(),name:x.name,lat:+(+x.lat).toFixed(6),lng:+(+x.lng).toFixed(6),address:x.address||x.addr||'',region:inKorea(x)?'국내':'해외',status:'wish',cat:ci,sub:hotel?'숙소':'',createdAt:Date.now()};
+  S.places.push(p);save();return p;
+}
+const plMine=()=>S.settings.plMine!==false;
 const isHot=(p,r)=>!!(p&&r&&p.hotels.includes(r));
 function planAdd(p,x,day){
   if(!p||!x)return null;
-  const dup=p.places.find(q=>(x.gid&&q.gid===x.gid)||(normN(q.name)===normN(x.name||'')&&(!isFinite(q.lat)||!isFinite(x.lat)||dist(q,x)<200)));
-  if(dup){toast(`‘${dup.name}’은 이미 계획에 있어요.`);return dup}
+  const same=q=>(x.gid&&q.gid===x.gid)||(normN(q.name)===normN(x.name||'')&&(!isFinite(q.lat)||!isFinite(x.lat)||dist(q,x)<200));
+  const dup=p.places.find(q=>same(q)&&((q.day||0)===(day||0)||!day));
+  if(dup){toast(`‘${dup.name}’은 이미 ${dup.day?'Day '+dup.day:'날짜 미정'}에 있어요.`);return dup}
   const q={id:uid(),name:x.name||x.address||'장소',lat:isFinite(x.lat)?+(+x.lat).toFixed(6):null,lng:isFinite(x.lng)?+(+x.lng).toFixed(6):null,kind:planKind(x),addr:x.address||x.addr||'',gid:x.gid||x.id||null,day:day||0,done:0};
   if(q.kind==='hotel'&&isFinite(q.lat))return planAddHotel(p,x);   // 호텔은 어디서 담아도 숙소로
   p.places.push(q);planAuto(p);save();return q;
@@ -5883,6 +5907,10 @@ const plNights=p=>Math.max(0,planDays(p)-1);
 function hNights(p,h){const N=plNights(p);if(!N)return[];if(!Array.isArray(h.nn))return Array.from({length:N},(_,i)=>i+1);return h.nn.filter(x=>x>=1&&x<=N)}
 function hotelOn(p,d){for(let i=p.hotels.length-1;i>=0;i--)if(hNights(p,p.hotels[i]).includes(d))return p.hotels[i];return null}
 const plDate=(p,d)=>pn(dnum(p.start)+d-1);
+function plDayKm(p,d){const L=p.places.filter(q=>q.day===d&&isFinite(q.lat));if(!L.length)return null;const h=hotelOn(p,d-1)||hotelOn(p,d);
+  const pts=[...(h&&isFinite(h.lat)?[h]:[]),...L,...(hotelOn(p,d)&&isFinite(hotelOn(p,d).lat)?[hotelOn(p,d)]:[])];let m=0;for(let i=1;i<pts.length;i++)m+=dist(pts[i-1],pts[i]);m*=1.3;   // 직선거리 × 1.3 ≈ 실제 길
+  if(m<200)return null;const km=m/1000;return km<=6?`${km.toFixed(1)}km · 걸어서 ${Math.round(km/4.5*60)}분`:`${km.toFixed(1)}km · 대중교통 권장`}
+function plToday(p){if(!p.start)return 0;const d=dnum(Date.now())-dnum(p.start)+1;return d>=1&&d<=planDays(p)?d:0}
 const mdS=x=>`${x.getMonth()+1}.${x.getDate()}`;
 function hRange(p,h){const L=hNights(p,h).sort((a,b)=>a-b);if(!p.start)return '여행 날짜를 정하면 묵는 날을 고를 수 있어요';if(!L.length)return '묵는 날 없음';
   const a=plDate(p,L[0]),b=plDate(p,L[L.length-1]+1);return `${mdS(a)}–${a.getMonth()===b.getMonth()?b.getDate():mdS(b)} · ${L.length}박`}
@@ -5899,7 +5927,8 @@ function planAddHotel(p,x,arr,quiet){
 // 다녀온 것 맞추기: 계획 장소 근처(80m)나 같은 이름으로 담긴 곳이 있으면 ✓
 function planSync(t){
   const p=planOf(t);if(!p)return;let ch=0;
-  p.places.forEach(q=>{if(q.done)return;const s0=(t.stops||[]).find(s=>(isFinite(q.lat)&&dist(s,q)<=80)||normN(s.name)===normN(q.name));
+  p.places.forEach(q=>{if(q.done)return;const twin=q.day&&p.start&&p.places.some(o=>o!==q&&normN(o.name)===normN(q.name));
+    const s0=(t.stops||[]).find(s=>((isFinite(q.lat)&&dist(s,q)<=80)||normN(s.name)===normN(q.name))&&(!twin||dnum(s.at)-dnum(p.start)+1===q.day)&&!p.places.some(o=>o!==q&&o.stopId===s.id));
     if(s0){q.done=s0.at;q.stopId=s0.id;ch=1}});
   if(ch)save();
 }
@@ -5975,7 +6004,8 @@ const fmtRange=p=>{const a=pn(dnum(p.start)),b=p.end?pn(dnum(p.end)):null,w=['�
 /* ---- 계획 화면 ---- */
 let PLV={id:null,tab:'day'};
 function openPlan(id,tab){
-  const p=planById(id);if(!p)return;const pv=PLV;PLV={id,tab:tab||(pv.id===id?pv.tab:'day'),multi:pv.id===id&&pv.multi,sel:pv.id===id?(pv.sel||[]):[],undo:pv.id===id?pv.undo:null};
+  const p=planById(id);if(!p)return;const pv=PLV,same=pv.id===id;PLV={id,tab:tab||(same?pv.tab:'day'),multi:same&&pv.multi,sel:same?(pv.sel||[]):[],undo:same?pv.undo:null,mapDay:same?(pv.mapDay||0):0,open:same?pv.open:null,first:!same};
+  {const td=plToday(p);if(!PLV.open){PLV.open=td?[0,td]:null;if(td&&!PLV.mapDay)PLV.mapDay=td}}
   const ck=p.check.length,cd=p.check.filter(c=>c.done).length;
   const tabs=`<div class="pl-tabs">${[['day','📅 일정'],['prep',`✅ 준비 ${cd}/${ck}`],['book','🧾 예약']].map(([k,n])=>`<button class="${PLV.tab===k?'on':''}" data-pl="tab" data-v="${k}" data-id="${id}">${n}</button>`).join('')}</div>`;
   const hotelBar=()=>`<div class="pl-hb"><div class="r">🏨 <b>숙소</b><small>· 밤마다 이 숙소로 고정돼요</small><button class="pl-mini p" data-pl="hotel" data-id="${id}">＋ 숙소</button></div>
@@ -5983,16 +6013,18 @@ function openPlan(id,tab){
   let body='';
   if(PLV.tab==='day'){
     const n=planDays(p),days=[];for(let d=1;d<=n;d++)days.push(d);const multi=PLV.multi;
-    const row=q=>`<div class="pl-pl" data-pid="${q.id}">${multi?`<label data-pl="msel" data-q="${q.id}" style="display:flex"><input type="checkbox" class="pl-ck"${(PLV.sel||[]).includes(q.id)?' checked':''}></label>`:`<span class="pl-h" data-plh="${q.id}">≡</span>`}<span class="pl-ic">${q.done?'✓':(KIND[q.kind]||KIND.etc)[0]}</span><b${q.done?' class="dn"':''}>${esc(q.name)}</b>${multi?'':`<button class="pl-dbtn" data-pl="dpick" data-q="${q.id}">Day</button><button class="xbtn pl-x" data-pl="pdel" data-id="${id}" data-q="${q.id}" aria-label="빼기">✕</button>`}</div>`;
+    const twin=q=>p.places.filter(o=>normN(o.name)===normN(q.name)).length>1;
+    const row=q=>`<div class="pl-pl${(PLV.sel||[]).includes(q.id)?' sel':''}" data-pid="${q.id}" data-pl="${multi?'msel':'dpick'}" data-q="${q.id}">${multi?`<input type="checkbox" class="pl-ck"${(PLV.sel||[]).includes(q.id)?' checked':''} tabindex="-1">`:''}<span class="pl-ic">${q.done?'✓':(KIND[q.kind]||KIND.etc)[0]}</span><b${q.done?' class="dn"':''}>${q.tm?`<span class="pl-tm">${esc(q.tm)}</span>`:''}${esc(q.name)}${twin(q)?'<span class="pl-rep">🔁</span>':''}${q.memo?`<span class="pl-memo">${esc(q.memo)}</span>`:''}</b>${multi?'':`<button class="pl-dbtn" data-pl="dpick" data-q="${q.id}">${q.day?'Day '+q.day:'Day ▾'}</button><button class="xbtn pl-x" data-pl="pdel" data-id="${id}" data-q="${q.id}" aria-label="빼기">✕</button>`}</div>`;
     const band=d=>{const h=hotelOn(p,d)||(d===n&&n>1?hotelOn(p,d-1):null);return h?`<span class="pl-band">🏨 ${esc(h.name)}${d===n&&!hotelOn(p,d)?' · 체크아웃':''}</span>`:''};
-    const sec=(d,lab,sub)=>{const L=p.places.filter(q=>(q.day||0)===d);return `<div class="pl-day" data-day="${d}" id="pld${d}"><h4><span>${lab}<small>${sub||''}</small></span>${d?band(d):''}</h4>${L.map(row).join('')||'<p class="pl-empty">장소의 Day 버튼으로 옮기기 · ≡ 끌어 놓기</p>'}${d===0?`<div class="pl-guide">① 담은 곳은 먼저 여기 <b>날짜 미정</b>에 모여요<br>② 장소의 <b>Day</b> 버튼(또는 ≡ 끌기)으로 날짜를 정해요<br>③ 날짜를 정하면 그날 동선이 그려지고 여행 중 ✓가 붙어요</div>`:''}</div>`};
+    const sec=(d,lab,sub)=>{const L=p.places.filter(q=>(q.day||0)===d);const fold=d&&PLV.open&&!PLV.open.includes(d),km=d?plDayKm(p,d):null;
+      return `<div class="pl-day${fold?' fold':''}${d&&d===plToday(p)?' today':''}" data-day="${d}" id="pld${d}"><h4><span><span class="ttl" data-plfold="${d}">${d&&PLV.open?(fold?'▸ ':'▾ '):''}${lab}${d===plToday(p)&&d?' · 오늘':''}<small>${sub||''}${fold&&L.length?` · ${L.length}곳`:''}</small></span>${km&&!fold?`<span class="pl-km">${km}</span>`:''}${d&&!fold&&L.some(q=>isFinite(q.lat))?`<button class="pl-dmap${PLV.mapDay===d?' on':''}" data-plmap="${d}">🗺</button>`:''}${d&&!fold&&L.filter(q=>isFinite(q.lat)).length>=3?`<button class="pl-sort" data-pl="dsort" data-id="${id}" data-v="${d}">↕ 동선 순</button>`:''}${d&&!fold&&L.filter(q=>q.tm).length>=2?`<button class="pl-sort" data-pl="tsort" data-id="${id}" data-v="${d}">🕘 시간 순</button>`:''}</span>${d?band(d):''}</h4>${L.map(row).join('')||`<p class="pl-empty">${d?'날짜 미정 장소의 노란 Day 버튼으로 옮겨 오세요':'모두 날짜를 정했어요 👍'}</p>`}${d===0?`<div class="pl-guide">① 담은 곳은 먼저 여기 <b>날짜 미정</b>에 모여요<br>② 장소나 노란 <b>Day ▾</b> 버튼을 누르면 바로 아래에서 날짜를 골라요<br>③ 날짜를 정하면 그날 동선이 그려지고 여행 중 ✓가 붙어요</div>`:''}</div>`};
     const und=p.places.filter(q=>!q.day).length;
     body=`${hotelBar()}<div class="tm-wrap"><div id="trkMap" class="trk-big trk-sheet" style="height:150px"></div></div>
-      ${n>=4?`<div class="pl-jump"><button data-pljump="0">미정 ${und}</button>${days.map(d=>`<button data-pljump="${d}">Day ${d}</button>`).join('')}</div>`:''}
+      <div class="pl-maprow"><button class="pl-mini p" data-pl="wish" data-id="${id}" style="margin-left:0">＋ 가고 싶은 곳 담기</button></div>
+      ${n>=2?`<div class="pl-jump"><button data-plmap="0"${!PLV.mapDay?' class="on"':''}>🗺 전체</button>${n>=4?`<button data-pljump="0">미정 ${und}</button>`:''}${days.map(d=>`<button data-pljump="${d}"${PLV.mapDay===d?' class="on"':''}>Day ${d}${d===plToday(p)?' · 오늘':''}</button>`).join('')}</div>`:''}
       ${n&&p.places.length>1?`<div class="pl-tool"><button data-pl="multi" data-id="${id}"${multi?' class="on"':''}>☑️ ${multi?'고르는 중 · 끝내기':'여러 곳 고르기'}</button>${PLV.undo?`<button data-pl="undo" data-id="${id}">↩ 나누기 되돌리기</button>`:`<button data-pl="auto" data-id="${id}">🪄 가까운 곳끼리 나누기</button>`}</div>`:''}
       <div class="pl-list" id="plList">${sec(0,'📥 날짜 미정',` · ${und}곳`)}${days.map(d=>{const dt=plDate(p,d);return sec(d,`Day ${d} · ${mdS(dt)} (${['일','월','화','수','목','금','토'][dt.getDay()]})`)}).join('')}</div>
-      <div class="btns"><button class="btn primary" data-pl="wish" data-id="${id}">＋ 가고 싶은 곳 담기</button><button class="btn" data-pl="mapadd" data-id="${id}">🗺 지도에서</button></div>
-      ${n?'':'<p class="hint">여행 날짜를 정하면 Day별로 나눌 수 있어요. 위쪽 ✏️ 고치기에서 정합니다.</p>'}<div id="plPopSlot"></div>`;
+      ${n?'':'<p class="hint">여행 날짜를 정하면 Day별로 나눌 수 있어요. 위쪽 ✏️ 고치기에서 정합니다.</p>'}`;
   }else if(PLV.tab==='prep'){
     body=`<div class="pl-ck">${p.check.map(c=>`<label class="pl-ci"><input type="checkbox" data-plck="${c.id}" data-id="${id}"${c.done?' checked':''}><span>${esc(c.t)}</span><button class="xbtn" data-pl="cdel" data-id="${id}" data-c="${c.id}" aria-label="빼기">✕</button></label>`).join('')}</div>
       <div class="bu-row"><input id="pl-cin" placeholder="준비물 더하기 (예: 간사이 라피트 왕복)" enterkeyhint="done"><button class="btn" data-pl="cadd" data-id="${id}">더하기</button></div>
@@ -6009,20 +6041,33 @@ function openPlan(id,tab){
     <p class="hint" style="margin-top:-6px">${p.start?fmtRange(p):'날짜 미정'}${p.tripId&&tripById(p.tripId)?' · 여행 기록과 연결됨':''}</p>${tabs}<div class="pl-body">${body}</div>
     <div class="btns end"><button class="btn" data-act="close">닫기</button></div>`);
   document.querySelector('.sheet').classList.add('tall');
-  if(PLV.tab==='day'){setTimeout(()=>planMapDraw(p),330);if((PLV.sel||[]).length)planPop()}
+  if(PLV.tab==='day'){setTimeout(()=>planMapDraw(p),330);if((PLV.sel||[]).length)planPop();
+    if(PLV.first&&plToday(p))setTimeout(()=>{const el=document.getElementById('pld'+plToday(p));if(el)el.scrollIntoView({block:'start'})},380)}
 }
-document.addEventListener('click',e=>{const j=e.target.closest('[data-pljump]');if(!j)return;e.preventDefault();const el=document.getElementById('pld'+j.dataset.pljump);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
+document.addEventListener('click',e=>{
+  const mp=e.target.closest('[data-plmap]');if(mp){e.preventDefault();e.stopPropagation();const d=+mp.dataset.plmap;PLV.mapDay=PLV.mapDay===d?0:d;const p=planById(PLV.id);if(p){document.querySelectorAll('[data-plmap]').forEach(b=>b.classList.toggle('on',+b.dataset.plmap===PLV.mapDay&&(b.classList.contains('pl-dmap')||true)));document.querySelectorAll('.pl-jump [data-pljump]').forEach(b=>b.classList.toggle('on',PLV.mapDay>0&&+b.dataset.pljump===PLV.mapDay));planMapDraw(p);const m=$('#trkMap');if(m&&d)m.scrollIntoView({behavior:'smooth',block:'nearest'})}return}
+  const f=e.target.closest('[data-plfold]');if(f&&PLV.open){e.preventDefault();e.stopPropagation();const d=+f.dataset.plfold;if(!d)return;PLV.open=PLV.open.includes(d)?PLV.open.filter(x=>x!==d):[...PLV.open,d];openPlan(PLV.id,'day');return}
+  const j=e.target.closest('[data-pljump]');if(!j)return;e.preventDefault();const d=+j.dataset.pljump;
+  if(d){PLV.mapDay=d;if(PLV.open&&!PLV.open.includes(d))PLV.open=[...PLV.open,d];openPlan(PLV.id,'day')}
+  setTimeout(()=>{const el=document.getElementById('pld'+d);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})},d?380:0)});
 // Day 고르기 칸 (한 곳 또는 여러 곳)
 function planPop(){
-  const p=planById(PLV.id),slot=$('#plPopSlot');if(!p||!slot)return;const sel=PLV.sel||[];
-  if(!sel.length){slot.innerHTML='';return}
-  const n=planDays(p),L=p.places.filter(q=>sel.includes(q.id)),c=L.find(q=>isFinite(q.lat));
+  const p=planById(PLV.id);if(!p)return;const sel=PLV.sel||[];
+  document.querySelectorAll('.pl-pop').forEach(x=>x.remove());document.querySelectorAll('.pl-pl.sel').forEach(x=>x.classList.toggle('sel',sel.includes(x.dataset.pid)));
+  if(!sel.length)return;
+  // 한 곳이면 그 장소 바로 아래, 여러 곳이면 마지막으로 고른 장소 아래
+  const anchor=document.querySelector(`.pl-pl[data-pid="${sel[sel.length-1]}"]`);if(!anchor)return;
+  const slot=document.createElement('div');anchor.after(slot);
+  const n=planDays(p),L=p.places.filter(q=>sel.includes(q.id)),c=L.find(q=>isFinite(q.lat));if(!L.length)return;
   const near=d=>{const h=hotelOn(p,d)||(d>1?hotelOn(p,d-1):null);if(!c||!h||!isFinite(h.lat)||p.hotels.length<2)return false;const best=p.hotels.filter(x=>isFinite(x.lat)).sort((a,b)=>dist(a,c)-dist(b,c))[0];return best===h};
   const ds=[0];for(let d=1;d<=n;d++)ds.push(d);
   slot.innerHTML=`<div class="pl-pop"><h3>${L.length===1?`‘${esc(L[0].name)}’ 어느 날로?`:`${L.length}곳을 어느 날로?`}${p.hotels.length>1&&c?' <small style="color:var(--muted);font-weight:400">· 가까운 숙소인 날 ⭐</small>':''}</h3>
     <div class="pl-dg">${ds.map(d=>{if(!d)return '<button data-pl="dset" data-v="0">날짜 미정</button>';const dt=plDate(p,d);return `<button data-pl="dset" data-v="${d}">${near(d)?'⭐':''}Day ${d}<small>${mdS(dt)}</small></button>`}).join('')}</div>
-    <div class="btns end" style="margin-top:8px"><button class="btn small" data-pl="dpx">취소</button></div></div>`;
-  if(PLV.one)slot.scrollIntoView({behavior:'smooth',block:'end'});
+    ${L.length===1?`<div class="pl-tmrow"><input type="time" id="pl-tm" value="${esc(L[0].tm||'')}" aria-label="시간"><input id="pl-memo" value="${esc(L[0].memo||'')}" placeholder="메모 (예: 10시 예약, 줄 섬)"><button class="btn small" data-pl="tmsave">저장</button></div>`:''}
+    ${L.length===1&&L[0].day?`<label class="ph-mine"><input type="checkbox" id="pl-twice"> 🔁 옮기지 않고 고른 날에 <b>한 번 더</b> 가기</label>`:''}
+    ${L.length===1&&!S.places.some(x=>normN(x.name)===normN(L[0].name))&&isFinite(L[0].lat)?`<div class="btns" style="margin-top:6px"><button class="btn small" data-pl="tomine" data-q="${L[0].id}">📍 내 장소에도 저장</button></div>`:''}
+    <div class="btns end" style="margin-top:6px"><button class="btn small" data-pl="dpx">닫기</button></div></div>`;
+  setTimeout(()=>{const r=slot.getBoundingClientRect(),sh=document.querySelector('.sheet');if(sh&&r.bottom>sh.getBoundingClientRect().bottom-10)slot.scrollIntoView({behavior:'smooth',block:'end'})},30);
 }
 // 🪄 날짜 미정을 가까운 곳끼리 Day에 나누기 (숙소가 있으면 그 숙소에 묵는 날로)
 function planAutoSplit(p){
@@ -6040,10 +6085,19 @@ function planAutoSplit(p){
 }
 // ---------- 숙소 넣기: 예약(캘린더) → 내 장소의 숙소 → 직접 찾기 → 묵는 날 ----------
 let PLH=null;
-function planCenter(p){const pts=[...p.places,...p.hotels].filter(x=>isFinite(x.lat));return pts}
+function planCenter(p){const t=p.tripId&&tripById(p.tripId);return [...p.places,...p.hotels,...(t?t.stops.filter(s=>!s.pending):[])].filter(x=>isFinite(x.lat))}
 function planTok(p){return (p.title||'').replace(/여행|계획|\d+\s*박|\d+\s*일|[0-9·,.()]/g,' ').split(/\s+/).filter(w=>w.length>=2)}
+const CITY_EN={'뉴욕':'new york','오사카':'osaka','도쿄':'tokyo','교토':'kyoto','후쿠오카':'fukuoka','삿포로':'sapporo','오키나와':'okinawa','나고야':'nagoya','파리':'paris','런던':'london','로마':'rome','바르셀로나':'barcelona','방콕':'bangkok','다낭':'da nang','나트랑':'nha trang','하노이':'hanoi','호치민':'ho chi minh','세부':'cebu','발리':'bali','싱가포르':'singapore','홍콩':'hong kong','타이베이':'taipei','상하이':'shanghai','베이징':'beijing','하와이':'hawaii','호놀룰루':'honolulu','괌':'guam','사이판':'saipan','로스앤젤레스':'los angeles','샌프란시스코':'san francisco','라스베이거스':'las vegas','시드니':'sydney','멜버른':'melbourne','프라하':'prague','빈':'vienna','뮌헨':'munich','취리히':'zurich','이스탄불':'istanbul','두바이':'dubai'};
 function inPlanArea(p,x){const pts=planCenter(p);if(pts.length)return isFinite(x.lat)&&pts.some(q=>dist(q,x)<60000);
-  const tk=planTok(p);if(!tk.length)return true;const hay=((x.address||'')+' '+(areaArr(x)||[]).join(' ')+' '+(x.name||'')).toLowerCase();return tk.some(w=>hay.includes(w.toLowerCase()))}
+  const tk=planTok(p);if(!tk.length)return true;const hay=((x.address||x.addr||'')+' '+(areaArr(x)||[]).join(' ')+' '+(x.name||'')).toLowerCase();return tk.some(w=>hay.includes(w.toLowerCase())||(CITY_EN[w]&&hay.includes(CITY_EN[w])))}
+function hotelSugs(p){
+  const out=[],add=(x,src)=>{if(!x||!isFinite(x.lat)||p.hotels.some(h=>isFinite(h.lat)&&dist(h,x)<150)||out.some(o=>dist(o,x)<150))return;out.push({name:x.name,lat:+x.lat,lng:+x.lng,address:x.address||x.addr||'',src})};
+  const t=p.tripId&&tripById(p.tripId);
+  if(t)t.stops.filter(s=>s.kind==='hotel'&&!s.pending).forEach(s=>add(s,'이번 여행 기록에서 묵은 곳'));
+  (S.trips||[]).forEach(tt=>{if(tt===t)return;(tt.stops||[]).filter(s=>s.kind==='hotel'&&!s.pending&&inPlanArea(p,s)).forEach(s=>add(s,'지난 여행에서 묵은 곳'))});
+  S.places.filter(x=>isFinite(x.lat)&&isHotelPlace(x)&&inPlanArea(p,x)).forEach(x=>add(x,'내 장소 · '+({visited:'가 봤어요',wish:'가 보고 싶어요',ref:'기타'}[x.status]||'')));
+  return out.slice(0,8);
+}
 const isHotelPlace=x=>{try{if(isLodge(x))return true}catch(e){}const c=cat(x.cat);return planKind({name:x.name,category:c&&c.name})==='hotel'};
 function planHotelOpen(id,o={}){PLH={id,from:o.from||0,back:o.back||''};PLS={id,res:[],hotel:true};drawHotel()}
 function drawHotel(){
@@ -6057,12 +6111,13 @@ function drawHotel(){
     document.querySelector('.sheet').classList.add('tall');return;
   }
   const cal=(p.calHotels||[]).filter(nm=>!p.hotels.some(h=>normN(h.name)===normN(nm)));
-  const mine=S.places.filter(x=>isFinite(x.lat)&&isHotelPlace(x)&&!p.hotels.some(h=>dist(h,x)<150)&&inPlanArea(p,x)).slice(0,8);
+  const mine=hotelSugs(p);PLH.sugs=mine;
   sheet(`<h2 class="sh-title">🏨 숙소 넣기</h2><p class="hint" style="margin-top:-6px">${esc(p.title)}${PLH.from?` · Day ${PLH.from} 밤부터`:''}</p>
+    ${mine.length?`<p class="ph-lbl">📍 추천 숙소${planTok(p)[0]?' · '+esc(planTok(p)[0]):''}</p>${mine.map((x,i)=>`<button class="ph-row" data-ph="mine" data-i="${i}">🏨<span><b>${esc(x.name)}</b><small>${esc(x.src)}${x.address?' · '+esc(x.address.slice(0,26)):''}</small></span><span class="pl-mini${i?'':' p'}" style="flex:none">고르기</span></button>`).join('')}`:''}
     ${cal.length?`<p class="ph-lbl">📧 예약 메일에서 찾은 숙소 <small style="color:var(--muted);font-weight:400">(구글 캘린더)</small></p>${cal.map((nm,i)=>`<button class="ph-row" data-ph="cal" data-i="${i}">🏨<span><b>${esc(nm)}</b><small>눌러서 위치 찾기</small></span><span class="pl-mini p" style="flex:none">고르기</span></button>`).join('')}`:''}
-    ${mine.length?`<p class="ph-lbl">📍 내 장소의 숙소${planTok(p)[0]?' · '+esc(planTok(p)[0])+' 근처':''}</p>${mine.map(x=>`<button class="ph-row" data-ph="mine" data-id="${x.id}">🏨<span><b>${esc(x.name)}</b><small>${({visited:'가 봤어요',wish:'가 보고 싶어요',ref:'기타'}[x.status]||'')}${x.address?' · '+esc(x.address.slice(0,30)):''}</small></span><span class="pl-mini" style="flex:none">고르기</span></button>`).join('')}`:''}
     <p class="ph-lbl">🔍 ${cal.length||mine.length?'없으면 ':''}직접 찾기</p>
-    <div class="bu-row"><input id="pl-q" placeholder="호텔 이름 (예: Pod Times Square)" enterkeyhint="search"><button class="btn primary" data-pl="sq">찾기</button></div><div id="pl-res"></div>
+    <div class="bu-row"><input id="pl-q" placeholder="호텔 이름 (예: Pod Times Square)" enterkeyhint="search"><button class="btn primary" data-pl="sq">찾기</button></div>
+    <label class="ph-mine"><input type="checkbox" data-plmine${plMine()?' checked':''}> 찾아서 넣은 곳은 📍 내 장소에도 저장</label><div id="pl-res"></div>
     <p class="bu-lbl">아직 예약 전이면</p><div class="btns book-row"><button class="btn small" data-book="hotel" data-q="${esc(planTok(p).join(' '))}">🏨 숙소 찾아보기</button></div>
     <div class="btns end"><button class="btn" data-ph="close">← ${PLH.back==='rec'?'닫기':'계획으로'}</button></div>`);
   document.querySelector('.sheet').classList.add('tall');
@@ -6072,12 +6127,12 @@ document.addEventListener('click',e=>{
   const n=e.target.closest('[data-phn]');if(n){e.preventDefault();const d=+n.dataset.phn;PLH.nn=(PLH.nn||[]).includes(d)?PLH.nn.filter(x=>x!==d):[...(PLH.nn||[]),d];drawHotel();return}
   const b=e.target.closest('[data-ph]');if(!b||!PLH)return;e.preventDefault();const p=planById(PLH.id);if(!p)return;const k=b.dataset.ph;
   if(k==='cal'){const nm=(p.calHotels||[]).filter(x=>!p.hotels.some(h=>normN(h.name)===normN(x)))[+b.dataset.i];const q=$('#pl-q');if(q){q.value=nm;planSearch()}}
-  else if(k==='mine'){const x=S.places.find(y=>y.id===b.dataset.id);if(x){PLH.pick={name:x.name,lat:x.lat,lng:x.lng,address:x.address};PLH.nn=hDefault(p,PLH.from);drawHotel()}}
+  else if(k==='mine'){const x=(PLH.sugs||[])[+b.dataset.i];if(x){PLH.pick={name:x.name,lat:x.lat,lng:x.lng,address:x.address};PLH.nn=hDefault(p,PLH.from);drawHotel()}}
   else if(k==='back'){PLH.pick=null;drawHotel()}
   else if(k==='close'){if(PLH.back==='rec'){closeSheet();renderTripPane()}else openPlan(p.id)}
   else if(k==='ok'){const N=plNights(p),arr=N?(PLH.nn||[]):null;
     if(N&&!arr.length)return toast('묵는 날을 하나 이상 골라 주세요.');
-    let h;if(PLH.edit){h=p.hotels.find(x=>x.id===PLH.edit);if(h){hAssign(p,h,arr);save();toast(`🏨 ${h.name} · ${hRange(p,h)}`)}}else h=planAddHotel(p,PLH.pick,arr);
+    let h;if(PLH.edit){h=p.hotels.find(x=>x.id===PLH.edit);if(h){hAssign(p,h,arr);save();toast(`🏨 ${h.name} · ${hRange(p,h)}`)}}else{h=planAddHotel(p,PLH.pick,arr);if(PLH.fromSearch&&plMine())planToMine(PLH.pick,true)}
     const back=PLH.back;PLH=null;try{buRender()}catch(er){}
     if(back==='rec'){closeSheet();renderTripPane()}else openPlan(p.id)}
 });
@@ -6099,12 +6154,14 @@ function planWishOpen(id){
     <p class="bu-lbl">담을 날</p><div class="chips bu-wrap">${ds.map(d=>`<button class="chip" data-pwd="${d}"${d===PLW.day?' aria-pressed="true"':''}>${d?'Day '+d:'날짜 미정'}</button>`).join('')}</div>
     ${W.length||ref.length?`<div class="btns"><button class="btn primary" data-pwgo>${PLW.sel.length?`고른 ${PLW.sel.length}곳 담기`:'위에서 골라 주세요'}</button></div>`:''}
     <p class="ph-lbl">🔍 ${W.length?'없으면 ':''}직접 찾기</p>
-    <div class="bu-row"><input id="pl-q" placeholder="장소 이름 (예: 후시미 이나리, 이치란 도톤보리)" enterkeyhint="search"><button class="btn primary" data-pl="sq">찾기</button></div><div id="pl-res"></div>
+    <div class="bu-row"><input id="pl-q" placeholder="장소 이름 (예: 후시미 이나리, 이치란 도톤보리)" enterkeyhint="search"><button class="btn primary" data-pl="sq">찾기</button></div>
+    <label class="ph-mine"><input type="checkbox" data-plmine${plMine()?' checked':''}> 찾아서 담은 곳은 📍 내 장소(가 보고 싶어요)에도 저장</label><div id="pl-res"></div>
     <div class="btns"><button class="btn small" data-pl="mapadd" data-id="${id}">🗺 지도에서 찾기</button><button class="btn small" data-book="tour" data-q="${esc(planTok(p).join(' '))}">🎟️ 투어·입장권</button></div>
     <div class="btns end"><button class="btn" data-pl="open" data-id="${id}">← 계획으로</button></div>`);
   document.querySelector('.sheet').classList.add('tall');
   const q=$('#pl-q');q.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();planSearch()}});
 }
+document.addEventListener('change',e=>{const m=e.target.closest('[data-plmine]');if(m){S.settings.plMine=m.checked;save()}});
 document.addEventListener('change',e=>{const c=e.target.closest('[data-pw]');if(!c||!PLW)return;const id=c.dataset.pw;PLW.sel=c.checked?[...PLW.sel,id]:PLW.sel.filter(x=>x!==id);const b=document.querySelector('[data-pwgo]');if(b)b.textContent=PLW.sel.length?`고른 ${PLW.sel.length}곳 담기`:'위에서 골라 주세요'});
 document.addEventListener('click',e=>{
   const d=e.target.closest('[data-pwd]');if(d&&PLW){e.preventDefault();PLW.day=+d.dataset.pwd;document.querySelectorAll('[data-pwd]').forEach(b=>b.setAttribute('aria-pressed',b===d?'true':'false'));return}
@@ -6116,7 +6173,7 @@ document.addEventListener('click',e=>{
 function planSheetText(p){
   const n=planDays(p),L=[`📄 ${p.title}`,p.start?fmtRange(p):'날짜 미정'];
   p.flights.forEach(f=>L.push(`✈️ ${f.no||'항공편'}${f.at?' '+new Date(f.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}`));
-  for(let d=1;d<=n;d++){const dt=plDate(p,d),h=hotelOn(p,d);L.push('',`[Day ${d} · ${mdS(dt)} (${['일','월','화','수','목','금','토'][dt.getDay()]})]${h?' 🏨 '+h.name:''}`);p.places.filter(q=>q.day===d).forEach(q=>L.push(`- ${q.name}`))}
+  for(let d=1;d<=n;d++){const dt=plDate(p,d),h=hotelOn(p,d);L.push('',`[Day ${d} · ${mdS(dt)} (${['일','월','화','수','목','금','토'][dt.getDay()]})]${h?' 🏨 '+h.name:''}`);p.places.filter(q=>q.day===d).forEach(q=>L.push(`- ${q.tm?q.tm+' ':''}${q.name}${q.memo?' ('+q.memo+')':''}`))}
   const u=p.places.filter(q=>!q.day);if(u.length){L.push('','[날짜 미정]');u.forEach(q=>L.push(`- ${q.name}`))}
   if(!n&&p.hotels.length)L.push('','🏨 '+p.hotels.map(h=>h.name).join(', '));
   L.push('','— 마이트립로그로 만든 여행 일정표');return L.join('\n');
@@ -6124,9 +6181,9 @@ function planSheetText(p){
 function planSheetView(id){
   const p=planById(id);if(!p)return;const n=planDays(p);
   const dayHTML=d=>{const dt=plDate(p,d),h=hotelOn(p,d)||(d===n&&n>1?hotelOn(p,d-1):null),L=p.places.filter(q=>q.day===d);
-    return `<div class="sv-d"><h4>Day ${d} · ${mdS(dt)} (${['일','월','화','수','목','금','토'][dt.getDay()]})${h?`<span class="pl-band">🏨 ${esc(h.name)}${d===n&&!hotelOn(p,d)?' · 체크아웃':''}</span>`:''}</h4>${L.map(q=>`<p>${q.done?'✓':(KIND[q.kind]||KIND.etc)[0]} ${esc(q.name)}</p>`).join('')||'<p><small>아직 정한 곳이 없어요</small></p>'}</div>`};
+    return `<div class="sv-d"><h4>Day ${d} · ${mdS(dt)} (${['일','월','화','수','목','금','토'][dt.getDay()]})${h?`<span class="pl-band">🏨 ${esc(h.name)}${d===n&&!hotelOn(p,d)?' · 체크아웃':''}</span>`:''}</h4>${L.map(q=>`<p>${q.done?'✓':(KIND[q.kind]||KIND.etc)[0]} ${q.tm?`<b class="pl-tm">${esc(q.tm)}</b>`:''}${esc(q.name)}${q.memo?` <small>· ${esc(q.memo)}</small>`:''}</p>`).join('')||'<p><small>아직 정한 곳이 없어요</small></p>'}${plDayKm(p,d)?`<p><small>🚶 ${plDayKm(p,d)}</small></p>`:''}</div>`};
   const u=p.places.filter(q=>!q.day),ds=[];for(let d=1;d<=n;d++)ds.push(d);
-  sheet(`<div class="pl-top"><h2 class="sh-title">📄 ${esc(p.title)} 일정표</h2><button class="pl-sv" data-plshare="${id}">공유</button></div>
+  sheet(`<div class="pl-top"><h2 class="sh-title">📄 ${esc(p.title)} 일정표</h2><button class="pl-sv" data-plshare="${id}" data-k="link">🔗 링크 공유</button><button class="pl-sv" data-plshare="${id}">📝 글</button></div>
     <p class="hint" style="margin-top:-6px">${p.start?fmtRange(p):'날짜 미정'} · 장소 ${p.places.length}곳${p.hotels.length?` · 숙소 ${p.hotels.length}곳`:''}</p>
     ${p.flights.length?`<div class="sv-fl">${p.flights.map(f=>`✈️ <b>${esc(f.no||'항공편')}</b> ${f.at?new Date(f.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}${f.from&&f.to?' · '+esc(f.from)+' → '+esc(f.to):''}`).join('<br>')}</div>`:''}
     ${ds.map(dayHTML).join('')}
@@ -6135,18 +6192,34 @@ function planSheetView(id){
     <div class="btns end"><button class="btn" data-pl="open" data-id="${id}">← 계획으로</button></div>`);
   document.querySelector('.sheet').classList.add('tall');
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-plshare]');if(!b)return;e.preventDefault();const p=planById(b.dataset.plshare);if(!p)return;const text=planSheetText(p);
+function planShareData(p){const n=planDays(p),r6=x=>+(+x).toFixed(5);
+  const hh=h=>h&&isFinite(h.lat)?[h.name,r6(h.lat),r6(h.lng)]:h?[h.name]:null;
+  return {v:1,ti:p.title,dr:p.start?fmtRange(p):'',
+    fl:p.flights.map(f=>[f.no||'',f.at?new Date(f.at).toLocaleString('ko-KR',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):'',f.from||'',f.to||'']),
+    d:Array.from({length:n},(_,i)=>{const d=i+1,dt=plDate(p,d),h=hotelOn(p,d),co=!h&&d===n&&n>1?hotelOn(p,d-1):null;
+      return {n:d,md:mdS(dt),wd:['일','월','화','수','목','금','토'][dt.getDay()],h:hh(h||co),co:!!co,km:plDayKm(p,d)||'',
+        s:p.places.filter(q=>q.day===d).map(q=>[q.name,q.kind||'etc',q.tm||'',q.memo||'',isFinite(q.lat)?r6(q.lat):null,isFinite(q.lng)?r6(q.lng):null])}}),
+    u:p.places.filter(q=>!q.day).map(q=>[q.name,q.kind||'etc']),by:S.settings.nick||''};}
+async function planShareLink(p){return APP_LINKS.web+'plan.html#p='+await zipStr(JSON.stringify(planShareData(p)))}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-plshare]');if(!b)return;e.preventDefault();const p=planById(b.dataset.plshare);if(!p)return;
+  if(b.dataset.k==='link'){let url;try{url=await planShareLink(p)}catch(er){toast('링크를 만들지 못했어요.');return}
+    const text=`📄 ${p.title} 일정표${p.start?' · '+fmtRange(p):''}`;
+    if(NAT){NAT.call('share',{title:p.title,text,url}).catch(()=>{});return}
+    if(navigator.share){navigator.share({title:p.title,text,url}).catch(()=>{});return}
+    try{await navigator.clipboard.writeText(url);toast('일정표 링크를 복사했어요.')}catch(er){window.open(url,'_blank')}return}
+  const text=planSheetText(p);
   if(NAT){NAT.call('share',{title:p.title,text}).catch(()=>{});return}
   if(navigator.share){navigator.share({title:p.title,text}).catch(()=>{});return}
   try{navigator.clipboard.writeText(text);toast('일정표를 복사했어요. 카톡 등에 붙여 넣으세요.')}catch(er){}});
 function planMapDraw(p){
-  if(!$('#trkMap')||PLV.id!==p.id)return;
-  const pts=[...p.places,...p.hotels].filter(x=>isFinite(x.lat));
+  if(!$('#trkMap')||PLV.id!==p.id)return;if(trkMap){try{trkMap.destroy()}catch(e){}trkMap=null}if($('#trkMap')._leaflet_id)return;
+  const md=PLV.mapDay||0,hs=md?[hotelOn(p,md-1),hotelOn(p,md)].filter(Boolean):p.hotels;
+  const pts=[...(md?p.places.filter(q=>q.day===md):p.places),...hs].filter(x=>isFinite(x.lat));
   const c=pts[0]||me||{lat:37.5665,lng:126.978};
   trkMap=makeAnyMap($('#trkMap'),{lat:c.lat,lng:c.lng,z:12});trkMap.base(baseKey());
-  const n=planDays(p);for(let d=1;d<=n;d++){const L=p.places.filter(q=>q.day===d&&isFinite(q.lat));if(L.length>1)trkMap.line(L.map(q=>[q.lat,q.lng]),['#6FB6F5','#F2A33A','#3BA55C','#B48CF0','#E5484D'][(d-1)%5],3,true)}
-  p.hotels.filter(h=>isFinite(h.lat)).forEach(h=>trkMap.pin(h.lat,h.lng,'<div class="tpin">🏨</div>',{size:[28,28],anchor:[14,14],z:400,title:h.name}));
-  p.places.filter(q=>isFinite(q.lat)&&q.kind!=='hotel').forEach(q=>trkMap.pin(q.lat,q.lng,`<div class="tpin${q.done?' mine':''}">${q.done?'✓':(KIND[q.kind]||KIND.etc)[0]}${q.day?`<i>${q.day}</i>`:''}</div>`,{size:[28,28],anchor:[14,14],z:500,title:q.name}));
+  const n=planDays(p);for(let d=md||1;d<=(md||n);d++){const L=p.places.filter(q=>q.day===d&&isFinite(q.lat));if(L.length>1)trkMap.line(L.map(q=>[q.lat,q.lng]),['#6FB6F5','#F2A33A','#3BA55C','#B48CF0','#E5484D'][(d-1)%5],3,true)}
+  hs.filter(h=>isFinite(h.lat)).forEach(h=>trkMap.pin(h.lat,h.lng,'<div class="tpin">🏨</div>',{size:[28,28],anchor:[14,14],z:400,title:h.name}));
+  p.places.filter(q=>isFinite(q.lat)&&q.kind!=='hotel'&&(!md||q.day===md)).forEach((q,i)=>trkMap.pin(q.lat,q.lng,`<div class="tpin${q.done?' mine':''}">${q.done?'✓':(KIND[q.kind]||KIND.etc)[0]}${q.day?`<i>${q.day}</i>`:''}</div>`,{size:[28,28],anchor:[14,14],z:500,title:q.name}));
   if(pts.length>1)trkMap.fit(pts.map(x=>[x.lat,x.lng]),15,24);else if(pts.length)trkMap.setView(pts[0].lat,pts[0].lng,14);
 }
 function planEdit(id){
@@ -6232,17 +6305,26 @@ document.addEventListener('click',e=>{
   else if(k==='h2p'&&p){const h=p.hotels.find(x=>x.id===a.dataset.h);if(h){p.hotels=p.hotels.filter(x=>x!==h);p.places.push({id:uid(),name:h.name,lat:h.lat,lng:h.lng,kind:'etc',addr:h.addr||'',day:0,done:0});planAuto(p);save();toast(`‘${h.name}’을 장소(날짜 미정)로 옮겼어요.`);openPlan(p.id)}}
   else if(k==='sheetv'&&p)planSheetView(p.id);
   else if(k==='multi'&&p){PLV.multi=!PLV.multi;PLV.sel=[];openPlan(p.id,'day')}
-  else if(k==='msel'){const id=a.dataset.q;PLV.sel=PLV.sel||[];PLV.sel=PLV.sel.includes(id)?PLV.sel.filter(x=>x!==id):[...PLV.sel,id];const c=a.querySelector('input');if(c)c.checked=PLV.sel.includes(id);planPop()}
-  else if(k==='dpick'){PLV.sel=[a.dataset.q];PLV.one=1;planPop()}
-  else if(k==='dset'){const q=planById(PLV.id);if(!q)return;const d=+a.dataset.v;q.places.forEach(x=>{if((PLV.sel||[]).includes(x.id))x.day=d});const n=(PLV.sel||[]).length;PLV.sel=[];PLV.one=0;save();toast(`${n}곳을 ${d?'Day '+d:'날짜 미정'}(으)로 옮겼어요.`);openPlan(q.id,'day')}
-  else if(k==='dpx'){PLV.sel=[];PLV.one=0;openPlan(PLV.id,'day')}
+  else if(k==='msel'){if(e.target.closest('.pl-pop'))return;const id=a.dataset.q;PLV.sel=PLV.sel||[];PLV.sel=PLV.sel.includes(id)?PLV.sel.filter(x=>x!==id):[...PLV.sel,id];const c=a.querySelector('input');if(c)c.checked=PLV.sel.includes(id);planPop()}
+  else if(k==='dpick'){if(e.target.closest('.pl-pop'))return;if(PLV.one&&(PLV.sel||[])[0]===a.dataset.q){PLV.sel=[];PLV.one=0;planPop();return}PLV.sel=[a.dataset.q];PLV.one=1;planPop()}
+  else if(k==='dset'){const q=planById(PLV.id);if(!q)return;const d=+a.dataset.v,tw=$('#pl-twice')&&$('#pl-twice').checked;let n=0;
+    if(tw){const x=q.places.find(y=>y.id===(PLV.sel||[])[0]);if(x&&x.day!==d){q.places.push({...x,id:uid(),day:d,done:0,stopId:null});n=1;toast(`🔁 ‘${x.name}’을 ${d?'Day '+d:'날짜 미정'}에도 담았어요.`)}}
+    else{q.places.forEach(x=>{if((PLV.sel||[]).includes(x.id)){x.day=d;n++}});toast(`${n}곳을 ${d?'Day '+d:'날짜 미정'}(으)로 옮겼어요.`)}
+    PLV.sel=[];PLV.one=0;save();openPlan(q.id,'day')}
+  else if(k==='dpx'){PLV.sel=[];PLV.one=0;planPop()}
+  else if(k==='tmsave'){const q=planById(PLV.id),x=q&&q.places.find(y=>y.id===(PLV.sel||[])[0]);if(!x)return;x.tm=($('#pl-tm').value||'').slice(0,5);x.memo=($('#pl-memo').value||'').trim().slice(0,80);if(!x.tm)delete x.tm;if(!x.memo)delete x.memo;PLV.sel=[];PLV.one=0;save();toast('시간·메모를 저장했어요.');openPlan(q.id,'day')}
+  else if(k==='tsort'&&p){const d=+a.dataset.v,L=p.places.filter(q=>q.day===d),T=L.filter(q=>q.tm).sort((x,y)=>x.tm.localeCompare(y.tm)),U=L.filter(q=>!q.tm);const ord=[...T,...U];const others=p.places.filter(q=>q.day!==d);const at=p.places.findIndex(q=>q.day===d);p.places=[...others.slice(0,Math.max(0,at)),...ord,...others.slice(Math.max(0,at))];save();toast(`Day ${d}를 시간 순으로 정렬했어요.`);openPlan(p.id,'day')}
+  else if(k==='tomine'){const q=planById(PLV.id),x=q&&q.places.find(y=>y.id===a.dataset.q);if(x){const m=planToMine({name:x.name,lat:x.lat,lng:x.lng,address:x.addr,category:''});if(m){toast(`📍 ‘${m.name}’을 내 장소(가 보고 싶어요)에 저장했어요.`);a.disabled=true;a.style.opacity=.45}}}
+  else if(k==='dsort'&&p){const d=+a.dataset.v,L=p.places.filter(q=>q.day===d&&isFinite(q.lat));if(L.length<2)return;const h=hotelOn(p,d)||hotelOn(p,d-1);let cur=h&&isFinite(h.lat)?h:L[0];const rest=L.slice(),ord=[];
+    while(rest.length){rest.sort((x,y)=>dist(cur,x)-dist(cur,y));cur=rest.shift();ord.push(cur)}
+    const others=p.places.filter(q=>!ord.includes(q));const at=p.places.findIndex(q=>q.day===d);p.places=[...others.slice(0,Math.max(0,at)),...ord,...others.slice(Math.max(0,at))];save();toast(`Day ${d}를 ${h?'숙소에서 ':''}가까운 순으로 정렬했어요.`);openPlan(p.id,'day')}
   else if(k==='auto'&&p)planAutoSplit(p);
   else if(k==='undo'&&p){(PLV.undo||[]).forEach(([id,d])=>{const x=p.places.find(q=>q.id===id);if(x)x.day=d});PLV.undo=null;save();toast('나누기 전으로 되돌렸어요.');openPlan(p.id,'day')}
   else if(k==='mapadd'&&p){closeSheet();go(0);setTimeout(()=>{mapSearchOpen();toast('찾은 곳 카드에서 ‘📋 계획에 담기’를 누르세요.')},400)}
   else if(k==='sq')planSearch();
   else if(k==='spick'){const x=PLS.res[+a.dataset.i],q=planById(PLS.id);if(!x||!q)return;
-    if(PLS.hotel){PLH=PLH&&PLH.id===q.id?PLH:{id:q.id};PLH.pick=x;PLH.nn=hDefault(q,PLH.from);drawHotel()}
-    else{const day=PLW&&PLW.id===q.id?PLW.day:0,r=planAdd(q,x,day);if(r&&!isHot(q,r))toast(`‘${x.name}’을 ${day?'Day '+day:'날짜 미정'}에 담았어요.`);a.disabled=true;a.style.opacity=.45}}
+    if(PLS.hotel){PLH=PLH&&PLH.id===q.id?PLH:{id:q.id};PLH.pick=x;PLH.fromSearch=1;PLH.nn=hDefault(q,PLH.from);drawHotel()}
+    else{const day=PLW&&PLW.id===q.id?PLW.day:0,r=planAdd(q,x,day);if(r&&plMine())planToMine(x,isHot(q,r));if(r&&!isHot(q,r))toast(`‘${x.name}’을 ${day?'Day '+day:'날짜 미정'}에 담았어요${plMine()?' · 내 장소에도 저장':''}.`);a.disabled=true;a.style.opacity=.45}}
   else if(k==='cdel'&&p){p.check=p.check.filter(c=>c.id!==a.dataset.c);save();openPlan(p.id,'prep')}
   else if(k==='cadd'&&p){const v=($('#pl-cin').value||'').trim();if(!v)return;p.check.push({id:uid(),t:v,done:0});save();openPlan(p.id,'prep')}
   else if(k==='tpl'&&p){S.settings.plTplOnly=p.check.map(c=>c.t);save();toast('다음 계획부터 이 준비 목록으로 시작해요.')}
