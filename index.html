@@ -731,6 +731,7 @@ button.ti-b{cursor:pointer}
  :root:not([data-theme="dark"]) .my-yseg{background:#E6ECF4}:root:not([data-theme="dark"]) .my-yseg button{color:#5A6E88}
  :root:not([data-theme="dark"]) .my-yseg button[aria-pressed=true]{background:#fff;color:#1E63B8;box-shadow:0 1px 4px rgba(20,40,80,.18)}}
 .my-lg i{outline:1px solid var(--line)}
+.rd-phf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}.rd-phf .hint{margin:0}
 .r-arw{width:15px;height:15px;filter:drop-shadow(0 0 1px rgba(0,0,0,.35));pointer-events:none}.r-arw svg{display:block}
 .r-se{width:20px;height:20px;border-radius:50%;border:2.5px solid #fff;color:#fff;font:800 10px/15px system-ui;text-align:center;box-shadow:0 1px 4px rgba(0,0,0,.4)}.r-se.s{background:#22A35A}.r-se.e{background:#E5484D}
 .rt-vw{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:58px;height:58px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,#2F7DD8 14%,var(--card));color:var(--ink);font:700 11px system-ui;cursor:pointer;padding:0}
@@ -1189,7 +1190,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v199 (2026.12.24)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v200 (2026.12.24)</span></div>
             </div>
           </div>
 
@@ -5914,17 +5915,20 @@ async function rdPhotos(){
   if(!RD||RD.x!==x)return;
   if(!sc||sc.noPerm){box.innerHTML='<p class="hint">사진 권한이 있어야 볼 수 있습니다.</p>';return}
   const L=sc.geo.filter(g=>g.id&&g.at>=x.a-5*60000&&g.at<=x.b+5*60000).sort((a,b)=>a.at-b.at);
-  if(!L.length){box.innerHTML='<p class="hint">이 동선 시간에 찍은 (위치 있는) 사진이 없습니다.</p>';return}
+  if(!L.length){box.innerHTML='<div class="rd-phf"><p class="hint">이 동선 시간에 찍은 (위치 있는) 사진이 없습니다.</p><button class="btn small" data-rdphoff>닫기</button></div>';return}
   const need=L.slice(0,60).map(g=>g.id).filter(id=>!PTH[id]);
   for(let i=0;i<need.length;i+=30){try{const r=await NAT.call('photoThumbs',{ids:need.slice(i,i+30).join(','),size:160});(r.list||[]).forEach(g=>PTH[g.id]=g.thumb)}catch(e){}}
   if(!RD||RD.x!==x)return;
-  box.innerHTML=`<div class="rd-strip">${L.slice(0,60).map(g=>PTH[g.id]?`<button data-rdpi="${esc(g.id)}"><img src="data:image/jpeg;base64,${PTH[g.id]}" alt=""><small>${hm(g.at)}</small></button>`:'').join('')}</div><small class="hint">사진 ${L.length}장 · 누르면 크게 봅니다</small>`;
+  box.innerHTML=`<div class="rd-strip">${L.slice(0,60).map(g=>PTH[g.id]?`<button data-rdpi="${esc(g.id)}"><img src="data:image/jpeg;base64,${PTH[g.id]}" alt=""><small>${hm(g.at)}</small></button>`:'').join('')}</div><div class="rd-phf"><small class="hint">사진 ${L.length}장 · 누르면 크게 봅니다</small><button class="btn small" data-rdphoff>사진 숨기기</button></div>`;
   rdPins.forEach(p=>{try{p.remove()}catch(e){}});rdPins=[];
   if(trkMap)clusterize(L.map(g=>({...g})),Math.min(trkMap.zoom(),16)).forEach(c=>{const g=c.one||c.many[0];if(!PTH[g.id])return;const n=c.one?1:c.many.length;
     rdPins.push(trkMap.pin(c.one?g.lat:c.lat,c.one?g.lng:c.lng,`<div class="tm-ph"><img src="data:image/jpeg;base64,${PTH[g.id]}" alt="">${n>1?`<b>${n}</b>`:''}</div>`,{size:[40,40],anchor:[20,20],z:800,title:'사진',onClick:()=>tmPhOpen(L,g.id)}))});
   window.__rdL=L;
 }
-document.addEventListener('click',e=>{const b=e.target.closest('[data-rdph]');if(b){e.preventDefault();rdPhotos();return}
+function rdPhOff(){S.settings.rdPh=false;save();rdPins.forEach(p=>{try{p.remove()}catch(e){}});rdPins=[];window.__rdL=null;
+  const box=$('#rdPh');if(box)box.innerHTML='<button class="btn small" data-rdph>📷 이 동선에서 찍은 사진 보기</button>'}
+document.addEventListener('click',e=>{const o=e.target.closest('[data-rdphoff]');if(o){e.preventDefault();rdPhOff();return}
+  const b=e.target.closest('[data-rdph]');if(b){e.preventDefault();rdPhotos();return}
   const p=e.target.closest('[data-rdpi]');if(p&&window.__rdL){e.preventDefault();tmPhOpen(window.__rdL,p.dataset.rdpi)}});
 let rdHi=null;
 document.addEventListener('click',e=>{
