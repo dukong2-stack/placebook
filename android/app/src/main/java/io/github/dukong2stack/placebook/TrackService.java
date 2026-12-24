@@ -239,7 +239,7 @@ public class TrackService extends Service {
                 break;
             case A_ROUTE_ON:
                 if (sp.getBoolean("tripOn", false) && !sp.getBoolean("routeOn", false)) {
-                    ed.putBoolean("routeOn", true).putLong("routeAt", now).putBoolean("routeEcoTold", false).putBoolean("rtUsed", true);
+                    ed.putBoolean("routeOn", true).putLong("routeAt", now).putBoolean("routeEcoTold", false).putBoolean("rtUsed", true).putBoolean("rtAway", false);
                     ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(Store.N_SEE + 22);
                     Store.tripQ(this, "routeon", now);
                     toast("🛤 동선 기록을 켰습니다. 숙소에 오면 자동으로 꺼집니다");
@@ -621,8 +621,10 @@ public class TrackService extends Service {
         if (acc <= 150) {
             if (stillLat > 900 || Home.dist(stillLat, stillLng, lat, lng) > 150) { stillLat = lat; stillLng = lng; stillT = t; }
         }
+        // 동선을 켠 뒤 숙소에서 300m 넘게 나갔다가 돌아와야 '도착'으로 봄 (숙소에서 켜고 나서는 길에 꺼지지 않게)
+        if (sp.getBoolean("routeOn", false) && !sp.getBoolean("rtAway", false) && acc <= 100 && !nearHotel(sp, lat, lng, 300)) sp.edit().putBoolean("rtAway", true).apply();
         // 동선 기록을 켠 채 숙소에 와서 15분 넘게 있으면 자동으로 끔
-        if (sp.getBoolean("routeOn", false) && stillT > 0 && t - stillT >= 15 * 60_000 && nearHotel(sp, stillLat, stillLng)) {
+        if (sp.getBoolean("routeOn", false) && sp.getBoolean("rtAway", false) && stillT > 0 && stillT >= sp.getLong("routeAt", 0) && t - stillT >= 15 * 60_000 && nearHotel(sp, stillLat, stillLng)) {
             sp.edit().putBoolean("routeOn", false).apply();
             Store.tripQ(this, "routeoff", t);
             routeNotice("🏨 숙소에 도착해 동선 기록을 껐어요", "내일 다시 다닐 때 앱이나 알림에서 동선 기록을 켜 주세요.", Store.N_SEE + 21);

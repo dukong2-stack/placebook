@@ -299,6 +299,7 @@ public class PlacebookPlugin extends Plugin {
             .putString("routeHotels", call.getString("hotels", "[]"));
         if (on && !sp.getBoolean("routeOn", false)) e.putLong("routeAt", System.currentTimeMillis());
         if (on) e.putBoolean("routeEcoTold", false).putBoolean("rtUsed", true);
+        if (on && !sp.getBoolean("routeOn", false)) e.putBoolean("rtAway", false);
         e.commit();
         PlaceWidget.update(c);
         if (sp.getBoolean("tripSvc", false) && TrackService.hasFine(c)) TrackService.send(c, TrackService.A_ROUTE, null, true);
