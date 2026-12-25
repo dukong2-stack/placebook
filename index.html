@@ -310,10 +310,10 @@ html[data-theme="dark"] .shi{color:#6FB6F5}
 .ti[data-kd]{padding:9px 10px;margin:5px 0;border:1px solid color-mix(in srgb,var(--kc) 22%,transparent);border-radius:12px;background:color-mix(in srgb,var(--kc) 12%,var(--card))}
 .ti[data-kd=etc]{background:var(--card);border-color:var(--line)}
 .tnight[data-kd] .ti-ic{background:none}
-.ar-chips{display:flex;align-items:center;gap:6px;margin:0 0 10px;flex-wrap:wrap}
-.ar-chip{font-size:12.5px;padding:5px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--card);cursor:pointer}
+.ar-chips{display:flex;align-items:center;gap:5px;margin:0 0 10px;flex-wrap:nowrap}
+.ar-chip{font-size:11.5px;padding:5px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--card);cursor:pointer;white-space:nowrap;flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .ar-chip b{color:var(--pine);font-weight:600}.ar-chip b.off{color:var(--muted);font-weight:400}
-.ar-q{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--pine);font-weight:700;font-size:13px;cursor:pointer;padding:0;margin-left:auto}
+.ar-q{flex:none;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--pine);font-weight:700;font-size:13px;cursor:pointer;padding:0;margin-left:auto}
 .ah h3{font-size:15px;margin:14px 0 6px}.ah h3 small{font-size:12px;color:var(--muted);font-weight:400;margin-left:6px}
 .ah ul{margin:0;padding-left:18px;font-size:13.5px;line-height:1.55}.ah li{margin:3px 0}
 .opt{font-weight:400;font-size:12px;color:var(--muted);margin-left:4px}
@@ -848,6 +848,9 @@ button.ti-b{cursor:pointer}
 #webView .wv-bar b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #webView .wv-x{flex:none;font:inherit;font-weight:800;font-size:14px;border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:6px 12px;cursor:pointer}
 #webView iframe{flex:1;border:0;width:100%;background:#fff}
+.sheet .pl-head{position:static!important;box-shadow:none!important}
+.sheet .tm-wrap.stk{position:relative!important;top:auto!important}
+.pl-day,.pl-past{scroll-margin-top:8px!important}
 .pl-maprow{display:flex;justify-content:flex-end;margin:6px 0 8px}
 .pl-sort{font:inherit;font-size:10.5px;border:1px solid var(--line);background:none;color:var(--muted);border-radius:7px;padding:1px 6px;margin-left:6px;cursor:pointer}
 .pl-rep{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 4px;margin-left:4px}
@@ -1281,7 +1284,7 @@ button.ti-b{cursor:pointer}
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v213 (2026.12.25)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v214 (2026.12.25)</span></div>
               <button class="srow" data-blog="story"><span class="sic">📖</span><span class="st">사용법·여행 사례 (블로그)<small>dukong2.tistory.com</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="news"><span class="sic">🆕</span><span class="st">새 기능 소식<small>버전마다 바뀐 점</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="talk"><span class="sic">💬</span><span class="st">의견 보내기<small>블로그 방명록</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -5119,7 +5122,7 @@ async function tripTitleFromHotel(t){
 
 // 여행 기록 탭 맨 위: 해외·국내 자동 기록 켜짐/꺼짐 (누르면 바꿈) + ? 안내
 const autoChips=()=>{const o=S.settings.tripAsk!==false,l=S.settings.tripAskLocal!==false;
-  return `<div class="ar-chips"><button class="ar-chip" data-ar="abroad">✈️ 해외여행 자동 <b class="${o?'':'off'}">${o?'켜짐':'꺼짐'}</b></button><button class="ar-chip" data-ar="local">🧭 국내 여행 자동 <b class="${l?'':'off'}">${l?'켜짐':'꺼짐'}</b></button><button class="ar-chip" data-ar="stay">📍 머문 곳 <b>${STAY_MODES[stayMode()][0]}</b></button><button class="ar-q" data-ar="help" aria-label="자동 기록 안내">?</button></div>`};
+  return `<div class="ar-chips"><button class="ar-chip" data-ar="abroad" title="해외여행 자동 시작">✈️ 해외 <b class="${o?'':'off'}">${o?'켜짐':'꺼짐'}</b></button><button class="ar-chip" data-ar="local" title="국내 여행 자동 시작">🧭 국내 <b class="${l?'':'off'}">${l?'켜짐':'꺼짐'}</b></button><button class="ar-chip" data-ar="stay" title="머문 곳 자동 기록">📍 <b>${STAY_MODES[stayMode()][0]}</b></button><button class="ar-q" data-ar="help" aria-label="자동 기록 안내">?</button></div>`};
 function stayModeSheet(){
   sheet(`<h2 class="sh-title">📍 머문 곳 자동 기록</h2><p class="hint" style="margin-top:-6px">여행 중 한곳에 머물렀을 때 어떻게 남길지 고릅니다. 이미 기록된 것은 바뀌지 않아요.</p>
     ${Object.entries(STAY_MODES).map(([k,[n,d]])=>`<button class="ph-row" data-staym="${k}"${stayMode()===k?' style="border-color:#3BA55C"':''}><span><b>${stayMode()===k?'✓ ':''}${n}${k==='mine'?' (추천)':''}</b><small>${d}</small></span></button>`).join('')}
