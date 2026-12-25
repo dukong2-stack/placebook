@@ -59,6 +59,13 @@ h2{font-size:17px;margin:18px 2px 8px;font-weight:900}h2:first-child{margin-top:
 .diary{margin:8px 14px;padding:9px 11px;background:#FFF4F8;border-left:3px solid var(--pk);border-radius:0 10px 10px 0;font-size:13.5px;line-height:1.6;white-space:pre-wrap}
 .diary small{display:block;color:var(--mut);font-size:11px;margin-bottom:2px}
 .err{padding:60px 20px;text-align:center;color:var(--mut)}
+.story{padding:16px 18px}.story p{margin:0 0 14px;font-size:15.5px;line-height:1.85;word-break:keep-all}.story p:last-child{margin:0}
+.lmw{position:relative}.lmw .lmap{touch-action:pan-y}
+.mapbig{position:absolute;right:8px;bottom:22px;z-index:1001;border:0;border-radius:999px;padding:7px 12px;font:800 12.5px system-ui;background:rgba(15,30,61,.88);color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+#bigMap{position:fixed;inset:0;z-index:5000;background:#fff;display:flex;flex-direction:column}
+#bigMap .bmh{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:#0F1E3D;color:#fff}
+#bigMap .bmh span{flex:1;font-size:12px;opacity:.75}#bigMap .bmh button{border:0;border-radius:999px;padding:7px 14px;font:800 13px system-ui;background:#fff;color:#0F1E3D}
+#bmm{flex:1}
 </style></head><body>
 <div id="app"><p class="err">리포트를 여는 중…</p></div>
 <script>
@@ -80,14 +87,30 @@ function svgMap(pts,lines,H){const W=354,all=[...pts.map(p=>[p.la,p.lo]),...line
    :`<circle cx="${X([p.la,p.lo])}" cy="${Y([p.la,p.lo])}" r="10" fill="${p.c}" stroke="#fff" stroke-width="2.5"/><text x="${X([p.la,p.lo])}" y="${+Y([p.la,p.lo])+4}" fill="#fff" font-size="10.5" font-weight="800" text-anchor="middle" font-family="system-ui">${p.t}</text>`).join('');
   return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block"><rect width="${W}" height="${H}" fill="#ECE7DE"/>${L}${P}</svg>`}
 const MAPS=[];
-function mapBox(id,pts,lines,H){MAPS.push({id,pts,lines,H});return `<div id="${id}" class="lmap" style="height:${H}px">${window.L?'':svgMap(pts,lines,H)}</div>`}
+// 페이지 안 지도는 고정(손가락으로 밀어도 페이지가 스크롤됨) — 움직여 보려면 '지도 크게 보기'
+const MAPD={};
+function mapBox(id,pts,lines,H){const m={id,pts,lines,H};MAPS.push(m);MAPD[id]=m;
+  return `<div class="lmw"><div id="${id}" class="lmap" style="height:${H}px">${window.L?'':svgMap(pts,lines,H)}</div>${window.L?`<button class="mapbig" data-mb="${id}">⤢ 지도 크게 보기</button>`:''}</div>`}
+function paintMap(mp,m,pad){
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mp);
+  const b=[],lb=[];m.lines.filter(l=>l.length>1).forEach(l=>{L.polyline(l,{color:'#fff',weight:8,opacity:.95}).addTo(mp);L.polyline(l,{color:'#E6337A',weight:4.5}).addTo(mp);l.forEach(p=>lb.push(p))});
+  m.pts.forEach(p=>{b.push([p.la,p.lo]);L.marker([p.la,p.lo],{icon:L.divIcon({className:'',html:p.h?'<div class="hpin">🏨</div>':`<div class="pin" style="background:${p.c}">${p.t}</div>`,iconSize:[22,22],iconAnchor:[11,11]}),title:p.name||''}).bindTooltip?.(p.name||'',{direction:'top',offset:[0,-10]}).addTo(mp)});
+  const bb=b.length?b:lb;   // 가 본 곳(핀)이 모두 보이게 맞춤, 핀이 없으면 동선으로
+  if(bb.length>1)mp.fitBounds(bb,{padding:[pad,pad],maxZoom:16});else if(bb.length)mp.setView(bb[0],15)}
 function drawMaps(){if(!window.L){MAPS.length=0;return}
   const keep=[];MAPS.splice(0).forEach(m=>{const el=document.getElementById(m.id);if(!el||el._l)return;if(!el.offsetParent){keep.push(m);return}el._l=1;
-    const mp=L.map(el,{zoomControl:false,attributionControl:true,scrollWheelZoom:false});
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(mp);
-    const b=[];m.lines.filter(l=>l.length>1).forEach(l=>{L.polyline(l,{color:'#fff',weight:8,opacity:.95}).addTo(mp);L.polyline(l,{color:'#E6337A',weight:4.5}).addTo(mp);l.forEach(p=>b.push(p))});
-    m.pts.forEach(p=>{b.push([p.la,p.lo]);L.marker([p.la,p.lo],{icon:L.divIcon({className:'',html:p.h?'<div class="hpin">🏨</div>':`<div class="pin" style="background:${p.c}">${p.t}</div>`,iconSize:[22,22],iconAnchor:[11,11]}),title:p.name||''}).addTo(mp)});
-    if(b.length>1)mp.fitBounds(b,{padding:[22,22],maxZoom:16});else if(b.length)mp.setView(b[0],15)});MAPS.push(...keep)}
+    const mp=L.map(el,{zoomControl:false,attributionControl:true,scrollWheelZoom:false,dragging:false,touchZoom:false,doubleClickZoom:false,boxZoom:false,keyboard:false,tap:false});
+    paintMap(mp,m,22)});MAPS.push(...keep)}
+let BIG=null;
+function bigOpen(id){const m=MAPD[id];if(!m||!window.L)return;bigClose(true);
+  const w=document.createElement('div');w.id='bigMap';w.innerHTML='<div class="bmh"><b>🗺️ 지도</b><span>두 손가락으로 확대·이동</span><button id="bmx">✕ 닫기</button></div><div id="bmm"></div>';
+  document.body.appendChild(w);document.body.style.overflow='hidden';
+  const mp=L.map('bmm',{zoomControl:true,attributionControl:true});paintMap(mp,m,40);BIG=mp;
+  document.getElementById('bmx').onclick=()=>history.back();
+  history.pushState({big:1},'')}
+function bigClose(silent){const w=document.getElementById('bigMap');if(!w)return;try{BIG&&BIG.remove()}catch(e){}BIG=null;w.remove();document.body.style.overflow=''}
+addEventListener('popstate',()=>bigClose());
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mb]');if(b){e.preventDefault();bigOpen(b.dataset.mb)}});
 async function main(){
   const m=location.hash.match(/r=([^&]+)/);let R;
   try{R=JSON.parse(await unzip(m[1]))}catch(e){document.getElementById('app').innerHTML='<p class="err">리포트 링크가 올바르지 않습니다.<br><a href="'+GET+'">마이트립로그 알아보기</a></p>';return}
@@ -97,7 +120,7 @@ async function main(){
   const top=D.slice().sort((a,b)=>(b.st||b.wk)-(a.st||a.wk))[0],busy=D.slice().sort((a,b)=>b.s.length-a.s.length)[0];
   const cent=H[0]?[H[0].la,H[0].lo]:(allS[0]?[allS[0].s[3],allS[0].s[4]]:null);
   const far=cent?allS.map(o=>({o,m:dist(cent,[o.s[3],o.s[4]])})).sort((a,b)=>b.m-a.m)[0]:null;
-  const near=far&&far.m>20000?allS.filter(o=>dist(cent,[o.s[3],o.s[4]])<=20000):allS;
+  const near=allS;   // 한눈에 지도는 다닌 곳 전체
   const st=(v,l)=>`<div class="st"><b>${v}</b><small>${l}</small></div>`;
   let h=`<header class="hd"><svg viewBox="0 0 200 90" width="200" height="90"><path fill="#0F1E3D" d="M0 90V54h10V36h8v18h6V26h8V12h4v14h8v28h8V44h12v10h6V24l6-10 6 10v30h8V40h10v14h8V32h10v22h6V18h4V6h3v12h4v36h8V44h12v10h8V36h8v54z"/></svg>
   <a class="app" href="${GET}"><i>📍</i>마이트립로그 앱 받기</a><div class="k">TRAVEL REPORT · ${R.y}</div><h1>${esc(R.ti)}${R.live?'<span class="live">기록 중</span>':''}</h1>
@@ -107,7 +130,6 @@ async function main(){
   const ov=near.map(o=>({la:o.s[3],lo:o.s[4],t:o.d.n,c:DC[(o.d.n-1)%8],name:o.s[0]})).concat(H.map(x=>({la:x.la,lo:x.lo,h:1})));
   h+=`<section class="pg on" id="o"><div class="stats">${st(D.length,R.live?'일째':'일')}${st(allS.length,'머문 곳')}${st(km(wk),'걸은 km')}${stp?st(stp.toLocaleString(),'걸음'):st(km(R.rw+R.rr),'동선 km')}${st((R.tk||[]).length,'운동 기록')}${st((R.h||[]).length,'숙소')}</div>
   <h2>${R.live?'지금까지 ':''}다닌 곳</h2><div class="card map">${mapBox('m0',ov,D.map(x=>x.r),240)}<div class="lg"><span><i style="background:#E6337A"></i>동선</span>${(R.h||[]).length?`<span>🏨 ${esc(R.h[0].n)}</span>`:''}<span>숫자 = Day</span></div></div>
-  ${far&&far.m>20000?`<p class="note">↗ 지도 밖: ${esc(far.o.s[0])} (숙소에서 ${Math.round(far.m/1000)}km)</p>`:''}
   <h2>이번 여행의 순간들</h2><div class="best">
   ${top?`<div class="bc"><small>👟 가장 많이 걸은 날</small><b>Day ${top.n} · ${top.md}</b><small>${top.st?top.st.toLocaleString()+'걸음 · ':''}${km(top.wk)}km</small></div>`:''}
   ${busy?`<div class="bc"><small>📍 가장 많이 들른 날</small><b>Day ${busy.n} · ${busy.md}</b><small>${busy.s.length}곳</small></div>`:''}
@@ -125,11 +147,9 @@ async function main(){
   // 장소
   h+=`<section class="pg" id="p"></section>`;
   // 이야기
-  const story=D.filter(x=>x.nt||x.e.length||x.s.some(s=>s[5]));
-  h+=`<section class="pg" id="s">${story.length?story.map(x=>`<div class="card" style="margin-bottom:10px"><div class="ep"><div class="h"><b>Day ${x.n} · ${x.md} (${wd(x.k)})</b><span>${x.s.filter(s=>s[1]==='sight').slice(-1).map(s=>esc(s[0])).join('')}</span></div>
-     ${x.nt?`<p style="font-weight:700">${esc(x.nt)}</p>`:''}${x.e.map(e=>`<div class="diary">${e[0]?`<small>✍️ ${e[0]}</small>`:''}${esc(e[1])}</div>`).join('')}
-     ${x.s.filter(s=>s[5]).map(s=>`<p style="font-size:13px;margin:6px 0 0"><b>${IC[s[1]]||'📍'} ${esc(s[0])}</b> <span style="color:var(--mut)">${esc(s[5])}</span></p>`).join('')}</div></div>`).join('')
-     :'<div class="card"><div class="empty">📝 아직 남긴 여행 일기가 없어요.</div></div>'}</section>`;
+  const sy=String(R.sy||'').trim();
+  h+=`<section class="pg" id="s">${sy?`<div class="card"><div class="story">${sy.split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('')}</div></div>`
+     :'<div class="card"><div class="empty">📝 아직 남긴 여행 이야기가 없어요.</div></div>'}</section>`;
   document.getElementById('app').innerHTML=h;
   // 일정
   let DS=D.indexOf(R.live?D[D.length-1]:busy);if(DS<0)DS=0;if(R.live&&!D[DS].s.length)DS=D.indexOf(busy);
@@ -138,11 +158,11 @@ async function main(){
     const tl=x.s.map((s,i)=>{const num=s[1]==='air'?'':++n,p=i?x.s[i-1]:null,m=p?dist([p[3],p[4]],[s[3],s[4]]):0;
       return (m>150?`<li class="mv">${m>3000?'🚌 이동 '+Math.round(m/1000)+'km':'🚶 '+km(m)+'km'}</li>`:'')+`<li><span class="ic">${IC[s[1]]||'📍'}</span><div><b>${num?num+'. ':''}${esc(s[0])}</b><small>${s[2]?s[2]+' · ':''}${KN[s[1]]||''}</small>${s[5]?`<span class="memo">📝 ${esc(s[5])}</span>`:''}</div></li>`}).join('');
     const sig=x.s.filter(s=>s[1]==='sight').map(s=>s[0]).slice(-2).join(' · ');
-    const local=pts.filter(p=>!cent||dist(cent,[p.la,p.lo])<=20000);
+    const local=pts;   // 그날 간 곳 전체
     document.getElementById('d').innerHTML=`<div class="days">${D.map((y,i)=>`<button class="${i===DS?'on':''}" data-di="${i}"><small>${y.md}</small>Day ${y.n}</button>`).join('')}</div>
      <div class="card"><div class="dh"><b>${x.md} (${wd(x.k)})${sig?' · '+esc(sig):''}</b><p>머문 곳 ${pts.length} · 걸은 길 ${km(x.wk)}km${x.st?' · '+x.st.toLocaleString()+'걸음':''}</p></div>
      ${x.nt?`<div class="quote">${esc(x.nt)}</div>`:''}
-     ${local.length||x.r.length?mapBox('md'+DS,local.concat(H.map(y=>({la:y.la,lo:y.lo,h:1}))),[x.r],170):''}
+     ${local.length||x.r.length?mapBox('md'+DS,local.concat((local.length?H.filter(y=>local.some(p=>dist([p.la,p.lo],[y.la,y.lo])<=30000)):H).map(y=>({la:y.la,lo:y.lo,h:1}))),[x.r],170):''}
      ${x.s.length?`<ul class="tl">${tl}</ul>`:'<div class="empty">이날은 담긴 곳이 없어요.</div>'}
      ${x.e.map(e=>`<div class="diary">${e[0]?`<small>✍️ 여행 일기 ${e[0]}</small>`:'<small>✍️ 여행 일기</small>'}${esc(e[1])}</div>`).join('')}
      <div class="wk"><span>👟 <b>${x.st?x.st.toLocaleString():'-'}</b>걸음</span><span>🚶 <b>${km(x.wk)}</b>km</span>${(R.h||[]).length?`<span>🏨 ${esc(R.h[0].n)}</span>`:''}</div></div>`;
