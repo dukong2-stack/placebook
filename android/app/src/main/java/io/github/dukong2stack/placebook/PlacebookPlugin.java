@@ -958,6 +958,63 @@ public class PlacebookPlugin extends Plugin {
         });
     }
 
+    /* 공유창 사진: 일기 사진(imgs, base64) → 여행 기간 폰 사진 순으로, 얼굴이 없는 첫 사진 */
+    @PluginMethod
+    public void photoCover(PluginCall call) {
+        final long from = num(call, "from", 0L);
+        final long to = num(call, "to", System.currentTimeMillis());
+        final JSArray imgs = call.getArray("imgs", new JSArray());
+        execute(() -> {
+            JSObject o = new JSObject();
+            try {
+                for (int i = 0; i < imgs.length() && i < 6; i++) {
+                    try {
+                        byte[] by = Base64.decode(imgs.getString(i), Base64.DEFAULT);
+                        Bitmap b = BitmapFactory.decodeByteArray(by, 0, by.length);
+                        if (b != null && !hasFace(b)) { o.put("src", "ep"); o.put("idx", i); call.resolve(o); return; }
+                    } catch (Exception ignored) {}
+                }
+                if (Build.VERSION.SDK_INT >= 33 ? granted(Manifest.permission.READ_MEDIA_IMAGES) : granted(Manifest.permission.READ_EXTERNAL_STORAGE)) {
+                    ContentResolver cr = getContext().getContentResolver();
+                    Uri base = MediaStore.Images.Media.EXTERNAL_CONTENT_URI;
+                    java.util.ArrayList<Long> ids = new java.util.ArrayList<>();
+                    String sel = MediaStore.Images.Media.DATE_TAKEN + " BETWEEN ? AND ?";
+                    try (Cursor cur = cr.query(base, new String[]{ MediaStore.Images.Media._ID }, sel,
+                            new String[]{ String.valueOf(from), String.valueOf(to) }, MediaStore.Images.Media.DATE_TAKEN + " ASC")) {
+                        if (cur != null) while (cur.moveToNext() && ids.size() < 5000) ids.add(cur.getLong(0));
+                    }
+                    int n = ids.size(), k = Math.min(30, n);
+                    for (int j = 0; j < k; j++) {
+                        long id = ids.get((int) ((j + 0.5) * n / k));
+                        Bitmap b = loadSized(cr, ContentUris.withAppendedId(base, id), id, 480);
+                        if (b == null || b.getHeight() > b.getWidth() * 1.4f) continue;   // 아주 긴 세로 사진(화면 캡처 등)은 건너뜀
+                        if (hasFace(b)) continue;
+                        o.put("src", "phone"); o.put("id", String.valueOf(id)); o.put("thumb", jpeg64(b, 75));
+                        call.resolve(o); return;
+                    }
+                }
+            } catch (Exception ignored) {}
+            call.resolve(o);
+        });
+    }
+
+    /** 사진에 사람 얼굴이 있는지 (안드로이드 기본 얼굴 찾기) */
+    private static boolean hasFace(Bitmap src) {
+        try {
+            int w = src.getWidth(), h = src.getHeight();
+            float sc = Math.min(1f, 480f / Math.max(w, h));
+            int W = Math.max(2, Math.round(w * sc)) & ~1, H = Math.max(2, Math.round(h * sc));
+            Bitmap b = Bitmap.createScaledBitmap(src, W, H, true).copy(Bitmap.Config.RGB_565, false);
+            android.media.FaceDetector fd = new android.media.FaceDetector(W, H, 4);
+            android.media.FaceDetector.Face[] f = new android.media.FaceDetector.Face[4];
+            int n = fd.findFaces(b, f);
+            for (int i = 0; i < n; i++) if (f[i] != null && f[i].confidence() >= 0.3f) return true;
+            return false;
+        } catch (Exception e) {
+            return true;   // 판단을 못 하면 쓰지 않음
+        }
+    }
+
     /* 여러 사진의 작은 그림 (여행 지도의 사진 보기): ids = "1,2,3", size = 긴 변 px */
     @PluginMethod
     public void photoThumbs(PluginCall call) {
