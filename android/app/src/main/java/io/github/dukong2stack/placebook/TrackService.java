@@ -611,6 +611,11 @@ public class TrackService extends Service {
         return "walk";
     }
 
+    // 숙소를 나섰는지: 위치 한 번이 튀어도(높은 건물 사이·실내) 나간 것으로 보지 않도록
+    // 숙소에서 300m 밖 위치가 3분 넘게 두 번 이상 이어져야 '나섬' (동선 중엔 오차 50m, 아닐 땐 100m 안)
+    private long outT = 0, awayT = 0;
+    private int outN = 0, awayN = 0;
+
     private void tripAdapt(SharedPreferences sp, Location l, long t) {
         double lat = l.getLatitude(), lng = l.getLongitude();
         float acc = l.hasAccuracy() ? l.getAccuracy() : 999, spd = l.hasSpeed() ? l.getSpeed() : -1;
@@ -624,7 +629,14 @@ public class TrackService extends Service {
             if (stillLat > 900 || Home.dist(stillLat, stillLng, lat, lng) > 150) { stillLat = lat; stillLng = lng; stillT = t; }
         }
         // 동선을 켠 뒤 숙소에서 300m 넘게 나갔다가 돌아와야 '도착'으로 봄 (숙소에서 켜고 나서는 길에 꺼지지 않게)
-        if (sp.getBoolean("routeOn", false) && !sp.getBoolean("rtAway", false) && acc <= 100 && !nearHotel(sp, lat, lng, 300)) sp.edit().putBoolean("rtAway", true).apply();
+        if (sp.getBoolean("routeOn", false) && !sp.getBoolean("rtAway", false)) {
+            if (nearHotel(sp, lat, lng, 300)) { awayN = 0; awayT = 0; }
+            else if (acc <= 50) {
+                if (awayN == 0) awayT = t;
+                awayN++;
+                if (awayN >= 2 && t - awayT >= 3 * 60_000) { sp.edit().putBoolean("rtAway", true).apply(); awayN = 0; Diag.log(this, "동선: 숙소에서 나섬 확인(3분 넘게 300m 밖)"); }
+            }
+        } else { awayN = 0; awayT = 0; }
         // 동선 기록을 켠 채 숙소에 와서 15분 넘게 있으면 자동으로 끔
         if (sp.getBoolean("routeOn", false) && sp.getBoolean("rtAway", false) && stillT > 0 && stillT >= sp.getLong("routeAt", 0) && t - stillT >= 15 * 60_000 && nearHotel(sp, stillLat, stillLng)) {
             sp.edit().putBoolean("routeOn", false).apply();
@@ -637,11 +649,18 @@ public class TrackService extends Service {
         // 아침: 이번 여행에서 동선을 쓴 적이 있고, 숙소에서 5시간 넘게 지낸 뒤 숙소를 나서면 '오늘도 동선 기록할까요?' 한 번 물음
         if (!sp.getBoolean("routeOn", false) && sp.getBoolean("rtUsed", false) && sp.getBoolean("rtMorning", true) && acc <= 100) {
             if (nearHotel(sp, lat, lng, 150)) {
+                outN = 0; outT = 0;
                 if (!sp.getBoolean("rtAtHotel", false)) sp.edit().putBoolean("rtAtHotel", true).putLong("rtHotelT", t).apply();
-            } else if (sp.getBoolean("rtAtHotel", false) && !nearHotel(sp, lat, lng, 300)) {
-                boolean night = t - sp.getLong("rtHotelT", t) >= 5 * 3600_000L;
-                sp.edit().putBoolean("rtAtHotel", false).apply();
-                if (night) morningNotice();
+            } else if (sp.getBoolean("rtAtHotel", false) && !nearHotel(sp, lat, lng, 300) && acc <= 100) {   // 동선이 꺼져 있을 땐 절전 위치라 오차 100m까지
+                if (outN == 0) outT = t;
+                outN++;
+                if (outN >= 2 && t - outT >= 3 * 60_000) {
+                    boolean night = outT - sp.getLong("rtHotelT", outT) >= 5 * 3600_000L;
+                    sp.edit().putBoolean("rtAtHotel", false).apply();
+                    outN = 0; outT = 0;
+                    Diag.log(this, "숙소에서 나섬 확인(3분 넘게 300m 밖)" + (night ? " → 아침 동선 알림" : ""));
+                    if (night) morningNotice();
+                }
             }
         }
         // 배웅·마중: 공항에서 자동 시작했는데 해외에 안 가고 공항에서 5km 넘게 떠남(비행기 속도 아님)이 8분 넘게 이어지면 한 번 물음
