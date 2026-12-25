@@ -442,6 +442,14 @@ public class PlacebookPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void ntfSet(PluginCall call) {
+        SharedPreferences.Editor ed = Store.p(getContext()).edit();
+        for (String k : new String[]{"trip", "route", "ex"}) ed.putBoolean("ntf_" + k, call.getBoolean(k, true));
+        ed.apply();
+        call.resolve();
+    }
+
+    @PluginMethod
     public void remindSet(PluginCall call) {
         Remind.set(getContext(), call.getString("json", "[]"));
         call.resolve();

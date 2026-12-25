@@ -111,8 +111,9 @@ public class GeoReceiver extends BroadcastReceiver {
 
     /** 마쳤다는 알림 */
     static void endNotice(Context c, String name) {
+        if (!Store.ntf(c, "trip")) return;   // 알림만 끔 (여행은 그대로 마침)
         Store.channels(c);
-        String text = "여행 기록을 마쳤습니다. 앱을 열면 기록 탭에서 날짜별로 볼 수 있습니다.";
+        String text = "여행 기록을 마쳤어요. 눌러서 여행 리포트를 보고 공유해 보세요.";
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, Store.CH_TRIP)
             .setSmallIcon(R.drawable.ic_stat_pb)
             .setColor(0xFF1E63B8)
@@ -120,7 +121,7 @@ public class GeoReceiver extends BroadcastReceiver {
             .setContentText(text)
             .setStyle(new NotificationCompat.BigTextStyle().bigText(text))
             .setAutoCancel(true)
-            .setContentIntent(Store.openApp(c, "open:trip", 310));
+            .setContentIntent(Store.openApp(c, "open:rep", 310));
         try {
             NotificationManagerCompat.from(c).notify(Store.N_ASK, b.build());
         } catch (SecurityException ignored) {}
@@ -128,8 +129,9 @@ public class GeoReceiver extends BroadcastReceiver {
 
     /** 바로 시작했다는 조용한 알림 + 취소 버튼 */
     static void autoNotice(Context c, String name) {
+        if (!Store.ntf(c, "trip")) return;   // 알림만 끔 (여행은 그대로 시작, 위젯에 보임)
         Store.channels(c);
-        String text = "여행 기록을 바로 시작했습니다. 여행이 아니면 '취소'를 누르세요.";
+        String text = "여행 기록을 바로 시작했어요. 여행이 아니면 '취소'를 누르세요.";
         NotificationCompat.Builder b = new NotificationCompat.Builder(c, Store.CH_TRIP)
             .setSmallIcon(R.drawable.ic_stat_pb)
             .setColor(0xFF1E63B8)
@@ -232,8 +234,8 @@ public class GeoReceiver extends BroadcastReceiver {
         if (!started) {
             NotificationCompat.Builder b = new NotificationCompat.Builder(c, rec ? Store.CH_REC : Store.CH_TRIP)
                 .setSmallIcon(R.drawable.ic_stat_pb)
-                .setContentTitle(rec ? "기록이 멈춰 있습니다" : "여행 기록이 멈춰 있습니다")
-                .setContentText("폰이 다시 켜졌습니다. 눌러서 앱을 열면 이어서 기록합니다.")
+                .setContentTitle(rec ? "기록이 멈춰 있어요" : "여행 기록이 멈춰 있어요")
+                .setContentText("폰이 다시 켜졌어요. 눌러서 앱을 열면 이어서 기록해요.")
                 .setAutoCancel(true)
                 .setContentIntent(Store.openApp(c, "open:rec", 304));
             try {

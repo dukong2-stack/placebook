@@ -37,6 +37,11 @@ final class Store {
         return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
+    /** 설정 > 알림에서 끈 종류인지 (끈 것은 알림만 안 보냄, 기록·자동 시작은 그대로) */
+    static boolean ntf(Context c, String key) {
+        return p(c).getBoolean("ntf_" + key, true);
+    }
+
     /* ---------- 위치 기록 파일 (한 줄에 JSON 하나) ---------- */
 
     static synchronized void append(Context c, String name, String line) {

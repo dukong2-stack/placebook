@@ -93,7 +93,7 @@ public class Home {
             s.edit().putString("nightAsked", today).putLong("askLocalAt", now).apply();
             Diag.log(c, "집이 아닌 곳에서 잠 → 국내 여행 시작 물음");
             GeoReceiver.askTrip(c, "🧳 어젯밤 집이 아닌 곳에서 주무셨네요",
-                "여행 중이신가요? 여행 기록을 시작하면 머문 숙소·관광지·식당을 자동으로 모으고, 집 근처로 돌아오면 마칠지 물어봅니다.",
+                "여행 중이신가요? 여행 기록을 시작하면 머문 숙소·관광지·식당을 자동으로 모으고, 집 근처로 돌아오면 마칠지 물어봐요.",
                 "여행 시작", "tripstartlocal", "아니요");
             return;
         }
@@ -106,7 +106,7 @@ public class Home {
         String where = ar[1].isEmpty() ? ar[0] : ar[1];
         Diag.log(c, "집에서 " + Math.round(d / 1000) + "km 떨어진 곳에 1시간 넘게 머묾 → 국내 여행 시작 물음");
         GeoReceiver.askTrip(c, "🧭 " + (where.isEmpty() ? "집에서 먼 곳" : where) + "에 계시네요",
-            "집에서 " + Math.round(d / 1000) + "km 떨어진 곳이에요. 여행 기록을 시작할까요? 시작하면 머문 숙소·관광지·식당을 자동으로 모으고, 집 근처로 돌아오면 마칠지 물어봅니다.",
+            "집에서 " + Math.round(d / 1000) + "km 떨어진 곳이에요. 여행 기록을 시작할까요? 시작하면 머문 숙소·관광지·식당을 자동으로 모으고, 집 근처로 돌아오면 마칠지 물어봐요.",
             "여행 시작", "tripstartlocal", "아니요");
     }
 
@@ -120,7 +120,7 @@ public class Home {
         if (t - s.getLong("askEndLocalAt", 0) < 6 * 3600_000L) return;
         s.edit().putLong("askEndLocalAt", t).apply();
         Diag.log(c, "국내 여행 중 집 근처로 돌아옴 → 여행 마치기 물음");
-        GeoReceiver.askTrip(c, "🏠 집 근처로 돌아오셨네요", "여행 기록을 마칠까요? 마치면 기록 탭 ‘여행 기록’에서 날짜별로 다시 볼 수 있습니다.",
+        GeoReceiver.askTrip(c, "🏠 집 근처로 돌아오셨네요", "여행 기록을 마칠까요? 마치면 여행 리포트로 날짜별 기록을 보고 공유할 수 있어요.",
             "여행 마치기", "tripend", "아직 여행 중");
     }
 

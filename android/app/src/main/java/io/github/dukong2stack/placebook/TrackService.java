@@ -152,7 +152,7 @@ public class TrackService extends Service {
                     ed.putBoolean("recOn", false).putBoolean("recRunning", false)
                         .putLong("trekNoUntil", now + 3 * 3600_000L);   // 같은 곳에서 다시 자동 시작하지 않게 3시간 쉼
                     Diag.log(this, "자동 시작 산행 → 산행 아님, 기록 지움");
-                    toast("산행 기록을 지웠습니다");
+                    toast("산행 기록을 지웠어요");
                 }
                 break;
             case A_REC_PAUSE:
@@ -210,7 +210,7 @@ public class TrackService extends Service {
                     Diag.log(this, "앱 없이 여행 시작" + (local ? " (국내)" : auto ? " (공항 자동)" : ""));
                     Geo.activity(this, true);
                     if (auto) GeoReceiver.autoNotice(this, intent.getStringExtra("name"));
-                    else toast("✈️ 여행 기록을 시작했습니다");
+                    else toast("✈️ 여행 기록을 시작했어요");
                 }
                 // 앱이 아직 정리하지 않은 여행 점이 있으면 지우지 않음
                 if (!sp.getBoolean("tripSvc", false) && !Store.tripQPending(this)) Store.clear(this, Store.TRIP_LOG);
@@ -228,7 +228,7 @@ public class TrackService extends Service {
                     Geo.activity(this, false);
                     ed.putBoolean("tripAutoOn", false);
                     if (intent.getBooleanExtra("auto", false)) GeoReceiver.endNotice(this, intent.getStringExtra("name"));
-                    else toast(discard ? "배웅·마중으로 보고 여행 기록을 지웠습니다" : "여행 기록을 마쳤습니다. 앱을 열면 정리됩니다");
+                    else toast(discard ? "배웅·마중으로 보고 여행 기록을 지웠어요" : "여행 기록을 마쳤어요. 앱을 열면 정리돼요");
                     break;   // 점은 앱이 정리할 때까지 남겨 둠
                 }
                 ed.putBoolean("tripSvc", false).putBoolean("routeOn", false).putBoolean("rtUsed", false).putBoolean("rtAtHotel", false);
@@ -242,7 +242,7 @@ public class TrackService extends Service {
                     ed.putBoolean("routeOn", true).putLong("routeAt", now).putBoolean("routeEcoTold", false).putBoolean("rtUsed", true).putBoolean("rtAway", false);
                     ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(Store.N_SEE + 22);
                     Store.tripQ(this, "routeon", now);
-                    toast("🛤 동선 기록을 켰습니다. 숙소에 오면 자동으로 꺼집니다");
+                    toast("🛤 동선 기록을 켰어요. 숙소에 오면 자동으로 꺼져요");
                 }
                 tripRate = "";
                 break;
@@ -250,7 +250,7 @@ public class TrackService extends Service {
                 if (sp.getBoolean("routeOn", false)) {
                     ed.putBoolean("routeOn", false);
                     Store.tripQ(this, "routeoff", now);
-                    toast("🛤 동선 기록을 껐습니다");
+                    toast("🛤 동선 기록을 껐어요");
                 }
                 tripRate = "";
                 break;
@@ -542,6 +542,7 @@ public class TrackService extends Service {
     }
 
     private void morningNotice() {
+        if (!Store.ntf(this, "route")) return;
         try {
             String txt = "숙소를 나서셨네요. 오늘 다닌 길도 촘촘히 남기려면 '동선 켜기'를 누르세요.";
             Notification n = new NotificationCompat.Builder(this, Store.CH_ASK)
@@ -558,6 +559,7 @@ public class TrackService extends Service {
     }
 
     private void routeNotice(String title, String txt, int id) {
+        if (!Store.ntf(this, "route")) return;
         try {
             Notification n = new NotificationCompat.Builder(this, Store.CH_ASK)
                 .setSmallIcon(R.drawable.ic_stat_pb).setColor(0xFF1F4D3A)
@@ -594,7 +596,7 @@ public class TrackService extends Service {
             if (batteryLow()) {
                 if (!sp.getBoolean("routeEcoTold", false)) {
                     sp.edit().putBoolean("routeEcoTold", true).apply();
-                    routeNotice("🔋 동선 기록을 절전으로 바꿨어요", "배터리가 20% 아래라 위치를 드물게 받습니다. 충전하면 다시 촘촘하게 기록합니다.", Store.N_SEE + 20);
+                    routeNotice("🔋 동선 기록을 절전으로 바꿨어요", "배터리가 20% 아래라 위치를 드물게 받아요. 충전하면 다시 촘촘하게 기록해요.", Store.N_SEE + 20);
                 }
             } else {
                 boolean veh = sp.getBoolean("veh", false) && t - sp.getLong("vehAt", 0) < 6 * 3600_000L;
@@ -800,13 +802,13 @@ public class TrackService extends Service {
         Diag.log(this, "자동 종료(" + why + "): " + Store.typeName(type) + " " + Store.km(distAt));
         cancelAuto();
         recSlow = false;
-        try {
+        if (Store.ntf(this, "ex")) try {
             Notification n = new NotificationCompat.Builder(this, Store.CH_REC)
                 .setSmallIcon(R.drawable.ic_stat_pb).setColor(0xFF1F4D3A)
-                .setContentTitle(Store.typeName(type) + " 기록을 자동으로 마쳤습니다")
-                .setContentText(tooShort ? "이동 거리가 20m가 안 되어 저장하지 않았습니다." : why + " 마쳤어요 · " + Store.km(distAt) + " · " + Store.dur(acc))
-                .setStyle(new NotificationCompat.BigTextStyle().bigText(tooShort ? "이동 거리가 20m가 안 되어 저장하지 않았습니다."
-                    : why + " 실제로 멈춘 때로 마쳤어요.\n" + Store.km(distAt) + " · " + Store.dur(acc) + "\n앱을 열면 기록 목록에 저장됩니다."))
+                .setContentTitle(Store.typeName(type) + " 기록을 자동으로 마쳤어요")
+                .setContentText(tooShort ? "이동 거리가 20m가 안 되어 저장하지 않았어요." : why + " 마쳤어요 · " + Store.km(distAt) + " · " + Store.dur(acc))
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(tooShort ? "이동 거리가 20m가 안 되어 저장하지 않았어요."
+                    : why + " 실제로 멈춘 때로 마쳤어요.\n" + Store.km(distAt) + " · " + Store.dur(acc) + "\n앱을 열면 기록 목록에 저장돼요."))
                 .setAutoCancel(true).setTimeoutAfter(60 * 60_000L)
                 .setContentIntent(Store.openApp(this, "open:rec", 107)).build();
             ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).notify(Store.N_DONE, n);
@@ -815,6 +817,7 @@ public class TrackService extends Service {
     }
 
     private void askNotice(String title, String text) {
+        if (!Store.ntf(this, "ex")) return;
         try {
             Intent e = new Intent(this, TrackService.class).setAction(A_AUTO_END).putExtra("end", anchorT).putExtra("dist", anchorDist);
             PendingIntent endPI = PendingIntent.getService(this, 121, e, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
@@ -888,7 +891,7 @@ public class TrackService extends Service {
         Store.p(this).edit().putString("wAsk", "trek").putString("wAskTxt", "⛰️ 산행 기록을 시작했어요\n산행이 맞나요?")
             .putString("wAskShort", "⛰️ 산행\n기록 시작\n맞나요?").commit();
         RecWidget.update(this);
-        try {
+        if (Store.ntf(this, "ex")) try {
             String txt = "걸어서 오르막이 이어져 " + new java.text.SimpleDateFormat("H:mm", Locale.KOREA).format(new java.util.Date(t0))
                 + "부터 산행으로 기록하고 있어요. 산행이 아니면 '아니에요'를 누르면 기록을 지웁니다.";
             Notification n = new NotificationCompat.Builder(this, Store.CH_ASK)
@@ -939,7 +942,7 @@ public class TrackService extends Service {
             boolean rt = Store.p(this).getBoolean("routeOn", false);
             b = new NotificationCompat.Builder(this, Store.CH_TRIP)
                 .setContentTitle(rt ? "🛤 동선 기록 중 (" + (Store.p(this).getBoolean("routeFine", false) ? "정밀" : "보통") + ")" : "✈️ 여행 기록 중")
-                .setContentText(rt ? "다닌 길을 촘촘히 기록하고 있습니다. 숙소에 오면 자동으로 꺼집니다." : "머문 곳을 모으고 있습니다. 앱을 열면 정리됩니다.")
+                .setContentText(rt ? "다닌 길을 촘촘히 기록하고 있어요. 숙소에 오면 자동으로 꺼져요." : "머문 곳을 모으고 있어요. 앱을 열면 정리돼요.")
                 .setShowWhen(false)
                 .setContentIntent(Store.openApp(this, "open:trip", 105));
             if (rt) b.addAction(0, "동선 끄기", svc(A_ROUTE_OFF, 107));
@@ -959,12 +962,12 @@ public class TrackService extends Service {
     private void doneNotice(String type, float dist, long acc, int steps, boolean tooShort) {
         try {
             String body = Store.km(dist) + " · " + Store.dur(acc) + (steps > 0 ? " · " + String.format(Locale.US, "%,d", steps) + "걸음" : "")
-                + (tooShort ? "\n이동 거리가 20m가 안 되어 저장하지 않았습니다." : "\n앱을 열면 기록 목록에 저장됩니다.");
+                + (tooShort ? "\n이동 거리가 20m가 안 되어 저장하지 않았어요." : "\n앱을 열면 기록 목록에 저장돼요.");
             Notification n = new NotificationCompat.Builder(this, Store.CH_REC)
                 .setSmallIcon(R.drawable.ic_stat_pb)
                 .setColor(0xFF1F4D3A)
-                .setContentTitle(Store.typeName(type) + (tooShort ? " 기록을 끝냈습니다 (저장 안 함)" : " 기록을 끝냈습니다"))
-                .setContentText(tooShort ? "이동 거리가 20m가 안 되어 저장하지 않았습니다." : Store.km(dist) + " · " + Store.dur(acc) + " · 앱을 열면 저장")
+                .setContentTitle(Store.typeName(type) + (tooShort ? " 기록을 끝냈어요 (저장 안 함)" : " 기록을 끝냈어요"))
+                .setContentText(tooShort ? "이동 거리가 20m가 안 되어 저장하지 않았어요." : Store.km(dist) + " · " + Store.dur(acc) + " · 앱을 열면 저장")
                 .setStyle(new NotificationCompat.BigTextStyle().bigText(body))
                 .setAutoCancel(true)
                 .setTimeoutAfter(30 * 60_000L)
