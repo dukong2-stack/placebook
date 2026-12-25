@@ -12,4 +12,10 @@
     <color name="w_sh">#B3000000</color>
     <color name="w_or">#F2A65A</color>
     <color name="w_red">#E5735F</color>
+    <color name="w2_route">#8EC3FF</color>
+    <color name="w2_pin">#7EE0B0</color>
+    <color name="w2_star">#FFD36E</color>
+    <color name="w2_stop">#FF8A8A</color>
+    <color name="w2_ring">#99FF7A7A</color>
+    <color name="w2_green">#1F9D6B</color>
 </resources>

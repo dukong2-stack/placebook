@@ -53,6 +53,7 @@ public class PickActivity extends Activity {
     private final Handler h = new Handler(Looper.getMainLooper());
     private AlertDialog dlg;
     private String mode;
+    private boolean quick;
     private double lat, lng;
     private boolean got;
 
@@ -60,6 +61,7 @@ public class PickActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         mode = getIntent() != null && "place".equals(getIntent().getStringExtra("mode")) ? "place" : "stop";
+        quick = "place".equals(mode) && getIntent().getBooleanExtra("quick", false);
         SharedPreferences sp = Store.p(this);
         if ("stop".equals(mode) && !sp.getBoolean("tripOn", false)) {
             Toast.makeText(this, "여행 기록 중이 아닙니다", Toast.LENGTH_SHORT).show();
@@ -111,7 +113,7 @@ public class PickActivity extends Activity {
         showWait("주변 장소를 찾는 중…");
         new Thread(() -> {
             List<Cand> L = find(r);
-            h.post(() -> { if (!isFinishing()) showList(L, r); });
+            h.post(() -> { if (isFinishing()) return; if (quick && !L.isEmpty()) showQuick(L, r); else showList(L, r); });
         }).start();
     }
 
@@ -133,10 +135,7 @@ public class PickActivity extends Activity {
             if (!dup) u.add(c);
         }
         final boolean stop = "stop".equals(mode);
-        Collections.sort(u, (a, b2) -> {
-            if (stop && a.d <= 60 && b2.d <= 60 && ord(a.kind) != ord(b2.kind)) return ord(a.kind) - ord(b2.kind);
-            return a.d - b2.d;
-        });
+        Collections.sort(u, (a, b2) -> a.d - b2.d);   // 가까운 순 (넓은 곳 안에 있으면 0m)
         return u.size() > 20 ? new ArrayList<>(u.subList(0, 20)) : u;
     }
 
@@ -179,13 +178,13 @@ public class PickActivity extends Activity {
             for (String t : new String[] { "airport", "bus_station", "train_station", "ferry_terminal", "lodging", "restaurant", "cafe", "bakery", "bar",
                 "tourist_attraction", "museum", "park", "art_gallery", "shopping_mall", "zoo", "aquarium", "amusement_park", "library",
                 "historical_landmark", "church", "performing_arts_theater", "stadium", "observation_deck", "plaza", "visitor_center",
-                "national_park", "hiking_area", "book_store" }) inc.put(t);
+                "national_park", "hiking_area", "book_store", "market", "food_court", "department_store" }) inc.put(t);
             body.put("includedTypes", inc);
             JSONObject center = new JSONObject().put("latitude", lat).put("longitude", lng);
             body.put("locationRestriction", new JSONObject().put("circle", new JSONObject().put("center", center).put("radius", (double) r)));
             String res = http("https://places.googleapis.com/v1/places:searchNearby", "POST", body.toString(), new String[] {
                 "X-Goog-Api-Key", key,
-                "X-Goog-FieldMask", "places.id,places.displayName,places.types,places.location,places.formattedAddress",
+                "X-Goog-FieldMask", "places.id,places.displayName,places.types,places.location,places.formattedAddress,places.viewport",
                 "Referer", "https://dukong2-stack.github.io/placebook/",
                 "Content-Type", "application/json" });
             JSONArray a = new JSONObject(res).optJSONArray("places");
@@ -205,6 +204,15 @@ public class PickActivity extends Activity {
                 float[] dd = new float[1];
                 Location.distanceBetween(lat, lng, x.lat, x.lng, dd);
                 x.d = Math.round(dd[0]);
+                JSONObject vp = o.optJSONObject("viewport");   // 시장·공원처럼 넓은 곳 안에 서 있으면 0m
+                if (vp != null) {
+                    JSONObject lo = vp.optJSONObject("low"), hi = vp.optJSONObject("high");
+                    if (lo != null && hi != null) {
+                        double s0 = lo.optDouble("latitude"), w0 = lo.optDouble("longitude"), n0 = hi.optDouble("latitude"), e0 = hi.optDouble("longitude");
+                        double area = Math.abs(n0 - s0) * Math.abs(e0 - w0) * 1e8;
+                        if (area > 200 && lat >= s0 && lat <= n0 && lng >= w0 && lng <= e0) x.d = 0;
+                    }
+                }
                 out.add(x);
             }
         } catch (Exception ignored) {}
@@ -219,6 +227,7 @@ public class PickActivity extends Activity {
         if (s.matches("(?s).*(bus_station|train_station|ferry_terminal).*") && !s.matches("(?s).*(tourist_attraction|historical_landmark).*")) return "tr";
         if (s.matches("(?s).*(gas_station|rest_stop).*")) return null;
         if (s.matches("(?s).*(lodging|hotel|motel|hostel|guest_house|resort).*")) return "hotel";
+        if (s.matches("(?s)(.* )?(market|food_court|department_store) .*")) return "sight";
         if (s.matches("(?s).*(cafe|bakery|coffee|ice_cream|dessert).*")) return "cafe";
         if (s.matches("(?s).*(restaurant|food|bar |pub|meal).*")) return "food";
         if (s.matches("(?s).*(tourist|museum|park|gallery|attraction|zoo|aquarium|monument|church|place_of_worship|landmark|theater|stadium|observation|plaza|visitor_center|hiking|book_store|library|shopping|mall|amusement).*")) return "sight";
@@ -352,6 +361,55 @@ public class PickActivity extends Activity {
         LinearLayout.LayoutParams l3 = new LinearLayout.LayoutParams(0, dp(44), 1.2f);
         l3.setMarginStart(dp(8));
         bar.addView(dir, l3);
+        b.addView(bar);
+        show(b);
+    }
+
+    /** 여기 저장: 가장 가까운 한 곳 + [저장] (다른 곳 고르기는 목록으로) */
+    private void showQuick(List<Cand> L, int r) {
+        quick = false;   // '다른 곳'을 누르면 목록
+        Cand c = L.get(0);
+        LinearLayout b = box();
+        b.addView(text("여기를 내 장소로 저장할까요?", 18, 0xFFFFFFFF, true));
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(dp(10), dp(14), dp(10), dp(14));
+        GradientDrawable rb = new GradientDrawable();
+        rb.setColor(0xFF1A2D48);
+        rb.setCornerRadius(dp(12));
+        row.setBackground(rb);
+        TextView ic = text(icon(c.kind), 24, 0xFFFFFFFF, false);
+        ic.setGravity(Gravity.CENTER);
+        row.addView(ic, new LinearLayout.LayoutParams(dp(40), LinearLayout.LayoutParams.WRAP_CONTENT));
+        LinearLayout mid = new LinearLayout(this);
+        mid.setOrientation(LinearLayout.VERTICAL);
+        TextView nm = text(c.name, 16, 0xFFFFFFFF, true);
+        nm.setMaxLines(2);
+        nm.setEllipsize(android.text.TextUtils.TruncateAt.END);
+        mid.addView(nm);
+        mid.addView(text(label(c.kind) + " · " + (c.d < 1000 ? c.d + "m" : String.format(Locale.US, "%.1fkm", c.d / 1000f)), 12, 0xFF9FB2C8, false));
+        row.addView(mid, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rp.topMargin = dp(12);
+        b.addView(row, rp);
+        TextView hint = text("이름은 나중에 앱에서 고칠 수 있어요", 12, 0xFF9FB2C8, false);
+        hint.setPadding(0, dp(8), 0, 0);
+        b.addView(hint);
+        LinearLayout bar = new LinearLayout(this);
+        bar.setOrientation(LinearLayout.HORIZONTAL);
+        bar.setPadding(0, dp(14), 0, 0);
+        Button no = btn("취소", false), other = btn("다른 곳", false), ok = btn("저장", true);
+        no.setOnClickListener(x -> finish());
+        other.setOnClickListener(x -> showList(L, r));
+        ok.setOnClickListener(x -> pick(c, L));
+        bar.addView(no, new LinearLayout.LayoutParams(0, dp(46), 1f));
+        LinearLayout.LayoutParams l2 = new LinearLayout.LayoutParams(0, dp(46), 1f);
+        l2.setMarginStart(dp(8));
+        bar.addView(other, l2);
+        LinearLayout.LayoutParams l3 = new LinearLayout.LayoutParams(0, dp(46), 1.3f);
+        l3.setMarginStart(dp(8));
+        bar.addView(ok, l3);
         b.addView(bar);
         show(b);
     }

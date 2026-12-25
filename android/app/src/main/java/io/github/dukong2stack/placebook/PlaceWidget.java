@@ -91,6 +91,13 @@ public class PlaceWidget extends AppWidgetProvider {
         return pickIntent(c, "place", req);
     }
 
+    /** 여기 저장: 가장 가까운 곳 하나를 보여 주고 [저장] 한 번 (다른 곳은 그 창에서 고름) */
+    static PendingIntent quickIntent(Context c, int req) {
+        Intent i = new Intent(c, PickActivity.class).putExtra("mode", "place").putExtra("quick", true)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        return PendingIntent.getActivity(c, req, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
     /** 후보 목록 창(PickActivity): mode = stop(머문 곳 담기) / place(내 장소 추가) */
     static PendingIntent pickIntent(Context c, String mode, int req) {
         Intent i = new Intent(c, PickActivity.class).putExtra("mode", mode)
@@ -123,60 +130,54 @@ public class PlaceWidget extends AppWidgetProvider {
             boolean on = sp.getBoolean("tripOn", false);
             JSONObject trip = on ? d.optJSONObject("trip") : null;
             Store.widgetBg(c, v, on ? R.drawable.w_bg_trip : R.drawable.w_bg,
-                new int[] {}, new int[] { R.id.w_psub, R.id.w_psub2, R.id.w_hcap });
+                new int[] {}, new int[] { R.id.w_psub, R.id.w_isub, R.id.w_ssub, R.id.w_b1t, R.id.w_b2t, R.id.w_b3t, R.id.w_b4t });
+            v.setViewVisibility(R.id.w_idle, on ? View.GONE : View.VISIBLE);
+            v.setViewVisibility(R.id.w_on, on ? View.VISIBLE : View.GONE);
             if (on) {
                 long st = sp.getLong("tripOnAt", System.currentTimeMillis());
                 boolean asking = System.currentTimeMillis() - sp.getLong("endAskAt", 0) < 6000;
-                v.setInt(R.id.w_pmain, "setBackgroundResource", R.drawable.w_circle_red);
-                v.setImageViewResource(R.id.w_pmainic, R.drawable.ic_w_stop);
-                v.setOnClickPendingIntent(R.id.w_pmain, asking ? Store.tripPI(c, false, false, 467) : bc(c, A_END_ASK, 468));
-                if (trip != null) {
-                    v.setTextViewText(R.id.w_ptitle, trip.optString("title", "여행"));
-                    v.setTextViewText(R.id.w_pday, "Day " + trip.optInt("day", 1));
-                    StringBuilder sb = new StringBuilder("오늘 " + trip.optInt("n", 0) + "곳");
-                    JSONArray ch = trip.optJSONArray("chips");
-                    if (ch != null) for (int j = 0; j < Math.min(2, ch.length()); j++) sb.append(" · ").append(ch.optString(ch.length() - 1 - j));
-                    v.setTextViewText(R.id.w_psub, sb.toString());
-                } else {
-                    v.setTextViewText(R.id.w_ptitle, "여행 중");
-                    long day = (System.currentTimeMillis() - st) / 86400_000L + 1;
-                    v.setTextViewText(R.id.w_pday, "Day " + day);
-                    v.setTextViewText(R.id.w_psub, new java.text.SimpleDateFormat("M.d HH:mm 시작", java.util.Locale.KOREA).format(new java.util.Date(st)));
-                }
-                v.setViewVisibility(R.id.w_pday, View.VISIBLE);
-                v.setTextViewText(R.id.w_psub2, asking ? "■ 한 번 더 누르면 여행을 마칩니다" : "■ 두 번 눌러 여행 마치기");
-                v.setViewVisibility(R.id.w_pstack, View.VISIBLE);
-                v.setOnClickPendingIntent(R.id.w_padd, pickIntent(c, "stop", 461));
-                // 🛤 동선 기록 켜기·끄기 (켜면 지난번에 고른 보통·정밀로)
                 boolean rt = sp.getBoolean("routeOn", false);
+                String title = "여행 중", sub;
+                if (trip != null) {
+                    title = trip.optString("title", "여행");
+                    sub = "Day " + trip.optInt("day", 1) + " · 오늘 " + trip.optInt("n", 0) + "곳";
+                } else {
+                    sub = "Day " + ((System.currentTimeMillis() - st) / 86400_000L + 1);
+                }
+                if (rt) sub = "● 동선 기록 중 · " + new java.text.SimpleDateFormat("HH:mm", java.util.Locale.KOREA).format(new java.util.Date(sp.getLong("routeAt", System.currentTimeMillis()))) + "~";
+                if (asking) sub = "■ 한 번 더 누르면 여행을 마쳐요";
+                v.setTextViewText(R.id.w_ptitle, title);
+                v.setTextViewText(R.id.w_psub, sub);
+                if (rt || asking) v.setTextColor(R.id.w_psub, c.getResources().getColor(R.color.w2_stop, null));
+                // ① 중지 (두 번 눌러 마침)
+                v.setInt(R.id.w_b1c, "setBackgroundResource", asking ? R.drawable.w2_red : R.drawable.w2_ring);
+                v.setImageViewResource(R.id.w_b1i, asking ? R.drawable.ic_w2_stop_wh : R.drawable.ic_w2_stop);
+                v.setTextViewText(R.id.w_b1t, asking ? "한 번 더" : "중지");
+                v.setOnClickPendingIntent(R.id.w_b1, asking ? Store.tripPI(c, false, false, 467) : bc(c, A_END_ASK, 468));
+                // ② 동선: 기록 중이면 빨간 원 + ■ '동선 끄기'
+                v.setInt(R.id.w_b2c, "setBackgroundResource", rt ? R.drawable.w2_red : R.drawable.w_circle);
+                v.setImageViewResource(R.id.w_b2i, rt ? R.drawable.ic_w2_stop_wh : R.drawable.ic_w2_route);
+                v.setTextViewText(R.id.w_b2t, rt ? "동선 끄기" : "동선");
+                if (rt) v.setTextColor(R.id.w_b2t, c.getResources().getColor(R.color.w2_stop, null));
+                v.setOnClickPendingIntent(R.id.w_b2, Store.routePI(c, !rt, rt ? 469 : 470));
+                // ③ 머문 곳 (이번 여행 기록에) · ④ 내 장소 (바로 저장 확인 창)
+                v.setOnClickPendingIntent(R.id.w_b3, pickIntent(c, "stop", 461));
+                v.setOnClickPendingIntent(R.id.w_b4, quickIntent(c, 465));
+                v.setOnClickPendingIntent(R.id.w_pleft, Store.openApp(c, "open:trip", 463));
+                // 좁게 줄이면 버튼 사이를 좁힘 (안드로이드 12+)
                 int mw = 0;
                 try { mw = m.getAppWidgetOptions(ids[0]).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH); } catch (Exception ignored) {}
-                boolean narrow = mw > 0 && mw < 300;   // 4칸 이하로 줄이면 버튼 글자를 짧게
-                v.setInt(R.id.w_proute, "setBackgroundResource", rt ? R.drawable.w_pill_red : R.drawable.w_pill_blue);
-                v.setTextViewText(R.id.w_proute, rt ? "■ 동선 끄기" : (narrow ? "🛤 동선" : "🛤 동선 기록"));
-                v.setTextViewText(R.id.w_padd, narrow ? "📍 머문 곳" : "📍 머문 곳 기록");
-                v.setOnClickPendingIntent(R.id.w_proute, Store.routePI(c, !rt, rt ? 469 : 470));
-                if (rt && !asking) v.setTextViewText(R.id.w_psub2, "🛤 " + new java.text.SimpleDateFormat("HH:mm", java.util.Locale.KOREA).format(new java.util.Date(sp.getLong("routeAt", System.currentTimeMillis()))) + "부터 동선 기록 중");
+                if (android.os.Build.VERSION.SDK_INT >= 31 && mw > 0) {
+                    float gap = mw < 300 ? 12f : mw < 340 ? 20f : 30f;
+                    for (int id : new int[] { R.id.w_b2, R.id.w_b3, R.id.w_b4 })
+                        v.setViewLayoutMargin(id, RemoteViews.MARGIN_START, gap, android.util.TypedValue.COMPLEX_UNIT_DIP);
+                }
             } else {
-                v.setInt(R.id.w_pmain, "setBackgroundResource", R.drawable.w_circle_blue);
-                v.setImageViewResource(R.id.w_pmainic, R.drawable.ic_w_plane_wh);
-                v.setOnClickPendingIntent(R.id.w_pmain, Store.tripPI(c, true, true, 462));
-                v.setTextViewText(R.id.w_ptitle, "여행 시작");
-                v.setViewVisibility(R.id.w_pday, View.GONE);
                 JSONObject last = d.optJSONObject("last");
-                v.setTextViewText(R.id.w_psub, last != null ? "지난 여행 · " + last.optString("title") + " (" + last.optInt("m") + "월)" : "아직 여행 기록 없음");
-                v.setTextViewText(R.id.w_psub2, "✈ 누르면 바로 기록 시작");
-                v.setViewVisibility(R.id.w_pstack, View.GONE);
+                v.setTextViewText(R.id.w_isub, "누르면 바로 기록");
+                v.setOnClickPendingIntent(R.id.w_istart, Store.tripPI(c, true, true, 462));
+                v.setOnClickPendingIntent(R.id.w_isave, quickIntent(c, 466));
             }
-            v.setOnClickPendingIntent(R.id.w_pleft, Store.openApp(c, "open:trip", 463));
-
-            // 오른쪽: 지금 여기
-            String dist = sp.getString("hDist", ""), sub = sp.getString("hSub", "");
-            v.setTextViewText(R.id.w_hcap, !dist.isEmpty() ? "지금 여기 · " + dist : sub.isEmpty() ? "지금 여기" : sub);
-            v.setTextViewText(R.id.w_hname, hereName(sp));
-            v.setOnClickPendingIntent(R.id.w_href, refreshIntent(c, 464));
-            v.setOnClickPendingIntent(R.id.w_hbox, pickIntent(c, "place", 466));
-            v.setOnClickPendingIntent(R.id.w_hsave, confirmIntent(c, 465));
             m.updateAppWidget(ids, v);
         } catch (Exception ignored) {}
     }

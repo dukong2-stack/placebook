@@ -755,6 +755,7 @@ html[data-theme="dark"] .rep-chip{background:#24406e;color:#cfe2ff}.rep-chip.hot
 .rp-pv{display:inline-flex!important;align-items:center;gap:6px;padding-left:5px;margin-left:auto;flex:none!important;width:auto!important}
 .rp-pv span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#F2B53A;font-size:16px;line-height:1;box-shadow:0 0 0 2px #F2B53A55}
 #rp-story.grow{transition:height .15s}
+.bu-card{position:relative}.bu-shi{position:absolute;top:8px;right:8px;width:30px;height:30px}
 .sa-ch{margin-left:auto;color:var(--muted);font-size:18px;flex:none}
 .sa-rp{position:relative;overflow:hidden;border:1.5px solid #3f6fb0;background:linear-gradient(120deg,#1d3d7a,#6a3a8f);color:#fff;padding:13px 12px;margin-top:4px}
 .sa-rp.hasph{background:#172131}
@@ -829,6 +830,19 @@ html[data-theme="dark"] .rep-chip{background:#24406e;color:#cfe2ff}.rep-chip.hot
 .stag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:6px;padding:0 5px;margin-left:2px;line-height:17px;vertical-align:1px}
 .stag.tp{background:#3BA55C33;color:#7BD891}.stag.tm{background:#4F9BE633;color:#8DC1F5}.stag.th{background:#9B7BE633;color:#C3AEF5}.stag.tq{background:#F0A04B33;color:#F5C27F}
 .ti-sure{font-size:11.5px;padding:2px 8px}
+#trkList .ti,.sheet .ti{display:grid;grid-template-columns:32px minmax(0,1fr);column-gap:10px;row-gap:0;align-items:start;position:relative}
+.sheet .ti>.ti-ic{grid-row:1/span 2}
+.sheet .ti>.ti-b{grid-column:2;padding-right:30px}
+.sheet .ti>.ti-b b{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
+.sheet .ti>.ti-a{grid-column:2;justify-content:flex-start;flex-wrap:wrap;gap:4px 14px;margin-top:3px}
+.sheet .ti>.ti-a:empty{display:none}
+.sheet .ti>.ti-a .btn.small,.sheet .ti>.ti-a .xbtn.ph-pb{border:0;background:none;padding:2px 0;height:auto;min-height:0;font-size:12.5px;font-weight:700;color:var(--pine);box-shadow:none}
+html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .sheet .ti>.ti-a .xbtn.ph-pb{color:#8EC3FF}
+.sheet .ti>.ti-a [data-tact=stop2place]{color:#C99A3A!important}html[data-theme="dark"] .sheet .ti>.ti-a [data-tact=stop2place]{color:#E8CD8E!important}
+.sheet .ti>.ti-a [data-tact=stop2place]::before{content:'☆ '}
+.sheet .ti>.ti-a .ti-sure::before{content:'✓ '}
+.sheet .ti>.ti-a .xbtn[data-tact=hide],.sheet .ti>.ti-a .xbtn[data-tact=stopdel]{position:absolute;top:8px;right:0;margin:0;width:26px;height:26px}
+.sheet .tnight>.ti-b,.sheet .tep>.ti-b{padding-right:0}
 .acc-ln{font-size:12px;color:var(--muted);margin:2px 0 8px;line-height:1.6}.acc-ln b{color:var(--ink)}
 .intro-c{border-radius:14px;padding:13px 14px;margin-bottom:9px;color:#fff}.intro-c h3{margin:0 0 4px;font-size:15px;color:#fff!important}.intro-c p{margin:0;font-size:13px;line-height:1.5;opacity:.95}
 #f-planWrap{display:flex;gap:8px;align-items:center;font-size:13px;margin:4px 0 8px}#f-planWrap[hidden]{display:none}
@@ -1349,7 +1363,7 @@ html[data-theme="dark"] .rep-chip{background:#24406e;color:#cfe2ff}.rep-chip.hot
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v229 (2026.12.25)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v230 (2026.12.25)</span></div>
               <button class="srow" data-blog="story"><span class="sic">📖</span><span class="st">사용법·여행 사례 (블로그)<small>dukong2.tistory.com</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="news"><span class="sic">🆕</span><span class="st">새 기능 소식<small>버전마다 바뀐 점</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="talk"><span class="sic">💬</span><span class="st">의견 보내기<small>블로그 방명록</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -8645,13 +8659,22 @@ function buMainHTML(){
   <div class="pl-sec"><span>🗂 내 버킷 목록</span>${B.lists.length>1?`<button data-bu="ord">${BU.ord?'✓ 순서 다 바꿈':'≡ 순서'}</button>`:''}</div>
   ${B.lists.map((l,li)=>{const n=l.items.length,d=l.items.filter(i=>i.done).length,nx=l.items.find(i=>!i.done);
     if(BU.ord)return `<div class="bu-card bu-ordc"><span class="bu-ic" style="background:${l.col}33">${l.ic}</span><b style="flex:1">${esc(l.name)}</b><span class="bu-mv"><button data-bu="lup" data-id="${l.id}"${li?'':' disabled'}>▲</button><button data-bu="ldn" data-id="${l.id}"${li<B.lists.length-1?'':' disabled'}>▼</button></span></div>`;
-    return `<button class="bu-card" data-bu="open" data-id="${l.id}"><div class="bu-lt"><span class="bu-ic" style="background:${l.col}33">${l.ic}</span><span class="bu-ln"><b>${esc(l.name)}<span class="bu-tag">${BU_KIND[l.kind]||BU_KIND_OLD[l.kind]||''}</span></b><small>${n?`${n}곳 중 ${d}곳${nx?' · 다음: '+esc(nx.name):' · 모두 달성!'}`:'아직 비어 있어요 · 눌러서 담기'}</small></span></div>${buBar(buPct(d,n),l.col)}</button>`}).join('')}
+    return `<button class="bu-card" data-bu="open" data-id="${l.id}">${n?`<span class="shi bu-shi" role="button" data-bushare="${l.id}" aria-label="공유">${SHI}</span>`:''}<div class="bu-lt"><span class="bu-ic" style="background:${l.col}33">${l.ic}</span><span class="bu-ln"><b>${esc(l.name)}<span class="bu-tag">${BU_KIND[l.kind]||BU_KIND_OLD[l.kind]||''}</span></b><small>${n?`${n}곳 중 ${d}곳${nx?' · 다음: '+esc(nx.name):' · 모두 달성!'}`:'아직 비어 있어요 · 눌러서 담기'}</small></span></div>${buBar(buPct(d,n),l.col)}</button>`}).join('')}
   <button class="btn bu-new" data-bu="newlist">＋ 새 목록 만들기</button>
   ${B.lists.length?'':`<p class="hint" style="margin-top:10px">예) 가고 싶은 국내 명산, 해외 트레킹 코스, 세계 절경, 해 보고 싶은 것. 이름만 쓰면 위치를 찾아 두고, 그곳에 가면 저절로 체크됩니다.</p>`}`;
 }
+// 버킷 목록 공유: 목록 이름·달성 수·항목(✓/☐)을 글로 보내기
+function buShareText(l){const its=l.items.slice().sort((a,b)=>(!!a.done)-(!!b.done)),d=l.items.filter(i=>i.done).length;
+  return `${l.ic} ${l.name} — ${l.items.length}곳 중 ${d}곳 달성\n`+its.map(it=>`${it.done?'✅':'⬜'} ${it.name}${it.when&&!it.done?' ('+it.when+')':''}`).join('\n')+`\n\n마이트립로그로 만든 버킷 목록 · ${APP_LINKS.web}get.html`}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-bushare]');if(!b)return;e.preventDefault();e.stopPropagation();const l=buList(b.dataset.bushare);if(!l)return;
+  if(!l.items.length){toast('아직 담은 곳이 없어요.');return}
+  const text=buShareText(l),title=`${l.name} 버킷 목록`;
+  if(NAT){NAT.call('share',{title,text}).catch(()=>{});return}
+  if(navigator.share){try{await navigator.share({title,text});return}catch(er){if(er&&er.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text);toast('목록을 복사했어요.')}catch(er){prompt('아래 글을 복사하세요.',text)}},true);
 function buListHTML(l){
   const its=l.items.slice().sort((a,b)=>(!!a.done)-(!!b.done));
-  return `<header class="ph"><button class="xbtn bu-back" data-bu="back" aria-label="뒤로">‹</button><h1 style="font-size:20px">${l.ic} ${esc(l.name)}</h1><button class="btn small" data-bu="editlist" data-id="${l.id}" style="margin-left:auto">목록 고치기</button></header>
+  return `<header class="ph"><button class="xbtn bu-back" data-bu="back" aria-label="뒤로">‹</button><h1 style="font-size:20px">${l.ic} ${esc(l.name)}</h1><button class="btn small" data-bu="editlist" data-id="${l.id}" style="margin-left:auto">목록 고치기</button><button class="shi" data-bushare="${l.id}" aria-label="이 목록 공유">${SHI}</button></header>
   <div class="bu-box">${its.length?its.map(it=>{const i=l.items.indexOf(it);
     const meta=[it.done?`${new Date(it.done).toLocaleDateString('ko-KR',{year:'numeric',month:'numeric',day:'numeric'})} 달성${it.by==='auto'?' (자동)':''}`:'',!it.done&&isFinite(it.lat)&&buHere()?fmtD(dist(buHere(),it)):'',it.when&&!it.done?it.when:'',!isFinite(it.lat)&&it.lvl!=='country'?'직접 체크':'',it.memo||''].filter(Boolean).join(' · ');
     return `<div class="bu-it${it.done?' done':''}"><button class="bu-ck${it.done?' on':''}" data-bu="ck" data-l="${l.id}" data-id="${it.id}" aria-label="${it.done?'달성 취소':'달성 체크'}">${it.done?'✓':''}</button><button class="bu-in" data-bu="item" data-l="${l.id}" data-id="${it.id}">${esc(it.name)}<small>${esc(meta)}</small></button>${it.done?'':`<span class="bu-mv"><button data-bu="up" data-l="${l.id}" data-id="${it.id}"${i?'':' disabled'} aria-label="위로">▲</button><button data-bu="dn" data-l="${l.id}" data-id="${it.id}" aria-label="아래로">▼</button></span>`}</div>`}).join(''):'<p class="hint" style="padding:8px 2px">아래에 이름을 써서 담아 보세요.</p>'}</div>
