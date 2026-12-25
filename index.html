@@ -740,7 +740,10 @@ button.ti-b{cursor:pointer}
 .rd-phf{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}.rd-phf .hint{margin:0}
 .rep-go{border-color:#E6337A55;background:color-mix(in srgb,#E6337A 8%,var(--card))}
 .rep-go.hot{border:1.5px solid #2E7BD6;background:color-mix(in srgb,#2E7BD6 10%,var(--card))}
-.ri .rep-chip{display:inline-block;align-self:flex-start;margin:6px 0 0}
+.tc-side{flex:none;margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:6px;align-self:flex-start}
+.trip-c .tc-side .shi{margin-left:0}
+.rep-lnk{font-size:11.5px;font-weight:800;color:#2E7BD6;white-space:nowrap;padding:2px 0;cursor:pointer}
+html[data-theme="dark"] .rep-lnk{color:#8EC3FF}
 .rep-chip{flex:none;align-self:center;font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:color-mix(in srgb,#2E7BD6 18%,var(--card));color:#2E7BD6;border:0;white-space:nowrap;margin-left:4px}
 html[data-theme="dark"] .rep-chip{background:#24406e;color:#cfe2ff}.rep-chip.hot{background:#2E7BD6!important;color:#fff!important}
 .sa-rep{border:2px solid #2E7BD6;border-radius:16px;overflow:hidden;background:var(--paper);margin:4px 0 10px}
@@ -1318,7 +1321,7 @@ html[data-theme="dark"] .rep-chip{background:#24406e;color:#cfe2ff}.rep-chip.hot
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v221 (2026.12.25)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v222 (2026.12.25)</span></div>
               <button class="srow" data-blog="story"><span class="sic">📖</span><span class="st">사용법·여행 사례 (블로그)<small>dukong2.tistory.com</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="news"><span class="sic">🆕</span><span class="st">새 기능 소식<small>버전마다 바뀐 점</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="talk"><span class="sic">💬</span><span class="st">의견 보내기<small>블로그 방명록</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -5416,7 +5419,7 @@ function renderTripPane(){widgetSync();
       <span class="trip-th">${tripThumb(x)}</span>
       <span class="ri"><span class="nm">${esc(x.title)}</span>
       <span class="meta"><span>${(()=>{const c=tripCountries(x);const r=tripRegion(x);return esc(tripCtLabel(x).join('·'))+(r?' '+esc(r):'')+' · '})()}${nd(tS(x))} ~ ${x.end?nd(tE(x)):'진행 중'} · ${st.days}일</span></span>
-      <span class="meta"><span>장소 ${st.spots}곳</span>${routeDays(x).length?`<span>· 🛤 ${routeDays(x).length}개</span>`:''}${st.eps?`<span>· 일기 ${st.eps}</span>`:''}${st.steps?`<span>· ${st.steps.toLocaleString()}걸음</span>`:''}</span><span class="rep-chip" role="button" data-repgo="${esc(x.id)}">📰 리포트</span></span>${shiBtn('trip',x.id)}</button>`};
+      <span class="meta"><span>장소 ${st.spots}곳</span>${routeDays(x).length?`<span>· 🛤 ${routeDays(x).length}개</span>`:''}${st.eps?`<span>· 일기 ${st.eps}</span>`:''}${st.steps?`<span>· ${st.steps.toLocaleString()}걸음</span>`:''}</span></span><span class="tc-side">${shiBtn('trip',x.id)}<span class="rep-lnk" role="button" data-repgo="${esc(x.id)}">📰 리포트</span></span></button>`};
   const all=S.trips.filter(x=>x!==t).sort((a,b)=>b.start-a.start);
   const ctOf=tripCtLabel;
   const cc={};all.forEach(x=>ctOf(x).forEach(c=>cc[c]=(cc[c]||0)+1));
@@ -8226,15 +8229,14 @@ function repOpen(t){
   sheet(`<h2 class="sh-title">📰 여행 리포트</h2>
     <p class="hint" style="margin-top:-6px">한 화면에서 탭으로 보는 웹 리포트를 만들어 링크로 보냅니다. 사진은 들어가지 않아요.</p>
     <label>리포트 제목<input id="rp-ti" value="${esc(t.repTitle||((tripCity(t)||'')+' 여행').trim())}" maxlength="40"></label>
-    <p class="bu-lbl">날마다 한마디 <small class="hint">(이야기 글의 재료 — 일기·메모와 함께 엮여요)</small></p>
-    ${DS.map(x=>{const eps=(t.eps||[]).filter(e=>e.text&&dayKey(e.at)===x.k),mm=memoOf(x.k);
-      return `<div class="rp-day"><b>Day ${x.d} · ${nd(tS(t)+x.d-1)}</b>
-        ${eps.map(e=>`<label class="rp-ep"><input type="checkbox" data-rpe="${esc(e.id)}"${(o.skipEp||{})[e.id]?'':' checked'}><span>✍️ ${esc(String(e.text).slice(0,70))}${String(e.text).length>70?'…':''}</span></label>`).join('')}
-        ${mm.map(m=>`<p class="rp-memo">${esc(m.slice(0,80))}</p>`).join('')}
-        <textarea data-rpn="${x.k}" rows="2" placeholder="이날 어땠나요? 한 줄 남기면 리포트 맨 위에 보여요">${esc((t.dayNote||{})[x.k]||'')}</textarea></div>`}).join('')}
     <p class="bu-lbl">이야기 — 한 편의 글 <small class="hint">(리포트 ‘이야기’ 탭에 이 글만 보여요)</small></p>
     <div class="btns" style="margin:0 0 6px"><button class="btn small" data-rp="weave" data-id="${esc(t.id)}">✍️ 한 편으로 엮기</button></div>
-    <textarea id="rp-story" rows="9" placeholder="‘한 편으로 엮기’를 누르면 위의 한마디·일기·들른 곳으로 글이 만들어져요. 직접 고쳐 쓰면 그 글이 리포트에 실려요.&#10;비워 두면 리포트를 만들 때 자동으로 엮어요.">${esc(t.story||'')}</textarea>
+    <textarea id="rp-story" rows="9" placeholder="‘한 편으로 엮기’를 누르면 여행 일기·오늘 한마디·들른 곳으로 글이 만들어져요. 직접 고쳐 쓰면 그 글이 리포트에 실려요.&#10;비워 두면 리포트를 만들 때 자동으로 엮어요.">${esc(t.story||'')}</textarea>
+    <p class="bu-lbl">여행 일기 <small class="hint">(✍️ 일기 쓰기로 남긴 글 · 체크한 것만 리포트에 실려요)</small></p>
+    ${(()=>{const L=DS.map(x=>{const eps=(t.eps||[]).filter(e=>e.text&&dayKey(e.at)===x.k);if(!eps.length)return '';
+      return `<div class="rp-day"><b>Day ${x.d} · ${nd(tS(t)+x.d-1)}</b>
+        ${eps.map(e=>`<label class="rp-ep"><input type="checkbox" data-rpe="${esc(e.id)}"${(o.skipEp||{})[e.id]?'':' checked'}><span>✍️ ${esc(String(e.text).slice(0,70))}${String(e.text).length>70?'…':''}</span></label>`).join('')}</div>`}).join('');
+      return L||'<p class="hint">아직 쓴 여행 일기가 없어요. 여행 상세의 ✍️ 일기 쓰기로 남기면 여기에 보여요.</p>'})()}
     <p class="bu-lbl">보여 줄 것</p>
     <label class="pa-i" style="border:0"><input type="checkbox" id="rp-hh"${o.hideHotel!==false?' checked':''}> 숙소 위치는 지도에서 빼기 (이름만)</label>
     <label class="pa-i" style="border:0"><input type="checkbox" id="rp-nt"${o.noTime?' checked':''}> 시각 숨기기</label>
@@ -8254,7 +8256,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-rp]'
   const o=repRead(t);
   if(b.dataset.rp==='weave'){const ta=$('#rp-story');if(ta.value.trim()&&!confirm('지금 쓴 글을 새로 엮은 글로 바꿀까요?'))return;
     const o=repRead(t);const d=await repBuild({...t,story:''},o);ta.value=d.sy||'';
-    if(!d.sy)toast('엮을 메모가 아직 없어요. 위에 날마다 한마디를 남겨 보세요.');else{toast('엮었어요. 고쳐 쓴 뒤 저장하면 리포트에 실려요.');ta.focus()}return}
+    if(!d.sy)toast('엮을 글이 아직 없어요. ✍️ 일기 쓰기나 저녁 ‘오늘 한마디’로 남겨 보세요.');else{toast('엮었어요. 고쳐 쓴 뒤 저장하면 리포트에 실려요.');ta.focus()}return}
   if(b.dataset.rp==='save'){toast('저장했어요. 그날 한마디는 여행 상세에도 보여요.');openTrip(t.id,true);return}
   let url;try{url=await repLink(t,o)}catch(er){toast('리포트를 만들지 못했습니다.');return}
   if(b.dataset.rp==='view'){webView(url,'여행 리포트 미리보기');return}
