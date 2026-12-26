@@ -134,7 +134,7 @@ html[data-design="c"] .rec-startrow .rec-start{background:radial-gradient(circle
 
 /* ===== 대시보드형 기록 탭 ===== */
 .dz-hero{position:relative;height:340px;margin:0 -14px 10px;overflow:hidden;isolation:isolate}
-.dz-hero .leaflet-bottom.leaflet-right{bottom:76px}.dz-map{z-index:0}.dz-fade{z-index:3}.dz-live,.dz-cnt{z-index:5}.dz-hero .leaflet-control-attribution{font-size:9px;opacity:.7}
+.dz-hero .leaflet-bottom.leaflet-right{bottom:76px}.dz-map{z-index:0}.dz-fade{z-index:3}.dz-live{z-index:5}.dz-hero .leaflet-control-attribution{font-size:9px;opacity:.7}
 .dz-map{position:absolute;inset:0;pointer-events:none}.dz-mapin{position:absolute;inset:0}.dz-mapin.none{background:linear-gradient(160deg,#1B3B6F,#3E5FA8 60%,#E6337A 140%)}
 .dz-fade{position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(180deg,transparent,var(--paper));pointer-events:none}
 .dz-glass{background:color-mix(in srgb,var(--card) 62%,transparent);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border:1px solid color-mix(in srgb,#fff 45%,transparent);box-shadow:0 8px 28px rgba(0,0,0,.14)}
@@ -145,7 +145,10 @@ html[data-theme="dark"] .dz-glass{background:rgba(20,20,38,.55);border-color:rgb
 .dz-open{margin-left:auto;border:0;border-radius:999px;padding:5px 11px;font:700 12px inherit;font-family:inherit;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
 .dz-t{margin:6px 0 0;font-size:27px;line-height:1.1;font-weight:850;letter-spacing:-.035em;color:var(--ink)}
 .dz-s{margin:5px 0 0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dz-cnt{position:absolute;right:14px;bottom:56px;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;color:var(--ink)}
+.dz-pills{position:absolute;right:14px;bottom:84px;display:flex;gap:6px;z-index:5}
+.dz-cnt{border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;color:var(--ink);font-family:inherit}
+.dz-rt{color:#E6337A}html[data-theme="dark"] .dz-rt{color:#FF8CB6}
+.dz-tap{position:absolute;inset:0;z-index:4;border:0;background:none;padding:0}
 .dz-pin{width:26px;height:26px;border-radius:50%;background:#3E5FA8;color:#fff;border:3px solid #fff;font:800 11px/20px 'Pretendard Variable',sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 .dz-pin.h{background:#fff;font-size:12px;line-height:20px}
 html[data-theme="dark"] .dz-pin{background:#7B8CFF}
@@ -192,6 +195,30 @@ html[data-dash] .my-sum .ms{background:var(--paper);border-radius:18px;display:f
 html[data-dash] .my-sum .ms:first-child{grid-row:1/3;background:linear-gradient(160deg,#1B3B6F,#3E5FA8 52%,#E6337A 125%)}
 html[data-dash] .my-sum .ms:first-child b{color:#fff;font-size:38px}html[data-dash] .my-sum .ms:first-child span{color:#ffffffc0}
 html[data-dash] .my-sum b{font-size:24px;font-weight:850;letter-spacing:-.03em;color:var(--ink)}
+
+/* ===== 새 디자인(리포트형·대시보드형): 코드에 박힌 예전 파랑을 분홍 강조색으로 ===== */
+html[data-design="c"] .my-yseg button[aria-pressed=true]{color:var(--pine)!important}
+html[data-design="c"][data-theme="dark"] .my-yseg button[aria-pressed=true]{background:var(--pine)!important;color:#fff!important}
+html[data-design="c"] .bg-i{background:radial-gradient(circle at 35% 30%,#FF9CC2,#E6337A);box-shadow:0 2px 8px rgba(230,51,122,.35)}
+html[data-design="c"] .poi-l{border-color:var(--pine)}html[data-design="c"] .poi-l.sel{background:#E6337A}
+html[data-design="c"][data-theme="dark"] .chip[aria-pressed="true"],html[data-design="c"][data-theme="dark"] .btn.soft,html[data-design="c"][data-theme="dark"] #recType button[aria-pressed="true"]{background:color-mix(in srgb,var(--pine) 18%,var(--card));color:#FFD3E4;border-color:var(--pine)}
+html[data-design="c"][data-theme="dark"] .shi{color:var(--pine)}
+html[data-design="c"][data-theme="dark"] #mapChips .chip[aria-pressed="true"]{background:#E6337A;border-color:#E6337A;color:#fff}
+html[data-design="c"] .rep-go.hot{border-color:var(--pine);background:color-mix(in srgb,var(--pine) 10%,var(--card))}
+html[data-design="c"] .rep-chip{background:color-mix(in srgb,var(--pine) 16%,var(--card));color:var(--pine)}
+html[data-design="c"][data-theme="dark"] .rep-chip{background:#3A1A30;color:#FFC2D9}html[data-design="c"] .rep-chip.hot{background:#E6337A!important}
+html[data-design="c"] .sa-two button+button,html[data-design="c"] .sa-go2,html[data-design="c"] .sa-go{background:#E6337A}
+html[data-design="c"] .sa-b,html[data-design="c"] .sa-rep{border-color:#E6337A}
+html[data-design="c"] .sa-tx small{color:#E6337A}html[data-design="c"][data-theme="dark"] .sa-tx small{color:#FF8CB6}
+html[data-design="c"] .tpin{border-color:var(--pine)}html[data-design="c"] .tpin i{background:#E6337A}
+html[data-design="c"] .rt-opt.cur{border-color:var(--pine)!important}
+html[data-design="c"] .pl-main.live{border-color:var(--pine);box-shadow:0 0 0 1px var(--pine) inset}
+html[data-design="c"] .rt-ctl.on{border-color:var(--pine);background:color-mix(in srgb,var(--pine) 10%,transparent)}
+html[data-design="c"] .sp-i.cur .sp-d{color:var(--pine)}html[data-design="c"] .rt-cmp em{color:#FF8CB6}
+html[data-design="c"] .msf button.on,html[data-design="c"] .pl-chip.on{background:#E6337A!important;border-color:#E6337A!important}
+html[data-design="c"] .pl-pin{background:#E6337A}
+html[data-design="c"] .my-chips button[aria-pressed="true"]{background:#E6337A;border-color:#E6337A}
+html[data-design="c"] .rt-vw{background:color-mix(in srgb,var(--pine) 12%,var(--card))}
 /* 탭 제목 로고: MyTr(사람)pLog · MyPlaces — 점선·핀은 어두운 화면 주황, 밝은 화면 파랑 */
 .ph h1.lgo{font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;font-size:27px;font-weight:800;letter-spacing:-.8px;position:relative;display:inline-block;padding:0 16px 7px 0;line-height:1.1;white-space:nowrap;flex:none}
 .lgo .lg-my{color:var(--ink)}.lgo .lg-tr{color:var(--lgt)}.lgo .lg-lo{color:#F2A65A}
@@ -1449,7 +1476,7 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v241 (2026.12.26)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v243 (2026.12.26)</span></div>
               <button class="srow" data-blog="story"><span class="sic">📖</span><span class="st">사용법·여행 사례 (블로그)<small>dukong2.tistory.com</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="news"><span class="sic">🆕</span><span class="st">새 기능 소식<small>버전마다 바뀐 점</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="talk"><span class="sic">💬</span><span class="st">의견 보내기<small>블로그 방명록</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -1607,7 +1634,7 @@ function applyTheme(){
   r.setAttribute('data-design',(S.settings.design||'c')==='classic'?'classic':'c');   // 디자인: 리포트형(c) / 클래식 — 대시보드형(d)은 리포트형 색 + 기록 탭 대시보드
   r.toggleAttribute('data-dash',S.settings.design==='d');
   try{if(DZ&&DZ.k)DZ.k=''}catch(e){}   // 지도 색도 다시
-  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?'#0B1626':'#1E63B8';
+  const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=(S.settings.design||'c')!=='classic'?(dark?'#0A0A14':'#1B3B6F'):(dark?'#0B1626':'#1E63B8');
   if(NAT)NAT.sys('SystemBars','setStyle',{style:dark?'DARK':'LIGHT'}).catch(()=>{});
   // 지도도 화면 모드에 맞춰 다시 그림 (어두운 지도)
   try{if(typeof map!=='undefined'&&map)map.base(baseKey());if(typeof nearMap!=='undefined'&&nearMap)nearMap.base(baseKey());if(typeof mm!=='undefined'&&mm)mm.base(baseKey())}catch(e){}
@@ -3936,6 +3963,7 @@ let kakaoOK=false;
 const SVAL={design:{d:'대시보드형',c:'리포트형',classic:'클래식'},theme:{dark:'어둡게',light:'밝게',auto:'폰 설정 따라'},map:{basic:'일반',sat:'위성',terrain:'지형'},phq:{s:'줄여서',o:'원본'}};
 const maskKey=k=>k?(k.length>10?k.slice(0,4)+'••••••••'+k.slice(-4):'••••'):'입력 안 됨';
 function keyBadge(set,ok){return !set?'<span class="kb no">없음</span>':ok?'<span class="kb ok">연결됨</span>':'<span class="kb wait">확인 필요</span>'}
+const NEWD=()=>document.documentElement.dataset.design==='c';   // 리포트형·대시보드형(새 디자인)이면 true
 function renderSettings(){wbgShow();
   renderCatEd();
   const st=S.settings;
@@ -3971,7 +3999,7 @@ const MYC={geo:null,geoP:null,map:'world',tok:0};
 const CONT={Asia:'아시아',Europe:'유럽','North America':'북미','South America':'남미',Africa:'아프리카',Oceania:'오세아니아'};
 let MY_COL={};
 function myColSet(){const th=document.documentElement.dataset.theme,L=th==='light'||(th!=='dark'&&matchMedia('(prefers-color-scheme: light)').matches);
-  MY_COL=L?{sea:'#CFE4F6',land:'#F1EFEA',landB:'#B7C1CC',sub:'#C9DCEF',vis:'#2F7DD8',edge:'#ffffff',txt:'#2B3D55',fr1:'#9FB3C8',fr2:'#7F95AD'}
+  MY_COL=L?{sea:'#CFE4F6',land:'#F1EFEA',landB:'#B7C1CC',sub:'#C9DCEF',vis:NEWD()?'#E6337A':'#2F7DD8',edge:'#ffffff',txt:'#2B3D55',fr1:'#9FB3C8',fr2:'#7F95AD'}
          :{sea:'#0F2C47',land:'#33465E',landB:'#4D6483',sub:'#3C5878',vis:'#F5B642',edge:'#1A2B40',txt:'#C9D7E8',fr1:'#2B4566',fr2:'#4A6688'};return MY_COL}
 myColSet();
 const MY_SHORT={KR:'한국',KP:'북한',CN:'중국',US:'미국',AU:'호주',GB:'영국',TW:'대만',VN:'베트남',RU:'러시아',AE:'아랍에미리트',NZ:'뉴질랜드',PH:'필리핀',CZ:'체코',DE:'독일',FR:'프랑스',IT:'이탈리아',ES:'스페인',JP:'일본',TH:'태국'};
@@ -4275,13 +4303,13 @@ function rcInvite(ctx,W,H,F){const y=H-330,h=250;
     ctx.fillStyle='#fff';ctx.beginPath();ctx.roundRect(60,y,W-120,h,32);ctx.fill();
     ctx.fillStyle='#0F2A4C';ctx.font=`700 46px ${F}`;ctx.fillText('나도 내 여행 지도 만들기',100,y+78);
     ctx.fillStyle='#4A5B70';ctx.font=`32px ${F}`;ctx.fillText('다닌 곳이 자동으로 기록되고',100,y+130);ctx.fillText('지도가 하나씩 색칠돼요',100,y+172);
-    ctx.fillStyle='#1E63B8';ctx.font=`600 30px ${F}`;ctx.fillText('마이트립로그 · 무료  ▸ QR로 받기',100,y+220);
+    ctx.fillStyle=NEWD()?'#E6337A':'#1E63B8';ctx.font=`600 30px ${F}`;ctx.fillText('마이트립로그 · 무료  ▸ QR로 받기',100,y+220);
     rcQR(ctx,RC_LINK,W-60-h+25,y+25,h-50)}
 function badgeCard(b,v,lv){
   const W=1080,H=1920,F=getComputedStyle(document.body).fontFamily||'sans-serif',who=(S.settings.nick||'').trim();
   const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
-  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1E63B8');g.addColorStop(1,'#0F2A4C');x.fillStyle=g;x.fillRect(0,0,W,H);
-  rcLogo(x,W-70,118,50,F,'#1F60B2');
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,NEWD()?'#3E5FA8':'#1E63B8');g.addColorStop(1,NEWD()?'#1B1B3A':'#0F2A4C');x.fillStyle=g;x.fillRect(0,0,W,H);
+  rcLogo(x,W-70,118,50,F,NEWD()?'#3A579C':'#1F60B2');
   x.textAlign='center';
   x.fillStyle='#CFE0F3';x.font=`38px ${F}`;x.fillText(`${who?who+'의 ':''}새 배지`,W/2,300);
   x.save();x.translate(W/2,620);
@@ -4321,10 +4349,10 @@ function rcCards(D){
   const invite=ctx=>rcInvite(ctx,W,H,F);
   // 1장: 요약
   const c1=mk(),x1=c1.getContext('2d');
-  x1.fillStyle='#1E63B8';x1.fillRect(0,0,W,H);
+  x1.fillStyle=NEWD()?'#1B3B6F':'#1E63B8';x1.fillRect(0,0,W,H);
   x1.strokeStyle='rgba(255,255,255,.16)';x1.lineWidth=10;x1.setLineDash([2,26]);x1.lineCap='round';
   x1.beginPath();x1.moveTo(60,1560);x1.bezierCurveTo(360,1400,520,1640,760,1390);x1.bezierCurveTo(880,1260,980,1320,1020,1180);x1.stroke();x1.setLineDash([]);
-  brand(x1,'#1E63B8');
+  brand(x1,NEWD()?'#1B3B6F':'#1E63B8');
   x1.fillStyle='#CFE0F3';x1.font=`36px ${F}`;x1.fillText(`${who?who+'의 ':''}${D.title}`,80,190);x1.fillText(span,80,245);
   x1.fillStyle='#fff';x1.font=`700 110px ${F}`;
   const head=D.trips?[`${D.trips}번 떠나`,`${D.places}곳을`,'남겼어요']:[`${D.places}곳을`,'남겼어요'];
@@ -4335,10 +4363,10 @@ function rcCards(D){
   invite(x1);
   // 2장: 지도
   const c2=mk(),x2=c2.getContext('2d');
-  x2.fillStyle='#0F2A4C';x2.fillRect(0,0,W,H);brand(x2,'#0F2A4C');
+  x2.fillStyle=NEWD()?'#14142B':'#0F2A4C';x2.fillRect(0,0,W,H);brand(x2,NEWD()?'#14142B':'#0F2A4C');
   x2.fillStyle='#9FC2E8';x2.font=`36px ${F}`;x2.fillText('가장 많이 간 곳',80,190);
   x2.font=`700 64px ${F}`;
-  (D.top.length?D.top:[['아직 기록이 없어요',0]]).forEach(([n,c],i)=>{x2.fillStyle='#6FB6F5';x2.fillText(String(i+1),80,305+i*100);x2.fillStyle='#fff';x2.fillText(n+(c?`  ${c}곳`:''),150,305+i*100)});
+  (D.top.length?D.top:[['아직 기록이 없어요',0]]).forEach(([n,c],i)=>{x2.fillStyle=NEWD()?'#FF6FA5':'#6FB6F5';x2.fillText(String(i+1),80,305+i*100);x2.fillStyle='#fff';x2.fillText(n+(c?`  ${c}곳`:''),150,305+i*100)});
   const abroad=[...D.V.a2].some(a=>a!=='KR'),G=D.G;
   const mx=60,my=600,mw=W-120,mh=abroad?600:760;
   x2.fillStyle='#08111F';x2.beginPath();x2.roundRect(mx,my,mw,mh,30);x2.fill();
@@ -4347,8 +4375,8 @@ function rcCards(D){
                  :d3.geoMercator().fitExtent([[mx+20,my+20],[mx+mw-20,my+mh-20]],{type:'MultiPoint',coordinates:[[125.9,33.1],[129.6,38.62],[125.9,38.62],[129.6,33.1]]});
   const gp=d3.geoPath(pj,x2);
   const draw=(f,fill,stroke,lw)=>{x2.beginPath();gp(f);x2.fillStyle=fill;x2.fill();x2.strokeStyle=stroke;x2.lineWidth=lw;x2.stroke()};
-  if(abroad)G.world.forEach(f=>draw(f,D.V.a2.has(f.properties.a2)?'#4F9BE6':'#22374F','#3B5679',1));
-  else G.kr.forEach(f=>draw(f,D.V.kr.has(f.properties.c)?'#4F9BE6':'#22374F','#3B5679',1.2));
+  if(abroad)G.world.forEach(f=>draw(f,D.V.a2.has(f.properties.a2)?(NEWD()?'#FF6FA5':'#4F9BE6'):'#22374F','#3B5679',1));
+  else G.kr.forEach(f=>draw(f,D.V.kr.has(f.properties.c)?(NEWD()?'#FF6FA5':'#4F9BE6'):'#22374F','#3B5679',1.2));
   x2.restore();
   let yy=my+mh+80;
   x2.fillStyle='#fff';x2.font=`700 46px ${F}`;
@@ -5647,7 +5675,7 @@ function dashHTML(t,tdp){
   return `<div class="dz-hero"><div class="dz-map" id="dzSlot"></div><div class="dz-fade"></div>
     <div class="dz-glass dz-live"><div class="dz-tg"><span class="dz-dot${t.routeOn?' on':''}"></span><span>여행 중 · Day ${dn}${t.routeOn?' · 동선 기록 중':''}</span><button class="dz-open" data-tact="open" data-id="${id}">열기 ›</button></div>
       <h2 class="dz-t">${esc(t.title)}</h2><p class="dz-s">${nd(tS(t))} – 지금 · ${esc(tripCtLabel(t).join('·'))}${h?' · 🏨 '+esc(h.name):''}</p></div>
-    ${T.st.length?`<span class="dz-glass dz-cnt">오늘 ${T.st.length}곳</span>`:''}</div>
+    ${(()=>{const rn=routeDays(t).length;return `${rn?`<button class="dz-tap" data-tact="rtlist" data-id="${id}" aria-label="동선 보기"></button>`:''}<div class="dz-pills">${T.st.length?`<span class="dz-glass dz-cnt">오늘 ${T.st.length}곳</span>`:''}${rn?`<button class="dz-glass dz-cnt dz-rt" data-tact="rtlist" data-id="${id}">🛤 동선 ${rn} ›</button>`:''}</div>`})()}</div>
   <div class="dz-bento">
     <div class="dz-b big"><small>오늘 걸음</small><b id="dzSteps">${stp?stp.toLocaleString():'–'}</b><small>${tdp&&tdp.L.length?`📋 오늘 계획 ${tdp.ok}/${tdp.L.length}`:`Day ${dn}`}</small><button class="dz-act" data-dzeve="${id}">✍️ 오늘 한마디</button></div>
     <div class="dz-b"><small>모은 장소</small><b>${S2.spots}<i>곳</i></b></div>
