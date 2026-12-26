@@ -68,8 +68,17 @@ public class TripWidget {
                 RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_trip4);
                 Store.widgetBg(c, v, on ? R.drawable.w_bg_trip : R.drawable.w_bg, null, new int[] { R.id.t4_cap, R.id.t4_sub });
                 if (on) {
-                    v.setTextViewText(R.id.t4_cap, "✈ 여행 중 · Day " + day);
-                    v.setTextViewText(R.id.t4_title, title);
+                    int stp = 0;
+                    try { stp = StepLog.sp(c).getInt("d" + StepLog.day(System.currentTimeMillis()), 0); } catch (Exception ignored) {}
+                    if (stp > 0 && !asking) {   // B안: 오늘 걸음을 큰 숫자로
+                        v.setTextViewText(R.id.t4_cap, "Day " + day + " · " + title);
+                        v.setTextViewText(R.id.t4_title, String.format(java.util.Locale.US, "%,d걸음", stp));
+                        v.setTextViewTextSize(R.id.t4_title, android.util.TypedValue.COMPLEX_UNIT_SP, 22f);
+                    } else {
+                        v.setTextViewText(R.id.t4_cap, "✈ 여행 중 · Day " + day);
+                        v.setTextViewText(R.id.t4_title, title);
+                        v.setTextViewTextSize(R.id.t4_title, android.util.TypedValue.COMPLEX_UNIT_SP, 14.5f);
+                    }
                     String sub = asking ? "■ 한 번 더 누르면 여행을 마칩니다"
                         : (tot > 0 ? "담긴 곳 " + tot : "") + (trip != null ? (tot > 0 ? " · " : "") + "오늘 " + trip.optInt("n", 0) + "곳" : "");
                     v.setTextViewText(R.id.t4_sub, sub.isEmpty() ? "■ 두 번 눌러 여행 마치기" : sub);
@@ -84,6 +93,7 @@ public class TripWidget {
                 } else {
                     JSONObject last = d.optJSONObject("last");
                     // 평소: ✈와 '여행 시작하기'를 누르면 여행 시작, 주황 버튼은 내 장소 저장(확인 창)
+                    v.setTextViewTextSize(R.id.t4_title, android.util.TypedValue.COMPLEX_UNIT_SP, 14.5f);
                     v.setTextViewText(R.id.t4_cap, "MyTripLog · ✈ 누르면 출발");
                     v.setTextViewText(R.id.t4_title, "여행 시작하기");
                     v.setTextViewText(R.id.t4_sub, last != null ? "지난 여행 · " + last.optString("title") : "공항에선 알아서 시작돼요");

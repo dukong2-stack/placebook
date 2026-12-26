@@ -35,6 +35,7 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *,*::before,*::after{box-sizing:border-box}
 html,body{height:100%;margin:0}
+@font-face{font-family:'Pretendard Variable';font-weight:45 920;font-style:normal;font-display:swap;src:url(PretendardVariable.woff2) format('woff2-variations'),url(PretendardVariable.woff2) format('woff2')}
 body{background:var(--paper);color:var(--ink);font:15px/1.55 "IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--pine);outline-offset:2px}
@@ -113,6 +114,84 @@ button,input,select,textarea{font:inherit;color:inherit}
 /* headings */
 .ph{display:flex;align-items:baseline;gap:10px;margin:2px 0 14px}
 .ph h1{font-family:"Gowun Batang",serif;font-size:26px;line-height:1.2;margin:0;font-weight:700;letter-spacing:-.01em}
+
+/* ===== 디자인: 리포트형 (설정 > 디자인) — 글꼴 Pretendard 하나, 남색→분홍 포인트. 클래식은 이 블록이 꺼짐 ===== */
+html[data-design="c"]{--pine:#E6337A;--pine-soft:#FCE4EE;--on-pine:#fff;--paper:#F3F3F7;--card:#fff;--ink:#14142B;--muted:#6E6E8A;--line:#E4E4EE;--gold:#D9822B;--grad:linear-gradient(135deg,#1B3B6F 0%,#3E5FA8 55%,#E6337A 130%)}
+html[data-design="c"][data-theme="dark"]{--pine:#FF6FA5;--pine-soft:#2A1530;--on-pine:#0A0A14;--paper:#0A0A14;--card:#141426;--ink:#F4F4FA;--muted:#8A8AA6;--line:#1E1E33;--gold:#F2C14E}
+html[data-design="c"] body,html[data-design="c"] button,html[data-design="c"] input,html[data-design="c"] select,html[data-design="c"] textarea,
+html[data-design="c"] .nm,html[data-design="c"] .sh-title,html[data-design="c"] h2.sec,html[data-design="c"] .tl-title,html[data-design="c"] .grp button,html[data-design="c"] .grp .gname,html[data-design="c"] .ph h1:not(.lgo),html[data-design="c"] .clu,html[data-design="c"] .tstart,html[data-design="c"] .rpin{font-family:'Pretendard Variable',Pretendard,system-ui,-apple-system,sans-serif!important;letter-spacing:-.01em}
+html[data-design="c"] .nm,html[data-design="c"] .tl-title,html[data-design="c"] .sh-title,html[data-design="c"] h2.sec{font-weight:700}
+/* 여행 중 카드: 리포트와 같은 그라데이션 */
+html[data-design="c"] .trip-live{background:var(--grad)!important;border:0!important;color:#fff;box-shadow:0 8px 22px rgba(30,40,90,.22)}
+html[data-design="c"] .trip-live .tl-tag{color:#FFD1E4}
+html[data-design="c"] .trip-live .tl-title,html[data-design="c"] .trip-live b{color:#fff}
+html[data-design="c"] .trip-live small,html[data-design="c"] .trip-live .tl-sub,html[data-design="c"] .trip-live .hint,html[data-design="c"] .trip-live .meta{color:#E6E9F5!important}
+html[data-design="c"] .trip-live .btn{background:rgba(255,255,255,.16)!important;color:#fff!important;border:1px solid rgba(255,255,255,.22)!important}
+html[data-design="c"] .trip-live .btn.primary,html[data-design="c"] .trip-live .btn:first-child{background:#fff!important;color:#1B3B6F!important;border-color:#fff!important}
+html[data-design="c"] .trip-live .rt-chip,html[data-design="c"] .trip-live .rt-sw{background:rgba(255,255,255,.14)!important;color:#fff!important;border-color:rgba(255,255,255,.2)!important}
+/* 트레킹 '시작' 버튼 */
+html[data-design="c"] .rec-startrow .rec-start{background:radial-gradient(circle at 35% 30%,#7FA3E6,#3E5FA8 55%,#C9337A 110%)}
+
+/* ===== 대시보드형 기록 탭 ===== */
+.dz-hero{position:relative;height:340px;margin:0 -14px 10px;overflow:hidden;isolation:isolate}
+.dz-hero .leaflet-bottom.leaflet-right{bottom:76px}.dz-map{z-index:0}.dz-fade{z-index:3}.dz-live,.dz-cnt{z-index:5}.dz-hero .leaflet-control-attribution{font-size:9px;opacity:.7}
+.dz-map{position:absolute;inset:0;pointer-events:none}.dz-mapin{position:absolute;inset:0}.dz-mapin.none{background:linear-gradient(160deg,#1B3B6F,#3E5FA8 60%,#E6337A 140%)}
+.dz-fade{position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(180deg,transparent,var(--paper));pointer-events:none}
+.dz-glass{background:color-mix(in srgb,var(--card) 62%,transparent);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);border:1px solid color-mix(in srgb,#fff 45%,transparent);box-shadow:0 8px 28px rgba(0,0,0,.14)}
+html[data-theme="dark"] .dz-glass{background:rgba(20,20,38,.55);border-color:rgba(255,255,255,.12)}
+.dz-live{position:absolute;left:14px;right:14px;top:12px;border-radius:24px;padding:13px 15px}
+.dz-tg{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
+.dz-dot{width:8px;height:8px;border-radius:50%;background:#3BA55C;box-shadow:0 0 0 4px #3BA55C33;flex:none}.dz-dot.on{background:#FF4D7D;box-shadow:0 0 0 4px #FF4D7D33}
+.dz-open{margin-left:auto;border:0;border-radius:999px;padding:5px 11px;font:700 12px inherit;font-family:inherit;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
+.dz-t{margin:6px 0 0;font-size:27px;line-height:1.1;font-weight:850;letter-spacing:-.035em;color:var(--ink)}
+.dz-s{margin:5px 0 0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dz-cnt{position:absolute;right:14px;bottom:56px;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;color:var(--ink)}
+.dz-pin{width:26px;height:26px;border-radius:50%;background:#3E5FA8;color:#fff;border:3px solid #fff;font:800 11px/20px 'Pretendard Variable',sans-serif;text-align:center;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.dz-pin.h{background:#fff;font-size:12px;line-height:20px}
+html[data-theme="dark"] .dz-pin{background:#7B8CFF}
+.dz-bento{display:grid;grid-template-columns:1.2fr 1fr 1fr;grid-template-rows:92px 74px;gap:8px;margin:-74px 0 8px;position:relative;z-index:2}
+.dz-b{border-radius:20px;padding:11px 12px;background:var(--card);border:1px solid var(--line);position:relative;overflow:hidden;text-align:left;color:var(--ink);font-family:inherit;box-shadow:0 4px 14px rgba(20,20,43,.06)}
+.dz-b small{display:block;font-size:11px;color:var(--muted);font-weight:600}.dz-b b{display:block;font-size:27px;line-height:1;font-weight:850;letter-spacing:-.035em;margin-top:7px}.dz-b b i{font-style:normal;font-size:12.5px;font-weight:700;color:var(--muted);margin-left:2px}
+.dz-b.big{grid-row:1/3;background:linear-gradient(160deg,#1B3B6F,#3E5FA8 52%,#E6337A 125%);color:#fff;border:0}.dz-b.big small{color:#ffffffb8}.dz-b.big b{font-size:32px;margin:7px 0 4px}
+.dz-act{position:absolute;left:10px;right:10px;bottom:10px;border:0;border-radius:13px;padding:9px 4px;background:#fff;color:#1B3B6F;font:800 13px inherit;font-family:inherit}
+.dz-b.w2{grid-column:2/4;display:flex;align-items:center;gap:10px;padding:10px 12px}.dz-b.w2 b{font-size:14.5px;margin:2px 0 0;font-weight:750;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dz-b.w2>span:last-child{min-width:0}
+.dz-th{width:40px;height:40px;border-radius:13px;background:var(--pine-soft);display:grid;place-items:center;font-size:18px;flex:none}
+.dz-qa{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 14px}
+.dz-qa button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:17px;padding:10px 2px 9px;font:700 11.5px inherit;font-family:inherit;box-shadow:0 4px 14px rgba(20,20,43,.05)}
+.dz-qa button i{display:block;font-style:normal;font-size:18px;margin-bottom:3px}.dz-qa button.on{background:#E5484D;color:#fff;border-color:#E5484D}
+/* 떠 있는 유리 아래 탭 (대시보드형) */
+html[data-dash] #tabs{margin:0 12px max(10px,env(safe-area-inset-bottom));border-radius:30px;overflow:hidden;border:1px solid color-mix(in srgb,#fff 40%,transparent);background:color-mix(in srgb,var(--card) 70%,transparent);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+html[data-dash][data-theme="dark"] #tabs{background:rgba(20,20,38,.62);border-color:rgba(255,255,255,.1)}
+
+/* ===== 대시보드형: 다른 탭 ===== */
+html[data-dash] .row-item,html[data-dash] .bu-card,html[data-dash] .bu-box,html[data-dash] .my-card{border-radius:22px;border-color:transparent;box-shadow:0 4px 16px rgba(20,20,43,.07)}
+html[data-dash][data-theme="dark"] .row-item,html[data-dash][data-theme="dark"] .bu-card,html[data-dash][data-theme="dark"] .bu-box,html[data-dash][data-theme="dark"] .my-card{border-color:rgba(255,255,255,.06);box-shadow:none}
+html[data-dash] .list-stick{background:color-mix(in srgb,var(--paper) 78%,transparent);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);box-shadow:0 8px 14px -12px #0004}
+html[data-dash] #q{border-radius:16px;border-color:transparent;box-shadow:0 3px 12px rgba(20,20,43,.07)}
+/* 내 장소 요약 */
+.dz-lb{margin:0 0 14px!important;grid-template-rows:84px 70px}
+.dz-lb .dz-b.big b{font-size:30px;margin:6px 0 3px}
+.dz-split{position:absolute;left:12px;right:12px;bottom:30px;height:6px;border-radius:4px;background:#ffffff40;overflow:hidden}.dz-split i{display:block;height:100%;background:#fff;border-radius:4px}
+.dz-b.big small.dz-lg{position:absolute;left:12px;bottom:11px}
+.dz-b.big b i{color:#ffffffb0}
+/* 지도: 유리 칩·버튼 */
+html[data-dash] #mapChips .chip{background:color-mix(in srgb,var(--card) 72%,transparent);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);border-color:color-mix(in srgb,#fff 45%,transparent);box-shadow:0 4px 14px rgba(0,0,0,.14);font-weight:650}
+html[data-dash] #mapChips .chip[aria-pressed="true"]{background:var(--pine);border-color:var(--pine)}
+html[data-dash] #p-map .round,html[data-dash] #btnNear{background:color-mix(in srgb,var(--card) 72%,transparent);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);border-color:color-mix(in srgb,#fff 45%,transparent);box-shadow:0 6px 18px rgba(0,0,0,.18)}
+html[data-dash][data-theme="dark"] #mapChips .chip:not([aria-pressed="true"]),html[data-dash][data-theme="dark"] #p-map .round,html[data-dash][data-theme="dark"] #btnNear{background:rgba(20,20,38,.6);border-color:rgba(255,255,255,.12)}
+/* 버킷: 요약을 벤토로 */
+html[data-dash] .bu-sum{gap:8px}
+html[data-dash] .bu-sum>*{border-radius:20px!important;border-color:transparent!important;box-shadow:0 4px 14px rgba(20,20,43,.06);padding:11px 6px!important}
+html[data-dash] .bu-sum>div:first-child{background:linear-gradient(160deg,#1B3B6F,#3E5FA8 52%,#E6337A 125%)!important;color:#ffffffc0!important}
+html[data-dash] .bu-sum>div:first-child b{color:#fff!important}
+html[data-dash] .bu-sum b{font-size:24px!important;font-weight:850;letter-spacing:-.03em}
+html[data-dash] .bu-ic{border-radius:15px}
+/* 발자취: 숫자를 벤토로 */
+html[data-dash] .my-sum{display:grid;grid-template-columns:1.15fr 1fr 1fr;grid-template-rows:64px 64px;gap:8px;margin-top:10px}
+html[data-dash] .my-sum .ms{background:var(--paper);border-radius:18px;display:flex;flex-direction:column;justify-content:center;align-items:center}
+html[data-dash] .my-sum .ms:first-child{grid-row:1/3;background:linear-gradient(160deg,#1B3B6F,#3E5FA8 52%,#E6337A 125%)}
+html[data-dash] .my-sum .ms:first-child b{color:#fff;font-size:38px}html[data-dash] .my-sum .ms:first-child span{color:#ffffffc0}
+html[data-dash] .my-sum b{font-size:24px;font-weight:850;letter-spacing:-.03em;color:var(--ink)}
 /* 탭 제목 로고: MyTr(사람)pLog · MyPlaces — 점선·핀은 어두운 화면 주황, 밝은 화면 파랑 */
 .ph h1.lgo{font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif;font-size:27px;font-weight:800;letter-spacing:-.8px;position:relative;display:inline-block;padding:0 16px 7px 0;line-height:1.1;white-space:nowrap;flex:none}
 .lgo .lg-my{color:var(--ink)}.lgo .lg-tr{color:var(--lgt)}.lgo .lg-lo{color:#F2A65A}
@@ -1329,6 +1408,8 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
             <div class="sgrp">
               <label class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z"/></svg></span><span class="st">화면 모드</span><span class="sv" id="v-theme"></span><span class="chev" aria-hidden="true">›</span>
                 <select class="ovsel" id="s-theme" aria-label="화면 모드"><option value="dark">어둡게</option><option value="light">밝게</option><option value="auto">폰 설정 따라</option></select></label>
+              <label class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.4 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2.5-1.5H17a3.5 3.5 0 0 0 3.5-3.5c0-4.1-3.8-7.5-8.5-7.5Z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/></svg></span><span class="st">디자인</span><span class="sv" id="v-design"></span><span class="chev" aria-hidden="true">›</span>
+                <select class="ovsel" id="s-design" aria-label="디자인"><option value="d">대시보드형 (지도 위 유리 카드)</option><option value="c">리포트형 (새 디자인)</option><option value="classic">클래식 (예전 디자인)</option></select></label>
               <label class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg></span><span class="st">기본 지도 종류</span><span class="sv" id="v-maptype"></span><span class="chev" aria-hidden="true">›</span>
                 <select class="ovsel" id="s-maptype" aria-label="기본 지도 종류"><option value="basic">일반</option><option value="sat">위성</option><option value="terrain">지형</option></select></label>
             </div>
@@ -1368,7 +1449,7 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v237 (2026.12.26)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v241 (2026.12.26)</span></div>
               <button class="srow" data-blog="story"><span class="sic">📖</span><span class="st">사용법·여행 사례 (블로그)<small>dukong2.tistory.com</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="news"><span class="sic">🆕</span><span class="st">새 기능 소식<small>버전마다 바뀐 점</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="talk"><span class="sic">💬</span><span class="st">의견 보내기<small>블로그 방명록</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -1523,6 +1604,9 @@ function applyTheme(){
   const t=S.settings.theme||'auto', r=document.documentElement;
   const dark=t==='dark'||(t==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);
   r.setAttribute('data-theme',dark?'dark':'light');
+  r.setAttribute('data-design',(S.settings.design||'c')==='classic'?'classic':'c');   // 디자인: 리포트형(c) / 클래식 — 대시보드형(d)은 리포트형 색 + 기록 탭 대시보드
+  r.toggleAttribute('data-dash',S.settings.design==='d');
+  try{if(DZ&&DZ.k)DZ.k=''}catch(e){}   // 지도 색도 다시
   const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=dark?'#0B1626':'#1E63B8';
   if(NAT)NAT.sys('SystemBars','setStyle',{style:dark?'DARK':'LIGHT'}).catch(()=>{});
   // 지도도 화면 모드에 맞춰 다시 그림 (어두운 지도)
@@ -2333,7 +2417,20 @@ function renderList(){
     $('#list').innerHTML=Object.keys(g).sort((a,b)=>g[b].length-g[a].length||a.localeCompare(b,'ko')).map(a=>{const r=areaArr(g[a][0]);const nx=lv===0?[r[0],r[1],'']:lv===1?[AR[0],r[1],'']:[AR[0],AR[1],r[2]];
       return `<h3 class="grp"><button data-ar='${esc(JSON.stringify(nx))}'>${esc(a)}</button><span>${g[a].length}곳</span></h3><div class="list">${g[a].map(p=>rowHTML(p,null,null,1)).join('')}</div>`}).join('');
   }else $('#list').innerHTML=`<div class="list">${ps.map(p=>rowHTML(p,null,null,1)).join('')}</div>`;
+  if(S.settings.design==='d'&&S.places.length&&!q)$('#list').insertAdjacentHTML('afterbegin',dzListHTML());
 }
+/* 대시보드형 내 장소: 맨 위 요약 상자 */
+function dzListHTML(){
+  const P=S.places,been=P.filter(isBeen),wish=P.filter(p=>p.status==='wish');
+  const ct=new Set(been.map(p=>inKorea(p)?'KR':(areaArr(p)[0]||'')).filter(Boolean));
+  const kr=been.filter(inKorea).length;
+  const last=P.slice().sort((a,b)=>(placeAt(b)||0)-(placeAt(a)||0))[0];
+  return `<div class="dz-bento dz-lb">
+    <div class="dz-b big"><small>저장한 장소</small><b>${P.length.toLocaleString()}<i>곳</i></b><small>가 본 곳 ${been.length}곳</small><span class="dz-split"><i style="width:${been.length?Math.round(kr/been.length*100):0}%"></i></span><small class="dz-lg">국내 ${kr} · 해외 ${been.length-kr}</small></div>
+    <div class="dz-b"><small>다녀온 나라</small><b>${ct.size}<i>곳</i></b></div>
+    <div class="dz-b"><small>가고 싶은 곳</small><b>${wish.length}<i>곳</i></b></div>
+    ${last?`<button class="dz-b w2" data-id="${esc(last.id)}"><span class="dz-th">${cat(last.cat).emoji||'📍'}</span><span><small>최근 담은 곳</small><b>${esc(last.name)}</b></span></button>`:''}
+  </div>`}
 let listShown=[];
 const RADII=[1,3,5,10,30,100];
 function renderNear(){
@@ -3836,13 +3933,14 @@ $('.scrim').onclick=()=>userClose();
 
 /* ---------- 설정 ---------- */
 let kakaoOK=false;
-const SVAL={theme:{dark:'어둡게',light:'밝게',auto:'폰 설정 따라'},map:{basic:'일반',sat:'위성',terrain:'지형'},phq:{s:'줄여서',o:'원본'}};
+const SVAL={design:{d:'대시보드형',c:'리포트형',classic:'클래식'},theme:{dark:'어둡게',light:'밝게',auto:'폰 설정 따라'},map:{basic:'일반',sat:'위성',terrain:'지형'},phq:{s:'줄여서',o:'원본'}};
 const maskKey=k=>k?(k.length>10?k.slice(0,4)+'••••••••'+k.slice(-4):'••••'):'입력 안 됨';
 function keyBadge(set,ok){return !set?'<span class="kb no">없음</span>':ok?'<span class="kb ok">연결됨</span>':'<span class="kb wait">확인 필요</span>'}
 function renderSettings(){wbgShow();
   renderCatEd();
   const st=S.settings;
   $('#s-theme').value=st.theme||'auto';$('#v-theme').textContent=SVAL.theme[st.theme||'auto'];
+  $('#s-design').value=st.design||'c';$('#v-design').textContent=SVAL.design[st.design||'c'];
   $('#s-maptype').value=baseKey();$('#v-maptype').textContent=SVAL.map[baseKey()];
   $('#s-phq').value=st.photoOrig?'o':'s';$('#v-phq').textContent=SVAL.phq[st.photoOrig?'o':'s'];
   $('#s-rectype').value=st.recType||'walk';$('#v-rectype').textContent=RTYPES[st.recType||'walk'];
@@ -4432,6 +4530,7 @@ $('#catEd').addEventListener('click',e=>{
   toast(`‘${c.name}’ 이모지를 ${c.emoji}(으)로 바꿨습니다.`);
 });
 $('#s-theme').addEventListener('change',e=>{S.settings.theme=e.target.value;save();applyTheme();renderSettings()});
+$('#s-design').addEventListener('change',e=>{S.settings.design=e.target.value;save();applyTheme();renderSettings();renderTripPane();try{renderList()}catch(err){}toast(e.target.value==='classic'?'예전 디자인으로 바꿨어요.':e.target.value==='d'?'대시보드형으로 바꿨어요. 여행 중일 때 기록 탭이 바뀌어요.':'새 디자인으로 바꿨어요.')});
 $('#catEd').addEventListener('change',e=>{
   if(e.target.classList.contains('ce-own'))return;
   const row=e.target.closest('.cat-row');if(!row)return;
@@ -5520,13 +5619,60 @@ function renderTripPane(){widgetSync();
   const chips=all.length?`<div class="chips trip-ct"><button class="chip" data-tct="" aria-pressed="${!tc}">전체 ${all.length}</button>${Object.keys(cc).sort((a,b)=>cc[b]-cc[a]||a.localeCompare(b,'ko')).map(c=>`<button class="chip" data-tct="${esc(c)}" aria-pressed="${tc===c}">${esc(c)} ${cc[c]}</button>`).join('')}</div>`:'';
   if(t){try{if(!t.planId)planLink(t);planSync(t)}catch(e){}}
   const tdp=t?planToday(t):null;
-  $('#tripPane').innerHTML=autoChips()+homeNote()+(t?'':prepCardHTML())+(t?(prepLiveHTML(t)||liveHotelHTML(t))+`<div class="trip-live"><div class="tl-top"><span class="tl-tag">여행 중 · Day ${dayNo(t,Date.now())}</span><button class="btn small" data-tact="open" data-id="${esc(t.id)}">열기</button></div>
+  const dash=t&&S.settings.design==='d';
+  $('#tripPane').innerHTML=autoChips()+homeNote()+(t?'':prepCardHTML())+(dash?(prepLiveHTML(t)||liveHotelHTML(t))+dashHTML(t,tdp):t?(prepLiveHTML(t)||liveHotelHTML(t))+`<div class="trip-live"><div class="tl-top"><span class="tl-tag">여행 중 · Day ${dayNo(t,Date.now())}</span><button class="btn small" data-tact="open" data-id="${esc(t.id)}">열기</button></div>
       <div class="tl-g"><div><b class="tl-title">${esc(t.title)}</b><span class="hint">장소 ${tripStats(t).spots}곳 모음${tdp&&tdp.L.length?` · 📋 오늘 ${tdp.ok}/${tdp.L.length}`:''}${t.cand&&!t.cand.done&&t.cand.last-t.cand.at>=5*60000?` · 지금 한곳에 ${Math.round((t.cand.last-t.cand.at)/60000)}분째 (20분 넘으면 담음)`:''}</span></div>${rtView(t)}${rtSwitch(t)}</div>
       <div class="btns one"><button class="btn soft" data-tact="epnew" data-id="${esc(t.id)}">✍️ 일기 쓰기</button><button class="btn" data-tact="here" data-id="${esc(t.id)}">지금 여기 담기</button><button class="btn" data-tact="tend" data-id="${esc(t.id)}">여행 마치기</button></div></div>`
     :`<p class="hint" style="margin:0 0 10px">여행 중에 들른 숙소·관광지·식당을 자동으로 모읍니다.</p>
       <div class="btns trip-btns"><button class="btn primary" data-tact="tstart">직접 여행 시작</button><button class="btn" data-tact="tpast">지난 여행 추가</button>${S.trips.length?'<button class="btn" data-tact="allmap">🗺 전체 지도</button>':''}</div>`)
     +(all.length?`<div class="tp-stick"><h3 class="grp"><span class="gname">지난 여행</span><span>${done.length}개</span>${t?'<button class="btn small" data-tact="allmap" style="margin-left:auto">🗺 전체 지도</button>':''}</h3>${chips}</div><div class="list">${done.map(cardOf).join('')}</div><p class="hint" style="text-align:center;margin-top:10px">여행을 길게 누르면 삭제할 수 있습니다.</p>`:'');
+  if(dash)dzAfter(t);
 }
+/* ===== 대시보드형 기록 탭 (설정 > 디자인 > 대시보드형) =====
+   오늘 동선 지도를 배경으로, 그 위에 유리 카드·벤토 상자·바로가기. 지도는 움직이지 않는 그림처럼 두고 오늘 기록이 바뀔 때만 다시 그림 */
+var DZ={el:null,m:null,k:''};
+function dzToday(t){const now=Date.now(),today=dayKey(now);
+  const tr=(t.trail||[]).filter(q=>dayKey(q[2])===today);
+  const km=tr.reduce((a,q,i)=>i&&tr[i][2]-tr[i-1][2]<3*3600000?a+dist({lat:tr[i-1][0],lng:tr[i-1][1]},{lat:q[0],lng:q[1]}):a,0);
+  const st=(t.stops||[]).filter(s=>!s.gone&&!s.pending&&dayKey(s.at)===today).sort((a,b)=>a.at-b.at);
+  return {tr,km,st}}
+function dzNear(t){const p=planOf(t);if(!p)return null;const at=me||(()=>{const q=(t.trail||[]).slice(-1)[0];return q&&{lat:q[0],lng:q[1]}})();if(!at)return null;
+  const L=p.places.filter(q=>!q.done&&isFinite(q.lat)).map(q=>({q,d:dist(at,q)})).sort((a,b)=>a.d-b.d);return L[0]&&L[0].d<30000?L[0]:null}
+function dzHotel(t){const h=(t.stops||[]).filter(s=>s.kind==='hotel'&&!s.gone).slice(-1)[0];if(h)return h;const p=planOf(t);return p&&p.hotels&&p.hotels[0]||null}
+function dashHTML(t,tdp){
+  const now=Date.now(),dn=dayNo(t,now),id=esc(t.id),S2=tripStats(t),T=dzToday(t);
+  const stp=(t.steps||{})[nk2(dnum(now))]||0,h=dzHotel(t),nr=dzNear(t);
+  if(NAT&&(!DZ.st||now-DZ.st>5*60000)){DZ.st=now;tripStepsSync().then(()=>{const e=document.getElementById('dzSteps');const v=(t.steps||{})[nk2(dnum(Date.now()))];if(e&&v)e.textContent=v.toLocaleString()})}
+  const fd=m=>m<1000?Math.round(m)+'m':(m/1000).toFixed(1)+'km';
+  return `<div class="dz-hero"><div class="dz-map" id="dzSlot"></div><div class="dz-fade"></div>
+    <div class="dz-glass dz-live"><div class="dz-tg"><span class="dz-dot${t.routeOn?' on':''}"></span><span>여행 중 · Day ${dn}${t.routeOn?' · 동선 기록 중':''}</span><button class="dz-open" data-tact="open" data-id="${id}">열기 ›</button></div>
+      <h2 class="dz-t">${esc(t.title)}</h2><p class="dz-s">${nd(tS(t))} – 지금 · ${esc(tripCtLabel(t).join('·'))}${h?' · 🏨 '+esc(h.name):''}</p></div>
+    ${T.st.length?`<span class="dz-glass dz-cnt">오늘 ${T.st.length}곳</span>`:''}</div>
+  <div class="dz-bento">
+    <div class="dz-b big"><small>오늘 걸음</small><b id="dzSteps">${stp?stp.toLocaleString():'–'}</b><small>${tdp&&tdp.L.length?`📋 오늘 계획 ${tdp.ok}/${tdp.L.length}`:`Day ${dn}`}</small><button class="dz-act" data-dzeve="${id}">✍️ 오늘 한마디</button></div>
+    <div class="dz-b"><small>모은 장소</small><b>${S2.spots}<i>곳</i></b></div>
+    <div class="dz-b"><small>오늘 다닌 길</small><b>${(T.km/1000).toFixed(1)}<i>km</i></b></div>
+    ${nr?`<button class="dz-b w2" data-tact="open" data-id="${id}"><span class="dz-th">📋</span><span><small>지금 가까운 계획</small><b>${esc(nr.q.name)} · ${fd(nr.d)}</b></span></button>`
+      :`<button class="dz-b w2" data-tact="epnew" data-id="${id}"><span class="dz-th">✍️</span><span><small>여행 일기 ${(t.eps||[]).length}개</small><b>새 일기 쓰기</b></span></button>`}
+  </div>
+  <div class="dz-qa"><button data-tact="here" data-id="${id}"><i>📍</i>여기 담기</button><button class="${t.routeOn?'on':''}" data-rtsw="${id}"><i>${t.routeOn?'■':'🛤'}</i>${t.routeOn?'동선 끄기':'동선 켜기'}</button><button data-repgo="${id}"><i>📰</i>리포트</button><button data-tact="tend" data-id="${id}"><i>🏁</i>여행 마치기</button></div>`}
+function dzAfter(t){const slot=document.getElementById('dzSlot');if(!slot)return;
+  const T=dzToday(t),dark=document.documentElement.dataset.theme==='dark';
+  const k=[t.id,dayKey(Date.now()),T.st.length,Math.floor(T.tr.length/5),dark,baseKey()].join('|');
+  if(DZ.el&&DZ.k===k){slot.appendChild(DZ.el);try{DZ.m&&DZ.m.resize&&DZ.m.resize()}catch(e){}return}
+  try{DZ.m&&DZ.m.destroy()}catch(e){}
+  DZ.el=document.createElement('div');DZ.el.className='dz-mapin';slot.appendChild(DZ.el);DZ.k=k;
+  const h=dzHotel(t),pts=T.tr.map(q=>[q[0],q[1]]),sp=T.st.map(s=>[s.lat,s.lng]);
+  const c=sp[0]||pts[0]||(h&&[h.lat,h.lng])||(me&&[me.lat,me.lng]);if(!c){DZ.el.classList.add('none');return}
+  setTimeout(()=>{try{
+    const m=makeAnyMap(DZ.el,{lat:c[0],lng:c[1],z:15,still:true});DZ.m=m;m.base(baseKey());
+    if(pts.length>1)routeDraw(m,pts,dark?'#FF6FA5':'#E6337A',5,false,false);
+    T.st.forEach((s,i)=>m.pin(s.lat,s.lng,`<div class="dz-pin">${i+1}</div>`,{size:[26,26],anchor:[13,13]}));
+    if(h&&isFinite(h.lat))m.pin(h.lat,h.lng,'<div class="dz-pin h">🏨</div>',{size:[26,26],anchor:[13,13]});
+    const all=[...pts,...sp];if(all.length>1)m.fit(all,16,46);
+  }catch(e){}},60);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dzeve]');if(!b)return;e.preventDefault();const t=tripById(b.dataset.dzeve);if(t)eveSheet(t)});
 $('#tripPane').addEventListener('click',e=>{if(Date.now()-lpAt<700&&e.target.closest('[data-trip]')){e.preventDefault();return}const ct=e.target.closest('[data-tct]');if(ct){S.settings.tripCountry=ct.dataset.tct;save();renderTripPane();return}const c=e.target.closest('[data-trip]');if(c){openTrip(c.dataset.trip);return}tripAct(e)});
 $('#sheetBody').addEventListener('click',tripAct);
 // 길게 누르기 → 삭제 (이동 기록 목록·여행 목록 공통)

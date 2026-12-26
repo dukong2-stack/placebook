@@ -3,7 +3,7 @@ const fs = require('fs'), path = require('path');
 const root = path.join(__dirname, '..'), out = path.join(root, 'www', 'placebook');
 fs.rmSync(path.join(root, 'www'), { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
-const files = fs.readdirSync(root).filter(f => /\.(html|webmanifest|png|js|json|svg|css)$/.test(f) && !['package.json', 'package-lock.json', 'capacitor.config.json'].includes(f));
+const files = fs.readdirSync(root).filter(f => /\.(html|webmanifest|png|js|json|svg|css|woff2)$/.test(f) && !['package.json', 'package-lock.json', 'capacitor.config.json'].includes(f));
 for (const f of files) fs.copyFileSync(path.join(root, f), path.join(out, f));
 fs.writeFileSync(path.join(root, 'www', 'index.html'), '<!doctype html><meta charset="utf-8"><script>location.replace("/placebook/index.html")</script>');
 console.log('웹 파일 ' + files.length + '개 복사:', files.join(', '));

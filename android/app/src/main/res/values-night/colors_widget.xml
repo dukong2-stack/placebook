@@ -1,21 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 홈 화면 위젯 색 (밝은 화면 / values-night: 어두운 화면) -->
+<!-- 홈 화면 위젯 색 · B안(대시보드형): 밝게 흰 유리 / 어둡게 남보라. 바탕 진하기는 앱 설정의 위젯 배경 진하기로 (밝은 화면 / values-night: 어두운 화면) -->
 <resources>
-    <color name="w_bg">#F213213A</color>
-    <color name="w_btn">#1A3352</color>
-    <color name="w_ink">#E6EEF8</color>
-    <color name="w_mu">#93A5BE</color>
-    <color name="w_ac">#6FB6F5</color>
-    <color name="w_ln">#23344F</color>
+    <color name="w_bg">#FF141426</color>
+    <color name="w_btn">#262640</color>
+    <color name="w_ink">#F4F4FA</color>
+    <color name="w_mu">#8A8AA6</color>
+    <color name="w_ac">#FF6FA5</color>
+    <color name="w_ln">#2A2A44</color>
     <color name="w_orbg">#3A2A1A</color>
-    <color name="w_chip">#1A3352</color>
+    <color name="w_chip">#1E1E33</color>
     <color name="w_sh">#B3000000</color>
     <color name="w_or">#F2A65A</color>
-    <color name="w_red">#E5735F</color>
-    <color name="w2_route">#8EC3FF</color>
+    <color name="w_red">#E5484D</color>
+    <color name="w2_route">#9DB0FF</color>
     <color name="w2_pin">#7EE0B0</color>
     <color name="w2_star">#FFD36E</color>
-    <color name="w2_stop">#FF8A8A</color>
+    <color name="w2_stop">#FF7A7F</color>
     <color name="w2_ring">#99FF7A7A</color>
     <color name="w2_green">#1F9D6B</color>
 </resources>

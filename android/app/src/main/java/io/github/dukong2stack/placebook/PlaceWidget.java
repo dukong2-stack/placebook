@@ -140,18 +140,20 @@ public class PlaceWidget extends AppWidgetProvider {
                 String title = "여행 중", sub;
                 if (trip != null) {
                     title = trip.optString("title", "여행");
-                    sub = "Day " + trip.optInt("day", 1) + " · 오늘 " + trip.optInt("n", 0) + "곳";
+                    sub = "오늘 " + trip.optInt("n", 0) + "곳 · 모두 " + trip.optInt("tot", trip.optInt("n", 0)) + "곳";
                 } else {
                     sub = "Day " + ((System.currentTimeMillis() - st) / 86400_000L + 1);
                 }
                 if (rt) sub = "● 동선 기록 중 · " + new java.text.SimpleDateFormat("HH:mm", java.util.Locale.KOREA).format(new java.util.Date(sp.getLong("routeAt", System.currentTimeMillis()))) + "~";
                 if (asking) sub = "■ 한 번 더 누르면 여행을 마쳐요";
+                int dy = trip != null ? trip.optInt("day", 1) : (int) ((System.currentTimeMillis() - st) / 86400_000L + 1);
+                v.setTextViewText(R.id.w_pday, "Day " + dy);
                 v.setTextViewText(R.id.w_ptitle, title);
                 v.setTextViewText(R.id.w_psub, sub);
                 if (rt || asking) v.setTextColor(R.id.w_psub, c.getResources().getColor(R.color.w2_stop, null));
                 // ① 중지 (두 번 눌러 마침)
-                v.setInt(R.id.w_b1c, "setBackgroundResource", asking ? R.drawable.w2_red : R.drawable.w2_ring);
-                v.setImageViewResource(R.id.w_b1i, asking ? R.drawable.ic_w2_stop_wh : R.drawable.ic_w2_stop);
+                v.setInt(R.id.w_b1c, "setBackgroundResource", R.drawable.w2_red);   // B안: 중지는 늘 빨간 원
+                v.setImageViewResource(R.id.w_b1i, R.drawable.ic_w2_stop_wh);
                 v.setTextViewText(R.id.w_b1t, asking ? "한 번 더" : "중지");
                 v.setOnClickPendingIntent(R.id.w_b1, asking ? Store.tripPI(c, false, false, 467) : bc(c, A_END_ASK, 468));
                 // ② 동선: 기록 중이면 빨간 원 + ■ '동선 끄기'
