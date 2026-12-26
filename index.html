@@ -1476,7 +1476,7 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v243 (2026.12.26)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v244 (2026.12.26)</span></div>
               <button class="srow" data-blog="story"><span class="sic">📖</span><span class="st">사용법·여행 사례 (블로그)<small>dukong2.tistory.com</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="news"><span class="sic">🆕</span><span class="st">새 기능 소식<small>버전마다 바뀐 점</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="talk"><span class="sic">💬</span><span class="st">의견 보내기<small>블로그 방명록</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -3336,6 +3336,8 @@ async function sharePlace(p,withMemo){
   const text=[`📍 ${p.name}`,p.address||'',fl?`(${fl})`:'',withMemo&&p.memo?p.memo:''].filter(Boolean).join('\n');
   // 링크는 공유받은 사람용 장소 화면(지도·지도 앱 버튼·마이트립로그 받기). 만들지 못하면 지도 앱 링크
   try{const c=cat(p.cat);url=APP_LINKS.web+'#pl='+await zipStr(JSON.stringify({v:1,n:p.name,e:c.emoji,c:c.name,a:p.address||'',la:Math.round(p.lat*1e5)/1e5,lo:Math.round(p.lng*1e5)/1e5,f:fl,r:p.rating||0,m:withMemo&&p.memo?p.memo:'',u:url}))}catch(e){}
+  {const c=cat(p.cat),ar=(abroad?[areaArr(p)[2]||areaArr(p)[1],areaArr(p)[0]]:[areaArr(p)[0],areaArr(p)[1]]).filter(Boolean).join(' ');
+   url=await shortLink(url,{t:`${c.emoji||'📍'} ${p.name}`,d:[c.name,ar||p.address||''].filter(Boolean).join(' · '),s:'마이트립로그 · 공유받은 장소',card:{cap:'공유받은 장소',title:p.name,sub:[c.name,ar].filter(Boolean).join(' · '),emoji:c.emoji||'📍'}})}
   if(NAT){NAT.call('share',{title:p.name,text,url}).catch(()=>{});return}
   if(navigator.share){try{await navigator.share({title:p.name,text,url})}catch(e){}return}
   try{await navigator.clipboard.writeText(text+'\n'+url);toast('복사했습니다. 카톡 등에 붙여 넣으세요.')}
@@ -6693,6 +6695,7 @@ async function planShareLink(p){return APP_LINKS.web+'plan.html#p='+await zipStr
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-plshare]');if(!b)return;e.preventDefault();const p=planById(b.dataset.plshare);if(!p)return;
   if(b.dataset.k==='view'){try{webView(await planShareLink(p),'일정표 미리보기')}catch(er){toast('미리보기를 만들지 못했어요.')}return}
   if(b.dataset.k==='link'){let url;try{url=await planShareLink(p)}catch(er){toast('링크를 만들지 못했어요.');return}
+    {const P=p.places.filter(q=>isFinite(q.lat)).map(q=>[q.lat,q.lng]);url=await shortLink(url,{t:`📄 ${p.title} 일정표`,d:[p.start?fmtRange(p):'',`장소 ${p.places.length}곳`].filter(Boolean).join(' · '),s:'마이트립로그 · 여행 일정표',card:{cap:'여행 일정표',title:p.title,sub:[p.start?fmtRange(p):'',`장소 ${p.places.length}곳`].filter(Boolean).join(' · '),pts:P,dots:P.map((_,i)=>i)}})}
     const text=`📄 ${p.title} 일정표${p.start?' · '+fmtRange(p):''}`;
     if(NAT){NAT.call('share',{title:p.title,text,url}).catch(()=>{});return}
     if(navigator.share){navigator.share({title:p.title,text,url}).catch(()=>{});return}
@@ -8360,7 +8363,64 @@ const APP_LINKS={
   web:'https://dukong2-stack.github.io/placebook/',
   android:'https://github.com/dukong2-stack/placebook/releases/download/android-latest/placebook.apk',
   play:'',          // 플레이스토어 출시 후 주소를 넣으면 '앱 받기'가 스토어로 감
+  short:'https://mtl.dukong2.workers.dev/',   // 짧은 공유 링크 서버 (예: 'https://mtl.dukong2.workers.dev/'). 비어 있으면 예전처럼 긴 링크
 };
+/* ---------- 짧은 공유 링크 + 카톡 미리보기 카드 ----------
+   공유할 때 긴 링크(내용 전체가 들어 있음)를 짧은 링크 서버에 맡기고 짧은 주소만 보냄.
+   서버는 카톡이 읽을 제목·설명·사진을 돌려주고, 사람은 원래 화면으로 보냄. 실패하면(오프라인·서버 문제) 긴 링크 그대로 */
+async function shortLink(u,m){
+  if(!APP_LINKS.short||!u||!u.startsWith(APP_LINKS.web)||(navigator.onLine===false))return u;
+  const key=u.length+':'+[...u].reduce((h,c)=>(h*31+c.charCodeAt(0))|0,7);
+  const C=S.settings.shortC||(S.settings.shortC={});
+  if(C[key]&&C[key][1]>Date.now()-300*DAY)return C[key][0];
+  try{
+    const img=m&&m.card?ogCard(m.card):null;
+    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),6000);
+    const r=await fetch(APP_LINKS.short+'s',{method:'POST',headers:{'Content-Type':'application/json','X-App':'mtl'},
+      body:JSON.stringify({u,t:m&&m.t,d:m&&m.d,s:m&&m.s,img}),signal:ac.signal});
+    clearTimeout(tm);if(!r.ok)return u;
+    const j=await r.json();if(!j.url)return u;
+    C[key]=[j.url,Date.now()];const ks=Object.keys(C);if(ks.length>60)ks.sort((a,b)=>C[a][1]-C[b][1]).slice(0,ks.length-60).forEach(k=>delete C[k]);save();
+    return j.url;
+  }catch(e){return u}
+}
+// 카톡 미리보기 사진 (800×420): 남색→분홍 바탕 + 동선 그림(있으면) + 제목·한 줄
+function ogCard(o){
+  const W=800,H=420,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+  const F="'Pretendard Variable',Pretendard,system-ui,sans-serif";
+  const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1B3B6F');g.addColorStop(.6,'#3E5FA8');g.addColorStop(1,'#C2408A');x.fillStyle=g;x.fillRect(0,0,W,H);
+  let pts=(o.pts||[]).filter(p=>p&&isFinite(p[0])&&isFinite(p[1]));
+  if(pts.length>2){   // 공항·먼 나들이 등 동떨어진 점은 빼고 주로 다닌 곳만 (가운데에서 25km 안)
+    const md=a=>a.slice().sort((p,q)=>p-q)[a.length>>1],c={lat:md(pts.map(p=>p[0])),lng:md(pts.map(p=>p[1]))};
+    const near=pts.filter(p=>dist(c,{lat:p[0],lng:p[1]})<25000);if(near.length>1)pts=near}
+  if(pts.length>1){
+    const la0=pts.reduce((a,p)=>a+p[0],0)/pts.length,k=Math.cos(la0*Math.PI/180);
+    const xs=pts.map(p=>p[1]*k),ys=pts.map(p=>p[0]);
+    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    const bx=[430,40,W-40,H-40],sc=Math.min((bx[2]-bx[0])/((x1-x0)||1e-6),(bx[3]-bx[1])/((y1-y0)||1e-6));
+    const ox=bx[0]+((bx[2]-bx[0])-(x1-x0)*sc)/2,oy=bx[1]+((bx[3]-bx[1])-(y1-y0)*sc)/2;
+    const P=pts.map((p,i)=>[ox+(xs[i]-x0)*sc,oy+(y1-ys[i])*sc]);
+    x.lineJoin=x.lineCap='round';
+    x.strokeStyle='rgba(255,255,255,.25)';x.lineWidth=14;x.beginPath();P.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.stroke();
+    x.strokeStyle='#fff';x.lineWidth=6;x.stroke();
+    (o.dots?P.filter((_,i)=>o.dots.includes(i)):[P[0],P[P.length-1]]).forEach((p,i,a)=>{x.fillStyle=i===a.length-1&&!o.dots?'#FF6FA5':'#FFD36E';x.beginPath();x.arc(p[0],p[1],10,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke()});
+  }else if(o.emoji){x.font=`150px ${F}`;x.textAlign='center';x.textBaseline='middle';x.fillText(o.emoji,W-170,H/2);x.textAlign='left';x.textBaseline='alphabetic'}
+  const maxW=pts.length>1||o.emoji?370:W-90;
+  // 낱말(띄어쓰기) 단위로 줄 바꿈, 한 낱말이 너무 길면 글자 단위로. n줄을 넘으면 마지막 줄 끝을 …
+  const wrap=(t,f,mw,n)=>{x.font=f;const T=String(t||'').split(/(\s+)/).filter(Boolean),L=[];let cur='',over=false;
+    for(const w of T){if(x.measureText(cur+w).width<=mw){cur+=w;continue}
+      if(cur.trim())L.push(cur.trim());cur='';
+      if(x.measureText(w).width>mw){for(const ch of w){if(x.measureText(cur+ch).width>mw){L.push(cur);cur=ch}else cur+=ch}}else cur=w.trim();
+      if(L.length>=n){over=true;break}}
+    if(!over&&cur.trim())L.push(cur.trim());
+    if(L.length>n||over){L.length=n;let l=L[n-1];while(l&&x.measureText(l+'…').width>mw)l=l.slice(0,-1);L[n-1]=l+'…'}
+    return L};
+  x.fillStyle='rgba(255,255,255,.75)';x.font=`700 22px ${F}`;x.fillText(o.cap||'MyTripLog',48,70);
+  const tl=wrap(o.title,`800 50px ${F}`,maxW,2);x.fillStyle='#fff';x.font=`800 50px ${F}`;tl.forEach((l,i)=>x.fillText(l,48,140+i*60));
+  const sl=wrap(o.sub,`500 26px ${F}`,maxW,3);x.fillStyle='rgba(255,255,255,.88)';x.font=`500 26px ${F}`;sl.forEach((l,i)=>x.fillText(l,48,140+tl.length*60+18+i*36));
+  x.fillStyle='rgba(255,255,255,.6)';x.font=`700 20px ${F}`;x.fillText('📍 마이트립로그',48,H-40);
+  return c.toDataURL('image/jpeg',.82);
+}
 const tripCity=t=>{try{const r=tripRegion(t);if(r)return r}catch(e){}return ((t.title||'').replace(/\s*(여행|출장).*$/,'').trim())};
 const bookRow=city=>city?`<div class="btns book-row"><button class="btn small" data-book="hotel" data-q="${esc(city)}">🏨 ${esc(city)} 숙소 찾기</button><button class="btn small" data-book="tour" data-q="${esc(city)}">🎟️ 투어·입장권</button></div>`:'';
 function openBook(kind,q){
@@ -8401,6 +8461,8 @@ async function tripShare(t){
   try{url=APP_LINKS.web+'#trip='+await zipStr(JSON.stringify(d))}catch(e){toast('공유 링크를 만들지 못했습니다.');return}
   const st=tripStats(t);
   const text=`‘${t.title}’ 여행 일정 (${nd(tS(t))}~${t.end?nd(tE(t)):'진행 중'}, ${st.spots}곳)`;
+  {const P=I.filter(i=>i[0]==='s'||i[0]==='p').map(i=>[i[3],i[4]]);
+   url=await shortLink(url,{t:`🧳 ${t.title}`,d:`${nd(tS(t))}~${t.end?nd(tE(t)):'진행 중'} · ${st.days}일 · ${st.spots}곳`,s:'마이트립로그 · 여행 동선',card:{cap:'여행 동선',title:t.title,sub:`${st.days}일 · ${st.spots}곳 · ${tripCtLabel(t).join('·')}`,pts:P,dots:P.map((_,i)=>i)}})}
   if(NAT){NAT.call('share',{title:t.title,text,url}).catch(()=>{});return}
   if(navigator.share){try{await navigator.share({title:t.title,text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(text+'\n'+url);toast('공유 링크를 복사했습니다. 카톡 등에 붙여 넣으세요.')}catch(e){prompt('아래 링크를 복사하세요.',url)}
@@ -8508,7 +8570,7 @@ function storyGrow(ta){
 async function shrinkTo(blob,px){try{const bmp=await createImageBitmap(blob,{imageOrientation:'from-image'});const k=Math.min(1,px/Math.max(bmp.width,bmp.height));
   const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.8)}catch(e){return ''}}
 async function repShareNow(t,f){
-  const o={...(t.repOpt||{hideHotel:true}),title:t.repTitle||t.title};const url=(await repLink(t,o))+(f==='b'?'&f=b':'');t.repShared=Date.now();save();
+  const o={...(t.repOpt||{hideHotel:true}),title:t.repTitle||t.title};const url=await shortLink((await repLink(t,o))+(f==='b'?'&f=b':''),repMeta(t,o,f));t.repShared=Date.now();save();
   const text=`📰 ${o.title} — 여행 ${f==='b'?'이야기':'리포트'}`;
   if(NAT){NAT.call('share',{title:o.title,text,url}).catch(()=>{});return}
   if(navigator.share){try{await navigator.share({title:o.title,text,url});return}catch(er){if(er&&er.name==='AbortError')return}}
@@ -8550,6 +8612,10 @@ function repRead(t){
   t.repOpt={hideHotel:$('#rp-hh').checked,noTime:$('#rp-nt').checked,noSteps:$('#rp-ns').checked,skipEp:sk};save();
   return {...t.repOpt,title:t.repTitle||t.title};
 }
+function repMeta(t,o,f){const st=tripStats(t),km=st.km/1000;
+  const pts=thin((t.trail||[]).map(q=>[q[0],q[1]]),400);
+  const sub=[`${st.days}일`,`머문 곳 ${st.spots}`,km>=1?`걸은 거리 ${km.toFixed(km>=10?0:1)}km`:'',tripCtLabel(t).join('·')].filter(Boolean).join(' · ');
+  return {t:`📰 ${o.title}`,d:sub,s:'마이트립로그 여행 '+(f==='b'?'이야기':'리포트'),card:{cap:f==='b'?'TRAVEL STORY':'TRAVEL REPORT',title:o.title,sub,pts:pts.length>1?pts:(t.stops||[]).filter(s=>!s.gone&&isFinite(s.lat)).map(s=>[s.lat,s.lng])}}}
 async function repLink(t,o){const d=await repBuild(t,o);return APP_LINKS.web+'report.html#r='+await zipStr(JSON.stringify(d))}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-rp]');if(!b)return;e.preventDefault();const t=tripById(b.dataset.id);if(!t)return;
   const o=repRead(t);
@@ -8560,6 +8626,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-rp]'
   let url;try{url=await repLink(t,o)}catch(er){toast('리포트를 만들지 못했습니다.');return}
   if(b.dataset.rp==='view'){webView(url,'여행 리포트 미리보기');return}
   if(b.dataset.f==='b')url+='&f=b';
+  url=await shortLink(url,repMeta(t,o,b.dataset.f));
   const text=`📰 ${o.title} — 여행 ${b.dataset.f==='b'?'이야기':'리포트'}`;
   t.repShared=Date.now();save();
   if(NAT){NAT.call('share',{title:o.title,text,url}).catch(()=>{});return}
@@ -8629,6 +8696,7 @@ async function trackShare(id){
   let url;try{url=APP_LINKS.web+'#trk='+await zipStr(JSON.stringify(d))}catch(e){toast('공유 링크를 만들지 못했습니다.');return}
   const dt=zd(t.start), name=trkTitle(t);
   const text=`${name}${d.a?' · '+d.a:''} (${dt.getMonth()+1}.${dt.getDate()})`;
+  url=await shortLink(url,{t:`${t.type==='trek'?'⛰':t.type==='bike'?'🚴':t.type==='run'?'🏃':'👟'} ${name}`,d:`${fmtKm(t.dist)}km · ${durShort(t.dur||0)}${d.a?' · '+d.a:''} · ${dt.getMonth()+1}.${dt.getDate()}`,s:'마이트립로그 · 운동 기록',card:{cap:`${dt.getMonth()+1}.${dt.getDate()} 운동 기록`,title:name,sub:`${fmtKm(t.dist)}km · ${durShort(t.dur||0)}${d.st?' · '+d.st.toLocaleString()+'걸음':''}`,pts}});
   if(NAT){NAT.call('share',{title:name,text,url}).catch(()=>{});return}
   if(navigator.share){try{await navigator.share({title:name,text,url});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(text+'\n'+url);toast('공유 링크를 복사했습니다. 카톡 등에 붙여 넣으세요.')}catch(e){prompt('아래 링크를 복사하세요.',url)}

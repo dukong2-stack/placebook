@@ -1,0 +1,9 @@
+# 마이트립로그 짧은 공유 링크 서버 — GitHub Actions(.github/workflows/worker.yml)가 자동으로 올림
+name = "mtl"
+main = "index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[kv_namespaces]]
+binding = "KV"
+id = "d4648029dfc34240b893f8a907c396dc"   # Cloudflare mtl-share 저장소
