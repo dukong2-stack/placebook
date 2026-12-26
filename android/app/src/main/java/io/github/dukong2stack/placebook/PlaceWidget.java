@@ -164,11 +164,11 @@ public class PlaceWidget extends AppWidgetProvider {
                 v.setOnClickPendingIntent(R.id.w_b3, pickIntent(c, "stop", 461));
                 v.setOnClickPendingIntent(R.id.w_b4, quickIntent(c, 465));
                 v.setOnClickPendingIntent(R.id.w_pleft, Store.openApp(c, "open:trip", 463));
-                // 좁게 줄이면 버튼 사이를 좁힘 (안드로이드 12+)
+                // 위젯 폭에 맞춰 버튼 사이를 정함 (안드로이드 12+)
                 int mw = 0;
                 try { mw = m.getAppWidgetOptions(ids[0]).getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH); } catch (Exception ignored) {}
                 if (android.os.Build.VERSION.SDK_INT >= 31 && mw > 0) {
-                    float gap = mw < 300 ? 12f : mw < 340 ? 20f : 30f;
+                    float gap = Math.max(12f, Math.min(40f, (mw - 30 - 110 - 4 * 46) / 3f));   // 여행 이름 칸 110dp를 남기고 나머지를 버튼 사이로 (최대 40dp)
                     for (int id : new int[] { R.id.w_b2, R.id.w_b3, R.id.w_b4 })
                         v.setViewLayoutMargin(id, RemoteViews.MARGIN_START, gap, android.util.TypedValue.COMPLEX_UNIT_DIP);
                 }

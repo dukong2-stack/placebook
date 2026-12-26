@@ -387,7 +387,7 @@ public class TrackService extends Service {
             }
         }
 
-        if (sp.getBoolean("tripSvc", false) && !sp.getBoolean("recOn", false)) tripAdapt(sp, l, t);
+        if (sp.getBoolean("tripSvc", false) && !sp.getBoolean("recOn", false)) { tripAdapt(sp, l, t); stopWatch(sp, l, t, acc); }
         if (sp.getBoolean("tripSvc", false) && sp.getBoolean("routeOn", false) && !sp.getBoolean("recOn", false) && acc <= 40
             && (lastRoute == null || lastRoute.distanceTo(l) >= 8 || t - lastRoute.getTime() >= 10 * 60_000)) {
             boolean vh = sp.getBoolean("veh", false) || spd > 7;
@@ -613,8 +613,108 @@ public class TrackService extends Service {
 
     // 숙소를 나섰는지: 위치 한 번이 튀어도(높은 건물 사이·실내) 나간 것으로 보지 않도록
     // 숙소에서 300m 밖 위치가 3분 넘게 두 번 이상 이어져야 '나섬' (동선 중엔 오차 50m, 아닐 땐 100m 안)
-    private long outT = 0, awayT = 0;
+    private long outT = 0, awayT = 0, hotelInT = 0;
+    private int hotelOutN = 0;
     private int outN = 0, awayN = 0;
+
+    /* ---------- 머문 곳 정밀 측정 ----------
+       걷다가 멈추면(2분 사이 40m 안) 그때만 GPS를 1분 동안 3초마다 받아 '도착 지점'을 정함.
+       건물에 들어가기 직전의 정확한 위치(오차 15m 안)는 '입구'로, 주변 와이파이 이름은 가게 이름 단서로 함께 남김.
+       → trip.log 에 {"k":"a", a, o, c, ea, eo, w[]} 한 줄. 앱이 머문 곳을 고를 때 씀 */
+    private Location swLast, swGood;
+    private boolean swMoving = true, burstOn;
+    private long burstAt;
+    private final java.util.ArrayList<Location> burstL = new java.util.ArrayList<>();
+    private LocationCallback burstCb;
+
+    private void stopWatch(SharedPreferences sp, Location l, long t, float acc) {
+        if (acc <= 15) swGood = l;
+        if (acc > 50) return;
+        if (swLast != null) {
+            float d = swLast.distanceTo(l);
+            if (d > 60) swMoving = true;
+            else if (swMoving && d <= 40 && t - swLast.getTime() >= 90_000 && !sp.getBoolean("veh", false)) {
+                swMoving = false;
+                startBurst();
+            }
+        }
+        swLast = l;
+    }
+
+    @SuppressWarnings("MissingPermission")
+    private void startBurst() {
+        long now = System.currentTimeMillis();
+        if (burstOn || now - burstAt < 5 * 60_000 || batteryLow() || !hasFine(this) || "pre".equals(tripRate)) return;   // 출국 전(국내)엔 머문 곳을 안 모으므로 재지 않음
+        burstOn = true;
+        burstAt = now;
+        burstL.clear();
+        try {
+            android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+            if (wm != null) wm.startScan();   // 허용 횟수를 넘으면 그냥 실패 → 폰이 받아 둔 결과를 씀
+        } catch (Exception ignored) {}
+        burstCb = new LocationCallback() {
+            @Override
+            public void onLocationResult(LocationResult r) {
+                for (Location x : r.getLocations()) burstL.add(x);
+                int good = 0;
+                for (Location x : burstL) if (x.hasAccuracy() && x.getAccuracy() <= 25) good++;
+                if (good >= 6) endBurst();
+            }
+        };
+        try {
+            fused.requestLocationUpdates(new LocationRequest.Builder(Priority.PRIORITY_HIGH_ACCURACY, 3_000)
+                .setMinUpdateIntervalMillis(2_000).build(), burstCb, Looper.getMainLooper());
+        } catch (Exception e) { burstOn = false; return; }
+        new android.os.Handler(Looper.getMainLooper()).postDelayed(this::endBurst, 60_000);
+        Diag.log(this, "멈춤 → 머문 곳 정밀 측정 시작");
+    }
+
+    private void endBurst() {
+        if (!burstOn) return;
+        burstOn = false;
+        try { if (burstCb != null) fused.removeLocationUpdates(burstCb); } catch (Exception ignored) {}
+        burstCb = null;
+        java.util.ArrayList<Location> g = new java.util.ArrayList<>();
+        for (Location x : burstL) if (x.hasAccuracy() && x.getAccuracy() <= 25) g.add(x);
+        if (g.isEmpty()) {   // 실내라 정확한 위치가 없으면 가장 정확한 두 개
+            java.util.ArrayList<Location> all = new java.util.ArrayList<>(burstL);
+            java.util.Collections.sort(all, (a, b) -> Float.compare(a.hasAccuracy() ? a.getAccuracy() : 999, b.hasAccuracy() ? b.getAccuracy() : 999));
+            for (int i = 0; i < Math.min(2, all.size()); i++) if (all.get(i).getAccuracy() <= 60) g.add(all.get(i));
+        }
+        if (g.isEmpty()) { Diag.log(this, "정밀 측정: 쓸 만한 위치 없음"); return; }
+        double[] la = new double[g.size()], lo = new double[g.size()], ac = new double[g.size()];
+        for (int i = 0; i < g.size(); i++) { la[i] = g.get(i).getLatitude(); lo[i] = g.get(i).getLongitude(); ac[i] = g.get(i).getAccuracy(); }
+        java.util.Arrays.sort(la); java.util.Arrays.sort(lo); java.util.Arrays.sort(ac);
+        double mLa = la[la.length / 2], mLo = lo[lo.length / 2], mAc = ac[ac.length / 2];
+        try {
+            org.json.JSONObject o = new org.json.JSONObject();
+            o.put("k", "a").put("a", Math.round(mLa * 1e6) / 1e6).put("o", Math.round(mLo * 1e6) / 1e6).put("c", Math.round(mAc)).put("n", g.size()).put("t", System.currentTimeMillis());
+            Location e = swGood;
+            if (e != null && System.currentTimeMillis() - e.getTime() < 6 * 60_000 && Home.dist(e.getLatitude(), e.getLongitude(), mLa, mLo) <= 120)
+                o.put("ea", Math.round(e.getLatitude() * 1e6) / 1e6).put("eo", Math.round(e.getLongitude() * 1e6) / 1e6);
+            org.json.JSONArray w = new org.json.JSONArray();
+            try {
+                android.net.wifi.WifiManager wm = (android.net.wifi.WifiManager) getApplicationContext().getSystemService(WIFI_SERVICE);
+                java.util.List<android.net.wifi.ScanResult> sr = wm == null ? null : wm.getScanResults();
+                if (sr != null) {
+                    java.util.Collections.sort(sr, (a, b) -> b.level - a.level);
+                    java.util.HashSet<String> seen = new java.util.HashSet<>();
+                    long nowEl = SystemClock.elapsedRealtime() * 1000;
+                    for (android.net.wifi.ScanResult x : sr) {
+                        String id = x.SSID == null ? "" : x.SSID.replace("\"", "").trim();
+                        if (id.isEmpty() || seen.contains(id) || x.level < -85) continue;
+                        if (nowEl - x.timestamp > 10 * 60_000_000L) continue;   // 10분 넘은 검색 결과는 뺌
+                        seen.add(id);
+                        w.put(id);
+                        if (w.length() >= 12) break;
+                    }
+                }
+            } catch (Exception ignored) {}
+            if (w.length() > 0) o.put("w", w);
+            Store.append(this, Store.TRIP_LOG, o.toString());
+            Diag.log(this, String.format(Locale.US, "정밀 측정: %d개 위치, 오차 %.0fm%s, 와이파이 %d개", g.size(), mAc, o.has("ea") ? ", 입구 있음" : "", w.length()));
+        } catch (Exception ignored) {}
+    }
 
     private void tripAdapt(SharedPreferences sp, Location l, long t) {
         double lat = l.getLatitude(), lng = l.getLongitude();
@@ -638,7 +738,17 @@ public class TrackService extends Service {
             }
         } else { awayN = 0; awayT = 0; }
         // 동선 기록을 켠 채 숙소에 와서 15분 넘게 있으면 자동으로 끔
-        if (sp.getBoolean("routeOn", false) && sp.getBoolean("rtAway", false) && stillT > 0 && stillT >= sp.getLong("routeAt", 0) && t - stillT >= 15 * 60_000 && nearHotel(sp, stillLat, stillLng)) {
+        //  - 숙소 둘레(150m, 위치가 흐리면 오차만큼 넓혀 최대 250m)에 처음 들어온 때부터 셈
+        //  - 실내에서 위치가 한두 번 튀어도 이어서 셈: 300m 밖 위치가 두 번 연달아 잡혀야 처음부터 다시
+        boolean hotelDone = false;
+        if (sp.getBoolean("routeOn", false) && sp.getBoolean("rtAway", false) && acc <= 200) {
+            float r = Math.min(250f, Math.max(150f, acc));
+            if (nearHotel(sp, lat, lng, r)) { if (hotelInT == 0 || hotelInT < sp.getLong("routeAt", 0)) { hotelInT = t; Diag.log(this, "동선: 숙소 둘레에 들어옴 → 15분 뒤 자동 끔"); } hotelOutN = 0; }
+            else if (!nearHotel(sp, lat, lng, 300)) { if (++hotelOutN >= 2) hotelInT = 0; }
+            hotelDone = hotelInT > 0 && t - hotelInT >= 15 * 60_000;
+        } else if (!sp.getBoolean("routeOn", false)) { hotelInT = 0; hotelOutN = 0; }
+        if (hotelDone) {
+            hotelInT = 0; hotelOutN = 0;
             sp.edit().putBoolean("routeOn", false).apply();
             Store.tripQ(this, "routeoff", t);
             routeNotice("🏨 숙소에 도착해 동선 기록을 껐어요", "내일 다시 다닐 때 앱이나 알림에서 동선 기록을 켜 주세요.", Store.N_SEE + 21);

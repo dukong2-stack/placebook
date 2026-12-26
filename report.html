@@ -66,6 +66,23 @@ h2{font-size:17px;margin:18px 2px 8px;font-weight:900}h2:first-child{margin-top:
 #bigMap .bmh{display:flex;align-items:center;gap:8px;padding:10px 12px;padding-top:max(10px,env(safe-area-inset-top));background:#0F1E3D;color:#fff}
 #bigMap .bmh span{flex:1;font-size:12px;opacity:.75}#bigMap .bmh button{border:0;border-radius:999px;padding:7px 14px;font:800 13px system-ui;background:#fff;color:#0F1E3D}
 #bmm{flex:1}
+
+/* v237: 탭은 알약 버튼, 한눈에는 한 화면, 한 페이지(블로그) 형식 */
+.hd{padding:14px 16px 12px}.hd h1{font-size:23px;margin:4px 0 3px}.hd .by{margin-top:4px}
+.fmt{display:inline-flex;margin-top:9px;background:rgba(255,255,255,.16);border-radius:999px;padding:3px;position:relative;z-index:2}
+.fmt button{border:0;background:none;color:#fff;font:700 11.5px inherit;font-family:inherit;padding:5px 10px;border-radius:999px;opacity:.85;cursor:pointer}
+.fmt button.on{background:#fff;color:#1B2433;opacity:1}
+.tabs{gap:6px;padding:9px 10px;background:var(--bg);box-shadow:none;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;padding:7px 0;border-radius:999px;background:#fff;border:1px solid var(--line);font-size:12.5px;box-shadow:0 1px 2px rgba(20,30,50,.06)}
+.tabs button i{display:none}.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}.tabs button.on:after{display:none}
+#o.pg{padding:10px 12px 12px}
+.stats.s4{grid-template-columns:repeat(4,1fr);gap:6px}.stats.s4 .st{padding:8px 2px;border-radius:12px}.stats.s4 .st b{font-size:17px}.stats.s4 .st small{font-size:10.5px}
+.ovm{margin:8px 0}#o .best{gap:6px}#o .bc{padding:8px 10px;border-radius:12px}#o .bc b{font-size:13px;margin:2px 0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cta{display:flex;align-items:center;gap:8px;margin-top:8px;background:#1B2433;color:#fff;border-radius:14px;padding:9px 10px 9px 12px;font-size:12px}
+.cta span{flex:1;min-width:0}.cta span a{display:block;color:#C9D3E2;font-size:11px;text-decoration:none;margin-top:1px}
+.cta .go{flex:none;background:var(--pk);color:#fff;text-decoration:none;font-weight:800;padding:7px 12px;border-radius:999px;font-size:12px}
+.bl{padding:12px 12px 28px}.bl h2.bdh{margin:22px 2px 8px;font-size:19px}.bl h2.bdh small{font-size:12.5px;color:var(--mut);font-weight:700;margin-left:6px}
+.bday .dh b{font-size:14px}.bl .story{padding:16px 16px}.bl .stats.s4{margin-bottom:10px}
 </style></head><body>
 <div id="app"><p class="err">리포트를 여는 중…</p></div>
 <script>
@@ -111,71 +128,86 @@ function bigOpen(id){const m=MAPD[id];if(!m||!window.L)return;bigClose(true);
 function bigClose(silent){const w=document.getElementById('bigMap');if(!w)return;try{BIG&&BIG.remove()}catch(e){}BIG=null;w.remove();document.body.style.overflow=''}
 addEventListener('popstate',()=>bigClose());
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mb]');if(b){e.preventDefault();bigOpen(b.dataset.mb)}});
+function fmtNow(){return /(?:^|[#&])f=b/.test(location.hash)?'b':'t'}
+function setFmt(f){const h=location.hash.replace(/&f=[a-z]/,'');history.replaceState(null,'',h+(f==='b'?'&f=b':''));MAPS.length=0;main();scrollTo(0,0)}
 async function main(){
   const m=location.hash.match(/r=([^&]+)/);let R;
   try{R=JSON.parse(await unzip(m[1]))}catch(e){document.getElementById('app').innerHTML='<p class="err">리포트 링크가 올바르지 않습니다.<br><a href="'+GET+'">마이트립로그 알아보기</a></p>';return}
+  const FM=fmtNow();document.body.classList.toggle('blog',FM==='b');
   document.title=R.ti+' — 여행 리포트';
   const D=R.d,H=(R.h||[]).filter(h=>h.la!=null),allS=D.flatMap(x=>x.s.map(s=>({s,d:x}))).filter(o=>o.s[1]!=='air');
   const wk=D.reduce((a,x)=>a+x.wk,0),stp=D.reduce((a,x)=>a+(x.st||0),0);
   const top=D.slice().sort((a,b)=>(b.st||b.wk)-(a.st||a.wk))[0],busy=D.slice().sort((a,b)=>b.s.length-a.s.length)[0];
   const cent=H[0]?[H[0].la,H[0].lo]:(allS[0]?[allS[0].s[3],allS[0].s[4]]:null);
   const far=cent?allS.map(o=>({o,m:dist(cent,[o.s[3],o.s[4]])})).sort((a,b)=>b.m-a.m)[0]:null;
-  const near=allS;   // 한눈에 지도는 다닌 곳 전체
   const st=(v,l)=>`<div class="st"><b>${v}</b><small>${l}</small></div>`;
-  let h=`<header class="hd"><svg viewBox="0 0 200 90" width="200" height="90"><path fill="#0F1E3D" d="M0 90V54h10V36h8v18h6V26h8V12h4v14h8v28h8V44h12v10h6V24l6-10 6 10v30h8V40h10v14h8V32h10v22h6V18h4V6h3v12h4v36h8V44h12v10h8V36h8v54z"/></svg>
-  <a class="app" href="${GET}"><i>📍</i>마이트립로그 앱 받기</a><div class="k">TRAVEL REPORT · ${R.y}</div><h1>${esc(R.ti)}${R.live?'<span class="live">기록 중</span>':''}</h1>
-  <div class="d">${esc(R.dr)} · ${D.length}일${R.c?' · '+esc(R.c):''}</div><div class="by">${R.by?esc(R.by)+'의 여행 · ':''}마이트립로그로 기록</div></header>
-  <nav class="tabs"><button class="on" data-t="o"><i>🏠</i>한눈에</button><button data-t="d"><i>📅</i>일정</button><button data-t="a"><i>👟</i>활동</button><button data-t="p"><i>📍</i>장소</button><button data-t="s"><i>📝</i>이야기</button></nav>`;
-  // 한눈에
-  const ov=near.map(o=>({la:o.s[3],lo:o.s[4],t:o.d.n,c:DC[(o.d.n-1)%8],name:o.s[0]})).concat(H.map(x=>({la:x.la,lo:x.lo,h:1})));
-  h+=`<section class="pg on" id="o"><div class="stats">${st(D.length,R.live?'일째':'일')}${st(allS.length,'머문 곳')}${st(km(wk),'걸은 km')}${stp?st(stp.toLocaleString(),'걸음'):st(km(R.rw+R.rr),'동선 km')}${st((R.tk||[]).length,'운동 기록')}${st((R.h||[]).length,'숙소')}</div>
-  <h2>${R.live?'지금까지 ':''}다닌 곳</h2><div class="card map">${mapBox('m0',ov,D.map(x=>x.r),240)}<div class="lg"><span><i style="background:#E6337A"></i>동선</span>${(R.h||[]).length?`<span>🏨 ${esc(R.h[0].n)}</span>`:''}<span>숫자 = Day</span></div></div>
-  <h2>이번 여행의 순간들</h2><div class="best">
-  ${top?`<div class="bc"><small>👟 가장 많이 걸은 날</small><b>Day ${top.n} · ${top.md}</b><small>${top.st?top.st.toLocaleString()+'걸음 · ':''}${km(top.wk)}km</small></div>`:''}
-  ${busy?`<div class="bc"><small>📍 가장 많이 들른 날</small><b>Day ${busy.n} · ${busy.md}</b><small>${busy.s.length}곳</small></div>`:''}
-  ${far&&far.m>3000?`<div class="bc"><small>🧭 가장 멀리 간 곳</small><b>${esc(far.o.s[0])}</b><small>숙소에서 ${Math.round(far.m/1000)}km</small></div>`:''}
-  ${(R.h||[]).length?`<div class="bc"><small>🏨 머문 숙소</small><b>${esc(R.h[0].n)}</b><small>${(R.h||[]).length>1?'외 '+(R.h.length-1)+'곳':esc(R.h[0].nt||'')}</small></div>`:''}</div>
-  <div class="end"><b>나도 내 여행을 이렇게 남기고 싶다면</b><p>다닌 곳·걸은 길·여행 일기가 저절로 모여 리포트가 됩니다</p><a href="${GET}">마이트립로그 받기</a><a class="blog" href="https://dukong2.tistory.com/entry/My-trip-log" target="_blank" rel="noopener">📖 이렇게 만들었어요 (블로그)</a></div></section>`;
-  h+=`<section class="pg" id="d"></section>`;
-  // 활동
+  const stpTxt=v=>v>=10000?(v/1000).toFixed(v>=100000?0:1).replace(/\.0$/,'')+'k':v.toLocaleString();
+  const sw=`<div class="fmt"><button class="${FM==='t'?'on':''}" data-fm="t">📑 탭으로</button><button class="${FM==='b'?'on':''}" data-fm="b">📰 한 페이지로</button></div>`;
+  const sky='<svg viewBox="0 0 200 90" width="200" height="90"><path fill="#0F1E3D" d="M0 90V54h10V36h8v18h6V26h8V12h4v14h8v28h8V44h12v10h6V24l6-10 6 10v30h8V40h10v14h8V32h10v22h6V18h4V6h3v12h4v36h8V44h12v10h8V36h8v54z"/></svg>';
+  let h=`<header class="hd">${sky}<a class="app" href="${GET}"><i>📍</i>앱 받기</a><div class="k">${FM==='b'?'TRAVEL STORY':'TRAVEL REPORT'} · ${R.y}</div><h1>${esc(R.ti)}${R.live?'<span class="live">기록 중</span>':''}</h1>
+  <div class="d">${esc(R.dr)} · ${D.length}일${R.c?' · '+esc(R.c):''}</div>${R.by?`<div class="by">${esc(R.by)}의 여행</div>`:''}${sw}</header>`;
+  const ov=allS.map(o=>({la:o.s[3],lo:o.s[4],t:o.d.n,c:DC[(o.d.n-1)%8],name:o.s[0]})).concat(H.map(x=>({la:x.la,lo:x.lo,h:1})));
+  const stats4=`<div class="stats s4">${st(D.length,R.live?'일째':'일')}${st(allS.length,'머문 곳')}${st(km(wk),'걸은 km')}${stp?st(stpTxt(stp),'걸음'):st(km(R.rw+R.rr),'동선 km')}</div>`;
+  const best=`<div class="best">
+  ${top?`<div class="bc"><small>👟 가장 많이 걸은 날</small><b>Day ${top.n} · ${top.st?top.st.toLocaleString()+'걸음':km(top.wk)+'km'}</b></div>`:''}
+  ${busy?`<div class="bc"><small>📍 가장 많이 들른 날</small><b>Day ${busy.n} · ${busy.s.length}곳</b></div>`:''}
+  ${far&&far.m>3000?`<div class="bc"><small>🧭 가장 멀리 간 곳</small><b>${esc(far.o.s[0])}</b></div>`:''}
+  ${(R.h||[]).length?`<div class="bc"><small>🏨 머문 숙소</small><b>${esc(R.h[0].n)}${R.h.length>1?` 외 ${R.h.length-1}`:''}</b></div>`:''}</div>`;
+  const ctaBar=`<div class="cta"><span>📍 나도 이렇게 남기고 싶다면<a href="https://dukong2.tistory.com/entry/My-trip-log" target="_blank" rel="noopener">이렇게 만들었어요 ›</a></span><a class="go" href="${GET}">앱 받기</a></div>`;
+  const ctaEnd=`<div class="end"><b>나도 내 여행을 이렇게 남기고 싶다면</b><p>다닌 곳·걸은 길·여행 일기가 저절로 모여 리포트가 됩니다</p><a href="${GET}">마이트립로그 받기</a><a class="blog" href="https://dukong2.tistory.com/entry/My-trip-log" target="_blank" rel="noopener">📖 이렇게 만들었어요 (블로그)</a></div>`;
+  const sy=String(R.sy||'').trim();
+  const storyP=sy?sy.split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join(''):'';
+  // 하루 카드 (일정 탭과 한 페이지 형식이 함께 씀)
+  function dayCard(x,i,blog){let n=0;
+    const pts=x.s.filter(s=>s[1]!=='air').map(s=>({la:s[3],lo:s[4],t:++n,c:'#1B2433',name:s[0]}));n=0;
+    const tl=x.s.map((s,j)=>{const num=s[1]==='air'?'':++n,p=j?x.s[j-1]:null,mm=p?dist([p[3],p[4]],[s[3],s[4]]):0;
+      return (mm>150?`<li class="mv">${mm>3000?'🚌 이동 '+Math.round(mm/1000)+'km':'🚶 '+km(mm)+'km'}</li>`:'')+`<li><span class="ic">${IC[s[1]]||'📍'}</span><div><b>${num?num+'. ':''}${esc(s[0])}</b><small>${s[2]?s[2]+' · ':''}${KN[s[1]]||''}</small>${s[5]?`<span class="memo">📝 ${esc(s[5])}</span>`:''}</div></li>`}).join('');
+    const sig=x.s.filter(s=>s[1]==='sight').map(s=>s[0]).slice(-2).join(' · ');
+    const hs=(pts.length?H.filter(y=>pts.some(p=>dist([p.la,p.lo],[y.la,y.lo])<=30000)):H).map(y=>({la:y.la,lo:y.lo,h:1}));
+    return `<div class="card${blog?' bday':''}"><div class="dh">${blog?(sig?`<b>${esc(sig)}</b>`:''):`<b>${x.md} (${wd(x.k)})${sig?' · '+esc(sig):''}</b>`}<p>머문 곳 ${pts.length} · 걸은 길 ${km(x.wk)}km${x.st?' · '+x.st.toLocaleString()+'걸음':''}</p></div>
+     ${x.nt?`<div class="quote">${esc(x.nt)}</div>`:''}
+     ${pts.length||x.r.length?mapBox((blog?'mb':'md')+i,pts.concat(hs),[x.r],170):''}
+     ${x.s.length?`<ul class="tl">${tl}</ul>`:'<div class="empty">이날은 담긴 곳이 없어요.</div>'}
+     ${x.e.map(e=>`<div class="diary">${e[0]?`<small>✍️ 여행 일기 ${e[0]}</small>`:'<small>✍️ 여행 일기</small>'}${esc(e[1])}</div>`).join('')}
+     ${blog?'':`<div class="wk"><span>👟 <b>${x.st?x.st.toLocaleString():'-'}</b>걸음</span><span>🚶 <b>${km(x.wk)}</b>km</span>${(R.h||[]).length?`<span>🏨 ${esc(R.h[0].n)}</span>`:''}</div>`}</div>`}
   const mxs=Math.max(...D.map(x=>x.st||0)),useSt=mxs>0,mx=Math.max(1,...D.map(x=>useSt?x.st:x.wk));
-  h+=`<section class="pg" id="a"><h2>${useSt?'하루 걸음':'하루 걸은 거리'}</h2><div class="card"><div class="bars">${D.map(x=>{const v=useSt?x.st:x.wk;return `<div class="${v===mx?'mx':''}"><em>${useSt?(v>=1000?(v/1000).toFixed(1)+'k':v):km(v)}</em><span style="height:${Math.max(3,v/mx*100)}px"></span>D${x.n}</div>`}).join('')}</div>
+  const actHTML=`<h2>${useSt?'하루 걸음':'하루 걸은 거리'}</h2><div class="card"><div class="bars">${D.map(x=>{const v=useSt?x.st:x.wk;return `<div class="${v===mx?'mx':''}"><em>${useSt?(v>=1000?(v/1000).toFixed(1)+'k':v):km(v)}</em><span style="height:${Math.max(3,v/mx*100)}px"></span>D${x.n}</div>`}).join('')}</div>
    <div class="lg"><span>${useSt?`하루 평균 ${Math.round(stp/D.length).toLocaleString()}걸음 · 걸은 거리 합계 ${km(wk)}km`:'단위 km'}</span></div></div>
   ${R.rw+R.rr>0?`<h2>어떻게 움직였나 <small style="font-weight:600;color:var(--mut);font-size:12px">동선 기록 기준</small></h2><div class="card"><div class="mix"><div style="flex:${R.rw};background:#E6337A"></div><div style="flex:${R.rr};background:#7B2CFF"></div></div><div class="mixl"><span><i style="background:#E6337A"></i>걷기 ${km(R.rw)}km</span><span><i style="background:#7B2CFF"></i>지하철·차 ${km(R.rr)}km</span></div></div>`:''}
   ${(R.tk||[]).length?`<h2>운동 기록</h2><div class="card">${R.tk.map(x=>`<div class="rec"><span class="ic" style="background:#E5F0FF">${(TKN[x[0]]||TKN.walk)[0]}</span><div><b>${esc(x[6]||(TKN[x[0]]||TKN.walk)[1])}</b><small>Day ${x[1]}${x[2]?' · '+x[2]+' 시작':''}${x[5]?' · '+x[5].toLocaleString()+'걸음':''}</small></div><div class="v">${km(x[3])}km<small>${Math.floor(x[4]/60)?Math.floor(x[4]/60)+'시간 ':''}${x[4]%60}분</small></div></div>`).join('')}</div>`:''}
-  ${(R.rtn||[]).length?`<h2>동선 기록</h2><div class="card">${R.rtn.map(x=>`<div class="rec"><span class="ic" style="background:#FDEBF2">🛤</span><div><b>Day ${x[0]}${x[4]?' · '+esc(x[4]):''}</b><small>${x[1]?x[1]+'~'+x[2]:''}</small></div><div class="v">${km(x[3])}km</div></div>`).join('')}</div>`:''}</section>`;
-  // 장소
-  h+=`<section class="pg" id="p"></section>`;
-  // 이야기
-  const sy=String(R.sy||'').trim();
-  h+=`<section class="pg" id="s">${sy?`<div class="card"><div class="story">${sy.split(/\n{2,}/).map(p=>`<p>${esc(p).replace(/\n/g,'<br>')}</p>`).join('')}</div></div>`
-     :'<div class="card"><div class="empty">📝 아직 남긴 여행 이야기가 없어요.</div></div>'}</section>`;
-  document.getElementById('app').innerHTML=h;
-  // 일정
-  let DS=D.indexOf(R.live?D[D.length-1]:busy);if(DS<0)DS=0;if(R.live&&!D[DS].s.length)DS=D.indexOf(busy);
-  function drawDay(){const x=D[DS];let n=0;
-    const pts=x.s.filter(s=>s[1]!=='air').map(s=>({la:s[3],lo:s[4],t:++n,c:'#1B2433',name:s[0]}));n=0;
-    const tl=x.s.map((s,i)=>{const num=s[1]==='air'?'':++n,p=i?x.s[i-1]:null,m=p?dist([p[3],p[4]],[s[3],s[4]]):0;
-      return (m>150?`<li class="mv">${m>3000?'🚌 이동 '+Math.round(m/1000)+'km':'🚶 '+km(m)+'km'}</li>`:'')+`<li><span class="ic">${IC[s[1]]||'📍'}</span><div><b>${num?num+'. ':''}${esc(s[0])}</b><small>${s[2]?s[2]+' · ':''}${KN[s[1]]||''}</small>${s[5]?`<span class="memo">📝 ${esc(s[5])}</span>`:''}</div></li>`}).join('');
-    const sig=x.s.filter(s=>s[1]==='sight').map(s=>s[0]).slice(-2).join(' · ');
-    const local=pts;   // 그날 간 곳 전체
-    document.getElementById('d').innerHTML=`<div class="days">${D.map((y,i)=>`<button class="${i===DS?'on':''}" data-di="${i}"><small>${y.md}</small>Day ${y.n}</button>`).join('')}</div>
-     <div class="card"><div class="dh"><b>${x.md} (${wd(x.k)})${sig?' · '+esc(sig):''}</b><p>머문 곳 ${pts.length} · 걸은 길 ${km(x.wk)}km${x.st?' · '+x.st.toLocaleString()+'걸음':''}</p></div>
-     ${x.nt?`<div class="quote">${esc(x.nt)}</div>`:''}
-     ${local.length||x.r.length?mapBox('md'+DS,local.concat((local.length?H.filter(y=>local.some(p=>dist([p.la,p.lo],[y.la,y.lo])<=30000)):H).map(y=>({la:y.la,lo:y.lo,h:1}))),[x.r],170):''}
-     ${x.s.length?`<ul class="tl">${tl}</ul>`:'<div class="empty">이날은 담긴 곳이 없어요.</div>'}
-     ${x.e.map(e=>`<div class="diary">${e[0]?`<small>✍️ 여행 일기 ${e[0]}</small>`:'<small>✍️ 여행 일기</small>'}${esc(e[1])}</div>`).join('')}
-     <div class="wk"><span>👟 <b>${x.st?x.st.toLocaleString():'-'}</b>걸음</span><span>🚶 <b>${km(x.wk)}</b>km</span>${(R.h||[]).length?`<span>🏨 ${esc(R.h[0].n)}</span>`:''}</div></div>`;
-    document.querySelectorAll('[data-di]').forEach(b=>b.onclick=()=>{DS=+b.dataset.di;drawDay();drawMaps()});}
-  drawDay();
-  // 장소
-  const U=[];allS.forEach(o=>{if(!U.some(u=>u.s[0]===o.s[0]))U.push(o)});const cnt={};U.forEach(o=>cnt[o.s[1]]=(cnt[o.s[1]]||0)+1);
-  let PK='all';function drawP(){document.getElementById('p').innerHTML=`<div class="chips">${[['all','전체 '+U.length],...Object.entries(cnt).map(([k,v])=>[k,(IC[k]||'📍')+' '+(KN[k]||'')+' '+v])].map(([k,l])=>`<span class="${PK===k?'on':''}" data-pk="${k}">${l}</span>`).join('')}</div>
-   <div class="card">${U.filter(o=>PK==='all'||o.s[1]===PK).map((o,i)=>`<a class="pl" style="color:inherit;text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.s[0])}%20${o.s[3]},${o.s[4]}"><span class="n">${i+1}</span><div><b>${esc(o.s[0])}</b><small>Day ${o.d.n} · ${o.d.md}${o.s[2]?' '+o.s[2]:''}</small></div><span class="tg">${IC[o.s[1]]||'📍'} ${KN[o.s[1]]||''}</span></a>`).join('')}
-   ${(R.h||[]).map(x=>`<div class="pl"><span class="n" style="background:#2F7DD8">🏨</span><div><b>${esc(x.n)}</b><small>숙소${x.nt?' · '+esc(x.nt):''}</small></div><span class="tg">🏨 숙소</span></div>`).join('')}</div><p class="lock">장소를 누르면 구글 지도에서 열립니다</p>`;
-   document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{PK=b.dataset.pk;drawP()})}
-  drawP();
-  document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t));scrollTo(0,0);setTimeout(()=>{drawMaps();document.querySelectorAll('.lmap').forEach(e=>e._lm&&e._lm.invalidateSize())},50)});
+  ${(R.rtn||[]).length?`<h2>동선 기록</h2><div class="card">${R.rtn.map(x=>`<div class="rec"><span class="ic" style="background:#FDEBF2">🛤</span><div><b>Day ${x[0]}${x[4]?' · '+esc(x[4]):''}</b><small>${x[1]?x[1]+'~'+x[2]:''}</small></div><div class="v">${km(x[3])}km</div></div>`).join('')}</div>`:''}`;
+
+  if(FM==='b'){
+    // ── 한 페이지(블로그) 형식 ──
+    h+=`<main class="bl">${stats4}
+      ${storyP?`<div class="card"><div class="story">${storyP}</div></div>`:''}
+      <h2>${R.live?'지금까지 ':''}다닌 곳</h2><div class="card map">${mapBox('m0',ov,D.map(x=>x.r),240)}<div class="lg"><span><i style="background:#E6337A"></i>동선</span><span>숫자 = Day</span></div></div>
+      ${D.map((x,i)=>`<h2 class="bdh">Day ${x.n} <small>${x.md} ${wd(x.k)}</small></h2>${dayCard(x,i,true)}`).join('')}
+      ${actHTML}
+      ${ctaEnd}</main>`;
+    document.getElementById('app').innerHTML=h;
+  }else{
+    // ── 탭 형식 ──
+    h+=`<nav class="tabs"><button class="on" data-t="o"><i>🏠</i>한눈에</button><button data-t="d"><i>📅</i>일정</button><button data-t="a"><i>👟</i>활동</button><button data-t="p"><i>📍</i>장소</button><button data-t="s"><i>📝</i>이야기</button></nav>`;
+    h+=`<section class="pg on" id="o">${stats4}
+      <div class="card map ovm">${mapBox('m0',ov,D.map(x=>x.r),230)}<div class="lg"><span><i style="background:#E6337A"></i>동선</span>${(R.h||[]).length?`<span>🏨 ${esc(R.h[0].n)}</span>`:''}<span>숫자 = Day</span></div></div>
+      ${best}${ctaBar}</section>`;
+    h+=`<section class="pg" id="d"></section><section class="pg" id="a">${actHTML}</section><section class="pg" id="p"></section>`;
+    h+=`<section class="pg" id="s">${storyP?`<div class="card"><div class="story">${storyP}</div></div>`:'<div class="card"><div class="empty">📝 아직 남긴 여행 이야기가 없어요.</div></div>'}</section>`;
+    document.getElementById('app').innerHTML=h;
+    let DS=D.indexOf(R.live?D[D.length-1]:busy);if(DS<0)DS=0;if(R.live&&!D[DS].s.length)DS=D.indexOf(busy);
+    function drawDay(){document.getElementById('d').innerHTML=`<div class="days">${D.map((y,i)=>`<button class="${i===DS?'on':''}" data-di="${i}"><small>${y.md}</small>Day ${y.n}</button>`).join('')}</div>${dayCard(D[DS],DS,false)}`;
+      document.querySelectorAll('[data-di]').forEach(b=>b.onclick=()=>{DS=+b.dataset.di;drawDay();drawMaps()});}
+    drawDay();
+    const U=[];allS.forEach(o=>{if(!U.some(u=>u.s[0]===o.s[0]))U.push(o)});const cnt={};U.forEach(o=>cnt[o.s[1]]=(cnt[o.s[1]]||0)+1);
+    let PK='all';function drawP(){document.getElementById('p').innerHTML=`<div class="chips">${[['all','전체 '+U.length],...Object.entries(cnt).map(([k,v])=>[k,(IC[k]||'📍')+' '+(KN[k]||'')+' '+v])].map(([k,l])=>`<span class="${PK===k?'on':''}" data-pk="${k}">${l}</span>`).join('')}</div>
+     <div class="card">${U.filter(o=>PK==='all'||o.s[1]===PK).map((o,i)=>`<a class="pl" style="color:inherit;text-decoration:none" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.s[0])}%20${o.s[3]},${o.s[4]}"><span class="n">${i+1}</span><div><b>${esc(o.s[0])}</b><small>Day ${o.d.n} · ${o.d.md}${o.s[2]?' '+o.s[2]:''}</small></div><span class="tg">${IC[o.s[1]]||'📍'} ${KN[o.s[1]]||''}</span></a>`).join('')}
+     ${(R.h||[]).map(x=>`<div class="pl"><span class="n" style="background:#2F7DD8">🏨</span><div><b>${esc(x.n)}</b><small>숙소${x.nt?' · '+esc(x.nt):''}</small></div><span class="tg">🏨 숙소</span></div>`).join('')}</div><p class="lock">장소를 누르면 구글 지도에서 열립니다</p>`;
+     document.querySelectorAll('[data-pk]').forEach(b=>b.onclick=()=>{PK=b.dataset.pk;drawP()})}
+    drawP();
+    document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t));scrollTo(0,0);setTimeout(()=>{drawMaps();document.querySelectorAll('.lmap').forEach(e=>e._lm&&e._lm.invalidateSize())},50)});
+  }
+  document.querySelectorAll('[data-fm]').forEach(b=>b.onclick=()=>{if(b.dataset.fm!==FM)setFmt(b.dataset.fm)});
   drawMaps();
 }
 main();
