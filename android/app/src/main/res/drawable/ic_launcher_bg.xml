@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 앱 아이콘 바탕 (v245 · 3번 시안): 남색 → 분홍 -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:angle="315" android:startColor="#1B3B6F" android:centerColor="#3E5FA8" android:endColor="#E6337A"/>
+</shape>
