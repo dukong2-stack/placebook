@@ -238,10 +238,13 @@ html[data-design="c"] .trip-live .tl-qa .qa-end{color:#E6E9F5}
 .td-sum button:nth-child(2){background:var(--grad,var(--pine));border:0;color:#fff}.td-sum button:nth-child(2) span{color:#ffffffc8}
 .td-stp{margin:4px 2px 0;font-size:11.5px;color:var(--muted);text-align:right}
 /* 트레킹 기록: 내리면 시작 버튼이 고정 줄의 작은 알약으로 */
-.rk-mini{display:none;border:0;border-radius:16px;padding:7px 13px;font-weight:800;font-size:13px;font-family:inherit;color:#fff;background:radial-gradient(circle at 35% 30%,#8CCBFF,#2B6FC4 70%);white-space:nowrap;box-shadow:0 3px 10px rgba(30,60,120,.25)}
+.rk-mini{display:none;border:0;border-radius:50%;width:48px;height:48px;padding:0;flex:none;position:relative;font-family:inherit;color:#fff;background:radial-gradient(circle at 35% 30%,#8CCBFF,#2B6FC4 70%);box-shadow:0 3px 10px rgba(30,60,120,.3)}
+.rk-mini .rk-pl{display:block;font-size:17px;line-height:1;margin-top:-6px}
+.rk-mini #rkMiniT{position:absolute;left:0;right:0;bottom:7px;font-size:9px;font-weight:800;letter-spacing:-.03em;white-space:nowrap}
 html[data-design="c"] .rk-mini{background:linear-gradient(135deg,#3E5FA8,#C9337A)}
 body.rk-mini-on .rk-mini{display:inline-block}
-body.rk-mini-on .rec-tools .btn[data-act=recmap]{width:42px;min-width:42px;padding:0;overflow:hidden;white-space:nowrap;text-align:left;text-indent:12px;flex:none}
+body.rk-mini-on .rec-tools .rm-t{display:none}
+body.rk-mini-on .rec-tools .btn[data-act=recmap]{padding:0 12px;flex:none}
 .rec-tools #recSort{flex:none}
 /* 장소 추가: 고른 뒤에는 입력칸만 */
 .f-back,.mm-line{display:none}
@@ -265,6 +268,23 @@ body.rk-mini-on .rec-tools .btn[data-act=recmap]{width:42px;min-width:42px;paddi
 /* 여행에 담기: 내 장소에도 저장 */
 .sp-mine{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;font-size:13.5px;font-weight:600}
 .sp-mine input{width:20px;height:20px;accent-color:var(--pine)}.sp-mine small{font-weight:400;color:var(--muted)}
+/* 분류 창 */
+.gs-sec{margin:4px 0 12px}.gs-sec h4{margin:0 0 7px;font-size:14px;font-weight:800;color:var(--pine)}.gs-sec h4 small{color:var(--muted);font-weight:600;margin-left:4px}
+.gs-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.gs-grid button{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 6px;text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:10px 11px;font-family:inherit;font-size:13.5px}
+.gs-grid button span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.gs-grid button b{font-size:17px;font-weight:800}
+.gs-grid button small{grid-column:1/3;color:var(--muted);font-size:11.5px}
+/* 목표 핀 */
+.goal-chip[hidden]{display:none!important}
+.goal-pin{font-size:30px;line-height:1;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.goal-chip{position:absolute;z-index:1050;left:12px;right:70px;top:62px;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:7px 8px 7px 12px;box-shadow:0 3px 10px rgba(0,0,0,.2);font-size:13px}
+.goal-chip b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.goal-chip span{color:var(--pine);font-weight:800;white-space:nowrap;margin-left:auto}
+.goal-chip button{border:0;background:var(--paper);color:var(--muted);border-radius:50%;width:28px;height:28px;font-size:17px;flex:none}
+.goal-b{display:flex;flex-direction:column;align-items:center;width:100%;margin-top:8px}.goal-b small{font-weight:400;color:var(--muted);font-size:11.5px}
+/* 내 주변 목록의 핀 꽂기 */
+#near .row-item{position:relative;padding-bottom:22px}
+.goal-pi{position:absolute;right:10px;bottom:8px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:17px;background:var(--paper);border:1px solid var(--line)}
+.goal-pi.on{background:var(--pine);border-color:var(--pine)}
 /* 목록 창 줄 누르기 */
 .msl li.go{cursor:pointer}.msl li.go:active{background:var(--pine-soft)}
 /* 탭 제목 로고: MyTr(사람)pLog · MyPlaces — 점선·핀은 어두운 화면 주황, 밝은 화면 파랑 */
@@ -1416,6 +1436,7 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
       <section class="page" id="p-near" aria-label="내 주변">
         <div id="nearRot"><div id="nearMap"></div></div>
         <span class="nlabel" id="headLbl" hidden><b id="hl1"></b><small id="hl2"></small></span>
+        <div class="goal-chip nctl" id="goalChip" hidden></div>
         <button class="round nctl" id="nCompass" style="top:12px;right:12px" aria-label="보는 방향 표시 켜기">
           <svg id="needle" width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><text x="15" y="7.5" text-anchor="middle" font-size="7" font-weight="700" fill="#F08A6C" font-family="sans-serif">N</text><path d="M15 9 L18.5 16 L15 14.8 L11.5 16 Z" fill="#F08A6C"/><path d="M15 25 L11.5 16 L15 17.2 L18.5 16 Z" fill="#7E8C85"/></svg>
         </button>
@@ -1444,8 +1465,8 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
             <p class="hint web-only">기록 중에도 다른 탭(지도, 목록 등)은 마음대로 써도 계속 기록됩니다. 화면은 꺼지지 않게 잡아 둡니다. 다만 화면을 끄거나 다른 앱으로 가면 그동안은 기록되지 않습니다. 다른 앱을 써야 하면 이 앱을 분할 화면이나 팝업 화면으로 띄워 두면 계속 기록됩니다.</p>
             <div class="rk-stick"><div class="rec-tools" id="recTools" hidden>
               <div class="seg" id="recSort"><button data-v="recent">최신순</button><button data-v="type">활동별</button><button data-v="area">지역별</button></div>
-              <button class="btn" data-act="recmap">🗺 전체 지도</button>
-              <button class="rk-mini" data-rkpick aria-label="운동 골라 기록 시작">▶ <span id="rkMiniT">시작</span> ▾</button>
+              <button class="btn" data-act="recmap">🗺<span class="rm-t"> 전체 지도</span></button>
+              <button class="rk-mini" data-rkpick aria-label="운동 골라 기록 시작"><span class="rk-pl">▶</span><span id="rkMiniT">시작</span></button>
             </div>
             <div class="chips" id="recArea" hidden></div></div>
             <div id="recList"></div>
@@ -1525,7 +1546,7 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v247 (2026.12.27)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v249 (2026.12.27)</span></div>
               <button class="srow" data-blog="story"><span class="sic">📖</span><span class="st">사용법·여행 사례 (블로그)<small>dukong2.tistory.com</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="news"><span class="sic">🆕</span><span class="st">새 기능 소식<small>버전마다 바뀐 점</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="talk"><span class="sic">💬</span><span class="st">의견 보내기<small>블로그 방명록</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -2518,7 +2539,7 @@ function dzListHTML(){
   const kr=been.filter(inKorea).length;
   const last=P.slice().sort((a,b)=>(placeAt(b)||0)-(placeAt(a)||0))[0];
   return `<div class="dz-bento dz-lb">
-    <div class="dz-b big"><small>저장한 장소</small><b>${P.length.toLocaleString()}<i>곳</i></b><small>가 본 곳 ${been.length}곳</small><span class="dz-split"><i style="width:${been.length?Math.round(kr/been.length*100):0}%"></i></span><small class="dz-lg">국내 ${kr} · 해외 ${been.length-kr}</small></div>
+    <button class="dz-b big" data-lsk="mine"><small>저장한 장소 ›</small><b>${P.length.toLocaleString()}<i>곳</i></b><small>가 본 곳 ${been.length}곳</small><span class="dz-split"><i style="width:${been.length?Math.round(kr/been.length*100):0}%"></i></span><small class="dz-lg">국내 ${kr} · 해외 ${been.length-kr}</small></button>
     <button class="dz-b" data-lsk="ct"><small>다녀온 나라 ›</small><b>${ct.size}<i>곳</i></b></button>
     <button class="dz-b" data-lsk="wish"><small>가고 싶은 곳 ›</small><b>${wish.length}<i>곳</i></b></button>
     ${last?`<button class="dz-b w2" data-id="${esc(last.id)}"><span class="dz-th">${cat(last.cat).emoji||'📍'}</span><span><small>최근 담은 곳</small><b>${esc(last.name)}</b></span></button>`:''}
@@ -2532,7 +2553,8 @@ function renderNear(){
   const r=S.filter.radius*1000;
   const ps=S.places.filter(p=>inCat(p,'near')).map(p=>({p,d:dist(me,p)})).filter(x=>x.d<=r).sort((a,b)=>a.d-b.d);
   $('#nearCount').textContent=`${ps.length}곳`;
-  box.innerHTML=ps.length?`<div class="list">${ps.map(x=>rowHTML(x.p,x.d,dir8(bearing(me,x.p)))).join('')}</div>`:`<p class="empty">${S.filter.radius}km 안에 등록한 장소가 없습니다. 반경을 넓혀 보세요.</p>`;
+  const gid=S.settings.goal&&S.settings.goal.pid;
+  box.innerHTML=ps.length?`<div class="list">${ps.map(x=>rowHTML(x.p,x.d,dir8(bearing(me,x.p))).replace(/<\/button>\s*$/,`<span class="goal-pi${gid===x.p.id?' on':''}" data-goalpin="${esc(x.p.id)}" role="button" aria-label="지도에 핀 꽂기">📌</span></button>`)).join('')}</div>`:`<p class="empty">${S.filter.radius}km 안에 등록한 장소가 없습니다. 반경을 넓혀 보세요.</p>`;
   drawNear(false);
 }
 /* ---------- 내 주변: 지도 + 끌어올리는 목록 ---------- */
@@ -2558,6 +2580,7 @@ function initNear(){
   nearMap=makeNearMap($('#nearMap'),{lat:c.lat,lng:c.lng,z:15});
   nearMap.base(baseKey());
   nearMap.onZoom(()=>{clearTimeout(nZoomT);nZoomT=setTimeout(nearPins,180)});
+  try{nearMap.onLong((a,b)=>goalAsk(a,b))}catch(e){}
   // 한 손가락으로 지도를 끌면: 보는 방향 모드에서는 북쪽 위로 바꾸고, 자동 맞춤을 멈춤
   const rot=$('#nearRot');let tx=0,ty=0,one=false;
   if(rotBound){drawNear(true);return}
@@ -2603,8 +2626,41 @@ function drawNear(fit){
     nMeH=nearMap.pin(me.lat,me.lng,meHeadHTML(),{size:[64,64],anchor:[32,32],z:900});
     nRL=nearMap.pin(me.lat-0.707*r/111320,me.lng-0.707*r/(111320*Math.cos(me.lat*Math.PI/180)),`<div class="nr-lbl">${S.filter.radius}km</div>`,{size:[52,20],anchor:[26,10],z:450});
     if(fit){fitRadius();setTimeout(nearPins,450)}
+    setTimeout(drawGoal,0);
   }
 }
+/* ---------- 내 주변: 목표 지점 핀 ----------
+   지도를 길게 누르거나 장소 상세의 '목표로 꽂기'로 정함. 내 위치에서 목표까지 점선과 거리·방향을 보여 줘 걸을 때 방향 잡기에 씀 */
+let gPin=null,gLine=null;
+function goalAsk(a,b){
+  sheet(`<h2 class="sh-title">🎯 여기를 목표로 꽂을까요?</h2><p class="hint" style="margin-top:-6px">내 위치에서 이 지점까지 점선과 거리·방향을 보여 드려요. 걸을 때 방향 잡기에 써요.</p>
+    <input id="goalNm" placeholder="이름 (비워도 돼요, 예: 숙소 가는 길)" maxlength="30">
+    <div class="btns end"><button class="btn" data-act="close">닫기</button><button class="btn primary" data-goalset="${a.toFixed(6)},${b.toFixed(6)}">목표로 꽂기</button></div>`)}
+function goalSet(g){S.settings.goal=g;save();drawGoal();goalUpd(true)}
+function drawGoal(){
+  if(gPin){gPin.remove();gPin=null}if(gLine){gLine.remove();gLine=null}
+  const g=S.settings.goal;const c=$('#goalChip');
+  if(!g||!nearMap){if(c)c.hidden=true;return}
+  gPin=nearMap.pin(g.lat,g.lng,'<div class="goal-pin">🎯</div>',{size:[40,40],anchor:[20,36],z:800});
+  goalUpd()}
+function goalUpd(fit){
+  const g=S.settings.goal,c=$('#goalChip');if(!g||!nearMap||!c)return;
+  if(gLine){gLine.remove();gLine=null}
+  if(me){gLine=nearMap.line([[me.lat,me.lng],[g.lat,g.lng]],'#E6337A',4,true);
+    const d=dist(me,g);c.innerHTML=`<b>🎯 ${esc(g.name||'목표')}</b><span>${d<1000?Math.round(d)+'m':(d/1000).toFixed(1)+'km'} · ${dir8(bearing(me,g))}</span><button data-goalx aria-label="목표 지우기">×</button>`;
+    if(fit){nUserMoved=true;try{nearMap.fit([[me.lat,me.lng],[g.lat,g.lng]],17,60)}catch(e){}}}
+  else c.innerHTML=`<b>🎯 ${esc(g.name||'목표')}</b><span>내 위치를 확인하는 중</span><button data-goalx aria-label="목표 지우기">×</button>`;
+  c.hidden=false}
+// 내 주변 목록의 📌: 그 장소를 지도에 핀으로 (방향만 보려고). 한 번 더 누르면 지움. 실제 길 안내는 구글 도보로
+document.addEventListener('click',e=>{const b=e.target.closest('[data-goalpin]');if(!b)return;e.preventDefault();e.stopPropagation();
+  const p=S.places.find(x=>x.id===b.dataset.goalpin);if(!p)return;
+  if(S.settings.goal&&S.settings.goal.pid===p.id){S.settings.goal=null;save();drawGoal();renderNear();return}
+  goalSet({lat:p.lat,lng:p.lng,name:p.name,pid:p.id});renderNear();
+  try{const sn=nSnaps();if(nY<sn.half)setSheet(sn.half,true)}catch(er){}},true);
+document.addEventListener('click',e=>{
+  const s0=e.target.closest('[data-goalset]');if(s0){e.preventDefault();const [a,b]=s0.dataset.goalset.split(',').map(Number);const n=($('#goalNm')||{}).value||'';closeSheet();goalSet({lat:a,lng:b,name:n.trim()});toast('목표를 꽂았어요. 점선 방향으로 가면 돼요.');return}
+  const p0=e.target.closest('[data-goal]');if(p0){e.preventDefault();const p=S.places.find(x=>x.id===p0.dataset.goal);if(!p)return;closeSheet();go(0);setTimeout(()=>{go(2);setTimeout(()=>goalSet({lat:p.lat,lng:p.lng,name:p.name}),600)},200);return}
+  if(e.target.closest('[data-goalx]')){e.preventDefault();S.settings.goal=null;save();drawGoal();toast('목표를 지웠어요.')}});
 // 반경 원이 보이는 지도 영역에 꽉 차게
 function fitRadius(){
   if(!nearMap||!me)return;
@@ -2763,6 +2819,7 @@ function startWatch(){
     me={lat:pos.coords.latitude,lng:pos.coords.longitude};
     try{tripOnMe(me,pos.coords.accuracy)}catch(e){}
     if(nMeH)nMeH.set(me.lat,me.lng);
+    goalUpd();
     if(nCircle)nCircle.set(me.lat,me.lng,S.filter.radius*1000);
     if(nearMap&&headUp&&heading!=null&&!nUserMoved)nearMap.setView(me.lat,me.lng,nearMap.zoom());
     if(Date.now()-lastList>8000){lastList=Date.now();renderNear()}
@@ -3459,6 +3516,7 @@ function openDetail(id){
     <p class="hint">버튼을 누르면 각 지도 앱의 방문자 리뷰 화면이 열립니다.</p>
     <h3>길안내</h3>
     <div class="apps a3">${appLinks(p)}</div>
+    ${isFinite(p.lat)?`<button class="btn goal-b" data-goal="${esc(p.id)}">🎯 내 주변 지도에 목표로 꽂기<small>걸을 때 방향·거리를 보며 찾아가요</small></button>`:''}
     ${(p.region==='해외'||!inKorea(p))?'<p class="hint">구글 내비·도보는 누르면 바로 안내가 시작되고, 폰이 향한 방향대로 지도가 돌아갑니다. 북쪽이 위로 고정돼 보이면 구글 지도 화면 오른쪽의 나침반을 한 번 누르세요.</p>':''}
     <div class="btns"><button class="btn small" data-plp="${esc(p.id)}">📋 계획에 담기</button></div>
     <div class="btns end"><button class="btn danger" data-act="del">삭제</button><button class="btn primary" data-act="edit">수정</button></div>
@@ -4270,33 +4328,53 @@ function myList(k){
   const li=(a,b)=>`<li><span>${a}</span><small>${b||''}</small></li>`,dt=ms=>new Date(ms).toLocaleDateString('ko-KR',{year:'2-digit',month:'numeric',day:'numeric'});
   let ttl='',rows=[];
   if(k==='ct'){ttl='다녀온 나라';rows=MYL?[...MYL.V.a2].sort((a,b)=>(a==='KR'?-1:b==='KR'?1:0)).map(a=>li(esc(nm(a)),a==='KR'?'국내':'해외')):[]}
-  else if(k==='rg'){ttl='다녀온 지역';if(MYL){const V=MYL.V;rows=[...V.kr].map(c=>li(esc(V.krn[c]),'국내'));
-    Object.entries(V.ad).forEach(([a,st])=>{if(a!=='KR'&&st)[...st].forEach(n=>{const f=MYL.G.adm.find(x=>x.properties.a2===a&&x.properties.n===n);rows.push(li(esc(f?(f.properties.ko||n):n),esc(nm(a))))})})}}
+  else if(k==='rg'){if(MYL){const V=MYL.V,RW=[...V.kr].map(c=>({t:esc(V.krn[c]),s:'',g:'국내'}));
+    Object.entries(V.ad).forEach(([a,st])=>{if(a!=='KR'&&st)[...st].forEach(n=>{const f=MYL.G.adm.find(x=>x.properties.a2===a&&x.properties.n===n);RW.push({t:esc(f?(f.properties.ko||n):n),s:'',g:'해외 · '+nm(a)})})});
+    listSheet('다녀온 지역',RW);return}ttl='다녀온 지역'}
   const yy=myYr();if(yy&&['pl','tr','km'].includes(k))ttl='';
   if(k==='pl'){const L=S.places.filter(p=>isBeen(p)&&myInY(placeAt(p),yy)).sort((a,b)=>(placeAt(b)||0)-(placeAt(a)||0));
     listSheet((yy?yy+'년 ':'')+'다녀온 장소',L.map(p=>({t:`${cat(p.cat).emoji} ${esc(p.name)}`,s:p.visited||'',g:grpOf(p),go:()=>openDetail(p.id)})));return}
   else if(k==='tr'){const L=(S.trips||[]).filter(t=>(t.end||t===tripNow())&&myInY(t.start,yy)).sort((a,b)=>b.start-a.start);
     listSheet((yy?yy+'년 ':'')+'여행',L.map(t=>{const c=tripCtLabel(t);const dom=!t.abroad&&c.every(x=>/한국|국내|담긴 곳 없음/.test(x));return{t:esc(t.title||'여행'),s:dt(t.start),g:dom?'국내':'해외',go:()=>{go(3);S.settings.recMode='trip';save();renderTripPane();setTimeout(()=>openTrip(t.id),300)}}}));return}
-  else if(k==='km'){ttl='이동 기록';rows=(S.tracks||[]).filter(t=>myInY(t.start,yy)).sort((a,b)=>b.start-a.start).map(t=>li(`${esc(rtName(t)||RTYPES[t.type]||'기록')}`,`${fmtKm(t.dist)}km · ${dt(t.start)}`))}
+  else if(k==='km'){const L=(S.tracks||[]).filter(t=>myInY(t.start,yy)).sort((a,b)=>b.start-a.start);
+    groupSheet((yy?yy+'년 ':'')+'운동 기록',L.map(t=>{const ll=trkLL(t);return{t:esc(trkTitle(t)),s:`${fmtKm(t.dist)}km · ${dt(t.start)}`,dist:t.dist||0,dom:ll?(inKorea(ll)?'국내':'해외'):'기타',sub:RTYPES[t.type]||'기록',ic:{trek:'⛰',walk:'🚶',run:'🏃',bike:'🚴'}[t.type]||'',go:()=>openTrack(t.id)}}),{sum:L2=>fmtKm(L2.reduce((a,x)=>a+x.dist,0))+'km'});return}
   if(yy)ttl=yy+'년 '+ttl;
   sheet(`<h2 class="sh-title">${ttl} <small class="hint">${rows.length}</small></h2>${rows.length?`<ul class="msl">${rows.join('')}</ul>`:'<p class="hint">아직 없습니다.</p>'}<div class="btns end"><button class="btn primary" data-act="close">닫기</button></div>`);
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ms]');if(b){e.preventDefault();myList(b.dataset.ms)}});
 /* 숫자 상자를 누르면 뜨는 목록 창 (발자취 목록 창과 같은 모양). rows: {t, s(오른쪽 작은 글씨), go(누르면 할 일)} */
 let LS_ROWS=[];
-function listSheet(ttl,rows,sub){
+let LS_BACK=null;
+function listSheet(ttl,rows,sub,back){LS_BACK=back||null;
   // 국내·해외가 섞여 있으면 국내 먼저, 해외는 나라별로 묶어서
   const grp=rows.some(r=>r.g)&&new Set(rows.map(r=>r.g||'')).size>1;
   if(grp){const ord=g=>g==='국내'?'0':'1'+g;rows=rows.map((r,i)=>({...r,_i:i})).sort((a,b)=>ord(a.g||'')<ord(b.g||'')?-1:ord(a.g||'')>ord(b.g||'')?1:a._i-b._i)}
   LS_ROWS=rows;let last=null;
   sheet(`<h2 class="sh-title">${ttl} <small class="hint">${rows.length}</small></h2>${sub?`<p class="hint" style="margin-top:-6px">${sub}</p>`:''}${rows.length?`<ul class="msl">${rows.map((r,i)=>{let h='';if(grp&&r.g!==last){last=r.g;h=`<li class="grp">${esc(r.g||'기타')} · ${rows.filter(x=>x.g===r.g).length}</li>`}
-    return h+`<li${r.go?` data-lsi="${i}" class="go"`:''}><span>${r.t}</span><small>${r.s||''}${r.go?' ›':''}</small></li>`}).join('')}</ul>`:'<p class="hint">아직 없어요.</p>'}<div class="btns end"><button class="btn primary" data-act="close">닫기</button></div>`)}
+    return h+`<li${r.go?` data-lsi="${i}" class="go"`:''}><span>${r.t}</span><small>${r.s||''}${r.go?' ›':''}</small></li>`}).join('')}</ul>`:'<p class="hint">아직 없어요.</p>'}<div class="btns end">${back?'<button class="btn" data-lsback style="margin-right:auto">‹ 분류로</button>':''}<button class="btn primary" data-act="close">닫기</button></div>`)}
+document.addEventListener('click',e=>{if(e.target.closest('[data-lsback]')&&LS_BACK){e.preventDefault();LS_BACK()}});
+/* 분류 창: 국내·해외 → 분류별 개수(합계) → 누르면 그 분류의 목록 창
+   items: {t,s,go,dom:'국내'|'해외',sub:'분류 이름',ic:'아이콘'} · opt.sum(L): 개수 옆에 붙일 합계 글(예: 12.3km) */
+let GS=null;
+function groupSheet(ttl,items,opt={}){
+  const G={};items.forEach(x=>{const a=x.dom||'기타',b=x.sub||'기타';G[a]=G[a]||{};(G[a][b]=G[a][b]||[]).push(x)});
+  GS={ttl,items,opt,G};
+  const secs=['국내','해외','기타'].filter(k=>G[k]);
+  sheet(`<h2 class="sh-title">${ttl} <small class="hint">${items.length}</small></h2>${opt.note?`<p class="hint" style="margin-top:-6px">${opt.note}</p>`:''}
+    ${secs.map(k=>{const all=Object.values(G[k]).flat();return `<div class="gs-sec"><h4>${k} <small>${all.length}${opt.sum?' · '+opt.sum(all):''}</small></h4><div class="gs-grid">${Object.entries(G[k]).sort((a,b)=>b[1].length-a[1].length).map(([b,L])=>`<button data-gs="${esc(k)}|${esc(b)}"><span>${L[0].ic||''} ${esc(b)}</span><b>${L.length}</b>${opt.sum?`<small>${opt.sum(L)}</small>`:''}</button>`).join('')}</div></div>`}).join('')||'<p class="hint">아직 없어요.</p>'}
+    <div class="btns end">${items.length?'<button class="btn" data-gsall style="margin-right:auto">전체 목록</button>':''}<button class="btn primary" data-act="close">닫기</button></div>`)}
+document.addEventListener('click',e=>{
+  const g=e.target.closest('[data-gs]');if(g&&GS){e.preventDefault();const [k,b]=g.dataset.gs.split('|'),L=(GS.G[k]||{})[b]||[],gs=GS;
+    listSheet(`${k} · ${b}`,L,gs.opt.sum?`${L.length}건 · ${gs.opt.sum(L)}`:'',()=>groupSheet(gs.ttl,gs.items,gs.opt));return}
+  if(e.target.closest('[data-gsall]')&&GS){e.preventDefault();const gs=GS;listSheet(gs.ttl,gs.items.map(x=>({...x,g:x.dom})),'',()=>groupSheet(gs.ttl,gs.items,gs.opt))}});
+const trkLL=t=>{const p=t.prev&&t.prev[0];return p&&isFinite(p[0])?{lat:p[0],lng:p[1]}:null};
 // 장소의 국내/해외(해외는 나라 이름) 묶음 이름
 const grpOf=p=>!p||!isFinite(p.lat)?'':inKorea(p)?'국내':'해외 · '+(areaArr(p)[0]||'');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lsi]');if(!b)return;const r=LS_ROWS[+b.dataset.lsi];if(r&&r.go){closeSheet();setTimeout(r.go,260)}});
 // 여행의 머문 곳 목록 (오늘만 또는 전체)
 function stopList(t,today){const tk=dayKey(Date.now());
   const L=(t.stops||[]).filter(s=>!s.gone&&!s.pending&&(!today||dayKey(s.at)===tk)).sort((a,b)=>today?a.at-b.at:b.at-a.at);
+  if(!today){groupSheet('모은 장소',L.map(x=>({t:esc(x.name||'이름 없는 곳'),s:`Day ${dayNo(t,x.at)} · ${hm(x.at)}`,dom:isFinite(x.lat)?(inKorea(x)?'국내':'해외'):'기타',sub:(KIND[x.kind]||KIND.etc)[1],ic:(KIND[x.kind]||KIND.etc)[0],go:()=>openStopView(t,x.id)})));return}
   listSheet(today?`오늘 담긴 곳`:`모은 장소`,L.map((x,i)=>({t:`${today?(i+1)+' · ':''}${esc(x.name||'이름 없는 곳')}`,s:`${today?'':'Day '+dayNo(t,x.at)+' · '}${hm(x.at)}${x.dur?' · '+durShort(x.dur):''}`,go:()=>openStopView(t,x.id)})))}
 // 오늘 동선(켜고 끈 구간)별 거리
 function todayRoutes(t){const tk=dayKey(Date.now()),tr=t.trail||[];
@@ -4308,7 +4386,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-lsk]');if(
   if(k==='today'&&t)stopList(t,true);else if(k==='spots'&&t)stopList(t,false);else if(k==='km'&&t)todayRoutes(t);
   else if(k==='wish')listSheet('가고 싶은 곳',S.places.filter(p=>p.status==='wish').map(p=>({t:`${cat(p.cat).emoji} ${esc(p.name)}`,s:esc(areaArr(p).slice(inKorea(p)?0:1,inKorea(p)?2:3).join(' ')),g:grpOf(p),go:()=>openDetail(p.id)})));
   else if(k==='ct')myList('ct');
-  else if(k==='bu')listSheet('담은 곳',buAll().map(x=>({t:`${x.it.done?'✓ ':''}${esc(x.it.name)}`,s:esc(x.l.name||''),g:isFinite(x.it.lat)?grpOf(x.it):'',go:()=>buItem(x.l.id,x.it.id)})));
+  else if(k==='bu')groupSheet('담은 곳',buAll().map(x=>({t:`${x.it.done?'✓ ':''}${esc(x.it.name)}`,s:x.it.done?'달성':'',dom:isFinite(x.it.lat)?(inKorea(x.it)?'국내':'해외'):'기타',sub:x.l.name||'버킷',ic:'★',go:()=>buItem(x.l.id,x.it.id)})),{note:'국내·해외 안에서 버킷 목록별로 묶었어요.'});
+  else if(k==='mine')groupSheet('저장한 장소',S.places.map(p=>({t:`${cat(p.cat).emoji} ${esc(p.name)}`,s:isBeen(p)?(p.visited||'가 봤어요'):p.status==='wish'?'가고 싶은 곳':'',dom:isFinite(p.lat)?(inKorea(p)?'국내':'해외'):'기타',sub:cat(p.cat).name,ic:cat(p.cat).emoji,go:()=>openDetail(p.id)})));
 },true);
 async function renderMy(){
   const box=$('#myBody');if(!box)return;myColSet();
