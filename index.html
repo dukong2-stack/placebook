@@ -243,7 +243,6 @@ html[data-design="c"] .rk-mini{background:linear-gradient(135deg,#3E5FA8,#C9337A
 body.rk-mini-on .rk-mini{display:inline-block}
 body.rk-mini-on .rec-tools .btn[data-act=recmap]{width:42px;min-width:42px;padding:0;overflow:hidden;white-space:nowrap;text-align:left;text-indent:12px;flex:none}
 .rec-tools #recSort{flex:none}
-.rec-startrow .rec-start{transition:opacity .15s,transform .15s}
 /* 장소 추가: 고른 뒤에는 입력칸만 */
 .f-back,.mm-line{display:none}
 #sheetBody.f-picked .search,#sheetBody.f-picked #here{display:none}
@@ -256,6 +255,16 @@ body.rk-mini-on .rec-tools .btn[data-act=recmap]{width:42px;min-width:42px;paddi
 .pl-add2 button{border:1.5px dashed var(--pine);background:transparent;color:var(--pine);border-radius:14px;padding:10px 4px;font-weight:800;font-size:13.5px;font-family:inherit}
 .pl-dsel{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .pl-head{position:sticky;top:-6px;z-index:7;background:var(--card)}
+/* 운동 고르기 창 */
+.rk-pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 12px}
+.rk-pick button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;padding:16px 6px;font-size:26px;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:6px}
+.rk-pick button b{font-size:14px}.rk-pick button.on{border:2px solid var(--pine)}
+.msl li.grp{display:block;border:0;padding:12px 2px 4px;font-size:12px;font-weight:800;color:var(--pine)}
+/* 내 장소 추가 / 여행에 담기 구분 안내 */
+.kind-note{margin:-4px 0 10px;padding:8px 11px;border-radius:12px;background:var(--pine-soft);font-size:12.5px;line-height:1.5;color:var(--ink)}
+/* 여행에 담기: 내 장소에도 저장 */
+.sp-mine{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:9px 11px;border:1px solid var(--line);border-radius:12px;font-size:13.5px;font-weight:600}
+.sp-mine input{width:20px;height:20px;accent-color:var(--pine)}.sp-mine small{font-weight:400;color:var(--muted)}
 /* 목록 창 줄 누르기 */
 .msl li.go{cursor:pointer}.msl li.go:active{background:var(--pine-soft)}
 /* 탭 제목 로고: MyTr(사람)pLog · MyPlaces — 점선·핀은 어두운 화면 주황, 밝은 화면 파랑 */
@@ -1436,7 +1445,7 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
             <div class="rk-stick"><div class="rec-tools" id="recTools" hidden>
               <div class="seg" id="recSort"><button data-v="recent">최신순</button><button data-v="type">활동별</button><button data-v="area">지역별</button></div>
               <button class="btn" data-act="recmap">🗺 전체 지도</button>
-              <button class="rk-mini" data-act="recstart" aria-label="기록 시작">▶ 시작</button>
+              <button class="rk-mini" data-rkpick aria-label="운동 골라 기록 시작">▶ <span id="rkMiniT">시작</span> ▾</button>
             </div>
             <div class="chips" id="recArea" hidden></div></div>
             <div id="recList"></div>
@@ -1516,7 +1525,7 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v245 (2026.12.27)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v247 (2026.12.27)</span></div>
               <button class="srow" data-blog="story"><span class="sic">📖</span><span class="st">사용법·여행 사례 (블로그)<small>dukong2.tistory.com</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="news"><span class="sic">🆕</span><span class="st">새 기능 소식<small>버전마다 바뀐 점</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="talk"><span class="sic">💬</span><span class="st">의견 보내기<small>블로그 방명록</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -2129,7 +2138,6 @@ let navStack=[];
     const vis=b.offsetParent!==null&&tab===3;if(!vis){document.body.classList.remove('rk-mini-on');return}
     const r=b.getBoundingClientRect(),top=tl&&!tl.hidden?tl.getBoundingClientRect().bottom:0;   // 고정 줄 아래로 보이는 만큼
     const k=Math.max(0,Math.min(1,(r.bottom-top)/r.height));
-    b.style.opacity=String(.25+.75*k);b.style.transform=k<1?`scale(${.8+.2*k})`:'';
     document.body.classList.toggle('rk-mini-on',k<.35)};
   document.addEventListener('scroll',()=>{if(!rq)rq=requestAnimationFrame(upd)},true);setTimeout(upd,800)}
 // 탭의 스크롤을 맨 위로 (탭 바를 눌렀을 때만 — 상세에서 '뒤로' 왔을 때는 보던 자리 유지)
@@ -2919,7 +2927,14 @@ function recShow(){
   if(R.on){recUpdateUI();setTimeout(()=>{ensureRecMap();recMap&&recMap.resize();recDraw()},320)}
   else{renderTripPane();renderRecList();if((S.settings.recSort||'recent')==='near')locate().then(renderRecList).catch(()=>{})}
 }
-$('#recType').onclick=e=>{const b=e.target.closest('button');if(!b)return;R.type=b.dataset.v;S.settings.recType=R.type;save();setSeg('#recType',R.type)};
+$('#recType').onclick=e=>{const b=e.target.closest('button');if(!b)return;R.type=b.dataset.v;S.settings.recType=R.type;save();setSeg('#recType',R.type);rkMiniT()};
+// 작은 '▶ 시작' 알약: 지금 고른 운동 이름을 보여 주고, 누르면 운동을 골라 바로 시작
+function rkMiniT(){const e=$('#rkMiniT');if(e)e.textContent=(RTYPES[R.type]||'시작').replace('등산·트레킹','트레킹')}
+setTimeout(rkMiniT,600);
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-rkpick]')){e.preventDefault();
+    sheet(`<h2 class="sh-title">어떤 기록을 시작할까요?</h2><div class="rk-pick">${['trek','walk','run','bike'].map(k=>`<button data-rkgo="${k}"${R.type===k?' class="on"':''}>${{trek:'⛰',walk:'🚶',run:'🏃',bike:'🚴'}[k]}<b>${RTYPES[k]}</b></button>`).join('')}</div><div class="btns end"><button class="btn" data-act="close">닫기</button></div>`);return}
+  const g=e.target.closest('[data-rkgo]');if(g){e.preventDefault();R.type=g.dataset.rkgo;S.settings.recType=R.type;save();setSeg('#recType',R.type);rkMiniT();closeSheet();setTimeout(()=>recStart(),200)}});
 
 function ensureRecMap(){
   // 지금 위치가 국내면 네이버, 해외면 구글로. 이미 만든 지도가 위치와 안 맞으면 다시 만듦
@@ -3678,7 +3693,8 @@ function openForm(p,preset){
   draft.ext=draft.ext||{naver:'',kakao:'',google:null};
   src=(me&&!inKorea(me))?'world':(S.settings.kakaoKey?'kakao':'world');results=[];
   sheet(`
-    <h2 class="sh-title">${p?'장소 수정':'장소 추가'}</h2>
+    <h2 class="sh-title">${p?'장소 수정':'📍 내 장소에 추가'}</h2>
+    ${!p?`<p class="kind-note">내 장소 목록(지도·내 장소 탭)에 저장돼요.${tripNow()?' 여행 기록에만 남기려면 여행 중 박스의 <b>🧳 여행에 담기</b>를 쓰세요.':''}</p>`:''}
     <div class="search">
       <div class="seg full" id="srcSeg"><button data-v="kakao">국내 상호 (카카오)</button><button data-v="world">해외·전세계${S.settings.googleKey?' (구글)':''}</button></div>
       <div class="sbox"><input id="sq" type="search" placeholder="상호나 주소로 검색 (예: 미사 냉면)" enterkeyhint="search"><button class="btn primary" data-act="search">검색</button></div>
@@ -4253,12 +4269,14 @@ function myList(k){
   const nm=a=>MY_SHORT[a]||((MYL&&MYL.G.world.find(x=>x.properties.a2===a)||{properties:{}}).properties.ko)||a;
   const li=(a,b)=>`<li><span>${a}</span><small>${b||''}</small></li>`,dt=ms=>new Date(ms).toLocaleDateString('ko-KR',{year:'2-digit',month:'numeric',day:'numeric'});
   let ttl='',rows=[];
-  if(k==='ct'){ttl='다녀온 나라';rows=MYL?[...MYL.V.a2].map(a=>li(esc(nm(a)))):[]}
+  if(k==='ct'){ttl='다녀온 나라';rows=MYL?[...MYL.V.a2].sort((a,b)=>(a==='KR'?-1:b==='KR'?1:0)).map(a=>li(esc(nm(a)),a==='KR'?'국내':'해외')):[]}
   else if(k==='rg'){ttl='다녀온 지역';if(MYL){const V=MYL.V;rows=[...V.kr].map(c=>li(esc(V.krn[c]),'국내'));
     Object.entries(V.ad).forEach(([a,st])=>{if(a!=='KR'&&st)[...st].forEach(n=>{const f=MYL.G.adm.find(x=>x.properties.a2===a&&x.properties.n===n);rows.push(li(esc(f?(f.properties.ko||n):n),esc(nm(a))))})})}}
   const yy=myYr();if(yy&&['pl','tr','km'].includes(k))ttl='';
-  if(k==='pl'){ttl='다녀온 장소';rows=S.places.filter(p=>isBeen(p)&&myInY(placeAt(p),yy)).sort((a,b)=>(placeAt(b)||0)-(placeAt(a)||0)).map(p=>li(`${cat(p.cat).emoji} ${esc(p.name)}`,p.visited||''))}
-  else if(k==='tr'){ttl='여행';rows=(S.trips||[]).filter(t=>(t.end||t===tripNow())&&myInY(t.start,yy)).sort((a,b)=>b.start-a.start).map(t=>li(esc(t.title||'여행'),dt(t.start)))}
+  if(k==='pl'){const L=S.places.filter(p=>isBeen(p)&&myInY(placeAt(p),yy)).sort((a,b)=>(placeAt(b)||0)-(placeAt(a)||0));
+    listSheet((yy?yy+'년 ':'')+'다녀온 장소',L.map(p=>({t:`${cat(p.cat).emoji} ${esc(p.name)}`,s:p.visited||'',g:grpOf(p),go:()=>openDetail(p.id)})));return}
+  else if(k==='tr'){const L=(S.trips||[]).filter(t=>(t.end||t===tripNow())&&myInY(t.start,yy)).sort((a,b)=>b.start-a.start);
+    listSheet((yy?yy+'년 ':'')+'여행',L.map(t=>{const c=tripCtLabel(t);const dom=!t.abroad&&c.every(x=>/한국|국내|담긴 곳 없음/.test(x));return{t:esc(t.title||'여행'),s:dt(t.start),g:dom?'국내':'해외',go:()=>{go(3);S.settings.recMode='trip';save();renderTripPane();setTimeout(()=>openTrip(t.id),300)}}}));return}
   else if(k==='km'){ttl='이동 기록';rows=(S.tracks||[]).filter(t=>myInY(t.start,yy)).sort((a,b)=>b.start-a.start).map(t=>li(`${esc(rtName(t)||RTYPES[t.type]||'기록')}`,`${fmtKm(t.dist)}km · ${dt(t.start)}`))}
   if(yy)ttl=yy+'년 '+ttl;
   sheet(`<h2 class="sh-title">${ttl} <small class="hint">${rows.length}</small></h2>${rows.length?`<ul class="msl">${rows.join('')}</ul>`:'<p class="hint">아직 없습니다.</p>'}<div class="btns end"><button class="btn primary" data-act="close">닫기</button></div>`);
@@ -4266,8 +4284,15 @@ function myList(k){
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ms]');if(b){e.preventDefault();myList(b.dataset.ms)}});
 /* 숫자 상자를 누르면 뜨는 목록 창 (발자취 목록 창과 같은 모양). rows: {t, s(오른쪽 작은 글씨), go(누르면 할 일)} */
 let LS_ROWS=[];
-function listSheet(ttl,rows,sub){LS_ROWS=rows;
-  sheet(`<h2 class="sh-title">${ttl} <small class="hint">${rows.length}</small></h2>${sub?`<p class="hint" style="margin-top:-6px">${sub}</p>`:''}${rows.length?`<ul class="msl">${rows.map((r,i)=>`<li${r.go?` data-lsi="${i}" class="go"`:''}><span>${r.t}</span><small>${r.s||''}${r.go?' ›':''}</small></li>`).join('')}</ul>`:'<p class="hint">아직 없어요.</p>'}<div class="btns end"><button class="btn primary" data-act="close">닫기</button></div>`)}
+function listSheet(ttl,rows,sub){
+  // 국내·해외가 섞여 있으면 국내 먼저, 해외는 나라별로 묶어서
+  const grp=rows.some(r=>r.g)&&new Set(rows.map(r=>r.g||'')).size>1;
+  if(grp){const ord=g=>g==='국내'?'0':'1'+g;rows=rows.map((r,i)=>({...r,_i:i})).sort((a,b)=>ord(a.g||'')<ord(b.g||'')?-1:ord(a.g||'')>ord(b.g||'')?1:a._i-b._i)}
+  LS_ROWS=rows;let last=null;
+  sheet(`<h2 class="sh-title">${ttl} <small class="hint">${rows.length}</small></h2>${sub?`<p class="hint" style="margin-top:-6px">${sub}</p>`:''}${rows.length?`<ul class="msl">${rows.map((r,i)=>{let h='';if(grp&&r.g!==last){last=r.g;h=`<li class="grp">${esc(r.g||'기타')} · ${rows.filter(x=>x.g===r.g).length}</li>`}
+    return h+`<li${r.go?` data-lsi="${i}" class="go"`:''}><span>${r.t}</span><small>${r.s||''}${r.go?' ›':''}</small></li>`}).join('')}</ul>`:'<p class="hint">아직 없어요.</p>'}<div class="btns end"><button class="btn primary" data-act="close">닫기</button></div>`)}
+// 장소의 국내/해외(해외는 나라 이름) 묶음 이름
+const grpOf=p=>!p||!isFinite(p.lat)?'':inKorea(p)?'국내':'해외 · '+(areaArr(p)[0]||'');
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lsi]');if(!b)return;const r=LS_ROWS[+b.dataset.lsi];if(r&&r.go){closeSheet();setTimeout(r.go,260)}});
 // 여행의 머문 곳 목록 (오늘만 또는 전체)
 function stopList(t,today){const tk=dayKey(Date.now());
@@ -4281,9 +4306,9 @@ function todayRoutes(t){const tk=dayKey(Date.now()),tr=t.trail||[];
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lsk]');if(!b)return;e.preventDefault();e.stopPropagation();
   const k=b.dataset.lsk,t=tripById(b.dataset.id);
   if(k==='today'&&t)stopList(t,true);else if(k==='spots'&&t)stopList(t,false);else if(k==='km'&&t)todayRoutes(t);
-  else if(k==='wish')listSheet('가고 싶은 곳',S.places.filter(p=>p.status==='wish').map(p=>({t:`${cat(p.cat).emoji} ${esc(p.name)}`,s:esc(areaArr(p).slice(0,2).join(' ')),go:()=>openDetail(p.id)})));
+  else if(k==='wish')listSheet('가고 싶은 곳',S.places.filter(p=>p.status==='wish').map(p=>({t:`${cat(p.cat).emoji} ${esc(p.name)}`,s:esc(areaArr(p).slice(inKorea(p)?0:1,inKorea(p)?2:3).join(' ')),g:grpOf(p),go:()=>openDetail(p.id)})));
   else if(k==='ct')myList('ct');
-  else if(k==='bu')listSheet('담은 곳',buAll().map(x=>({t:`${x.it.done?'✓ ':''}${esc(x.it.name)}`,s:esc(x.l.name||''),go:()=>buItem(x.l.id,x.it.id)})));
+  else if(k==='bu')listSheet('담은 곳',buAll().map(x=>({t:`${x.it.done?'✓ ':''}${esc(x.it.name)}`,s:esc(x.l.name||''),g:isFinite(x.it.lat)?grpOf(x.it):'',go:()=>buItem(x.l.id,x.it.id)})));
 },true);
 async function renderMy(){
   const box=$('#myBody');if(!box)return;myColSet();
@@ -5165,7 +5190,7 @@ const tYM=t=>{const d=pn(tS(t));return d.getFullYear()+'.'+String(d.getMonth()+1
    이미 담긴 곳 100m 안은 묻지 않고, 자동 호출은 하루 15회까지. 휴게소·주유소 근처는 '확인 필요'로 담음. */
 const NEED={sight:20,food:30,cafe:30,hotel:30};   // 분
 // 머문 곳 자동 기록 단계: mine(담아 둔 곳만, 기본) · smart(후보가 적은 곳만 이름) · all(모두 자동) · off(숙소·직접 담기만)
-const STAY_MODES={mine:['담아 둔 곳만','내 장소·계획·숙소는 그 이름으로, 그 밖에 30분 넘게 머문 자리는 이름 없이 남기고 나중에 골라요'],smart:['똑똑하게 자동','주변 후보가 적은 곳만 이름을 붙이고, 가게가 몰린 도심은 이름 없이 남겨요'],all:['모두 자동','머문 곳마다 주변에서 이름을 찾아 붙여요 (도심에서는 옆 가게가 잡힐 수 있어요)'],off:['끄기','숙소와 ‘지금 여기 담기’만 기록해요']};
+const STAY_MODES={mine:['담아 둔 곳만','내 장소·계획·숙소는 그 이름으로, 그 밖에 30분 넘게 머문 자리는 이름 없이 남기고 나중에 골라요'],smart:['똑똑하게 자동','주변 후보가 적은 곳만 이름을 붙이고, 가게가 몰린 도심은 이름 없이 남겨요'],all:['모두 자동','머문 곳마다 주변에서 이름을 찾아 붙여요 (도심에서는 옆 가게가 잡힐 수 있어요)'],off:['끄기','숙소와 ‘여행에 담기’로 담은 곳만 기록해요']};
 const stayMode=()=>STAY_MODES[S.settings.stayMode]?S.settings.stayMode:'mine';
 // 담아 둔 곳(내 장소·이 여행 계획의 장소·숙소) 중 가까운 곳
 function knownNear(t,m,r,vp){
@@ -5514,7 +5539,7 @@ rec:`<h2 class="sh-title">🧭 기록 탭은 이렇게 씁니다</h2><div class=
 <li>여행 상세에서 <span class="stag tp">계획</span><span class="stag tm">내 장소</span><span class="stag th">직접·확인</span>은 확실한 이름, <span class="stag tq">? 추정</span>은 확인이 필요한 곳입니다. <b>맞아요</b>를 누르거나, 눌러서 다른 후보를 고르세요.</li></ul>
 <h3>✈️ 여행 기록 (위쪽 ‘여행 기록’)</h3><ul><li>공항에 가거나 해외에서 앱을 열면 <b>여행이 저절로 시작</b>됩니다. 국내는 ‘국내 여행 자동’을 켜거나 <b>직접 여행 시작</b>으로 엽니다.</li>
 <li>한곳에 머물면 <b>머문 곳</b>으로 담습니다. 위쪽 <b>📍 머문 곳</b> 칩에서 방식을 고릅니다: <b>담아 둔 곳만</b>(추천: 내 장소·계획은 그 이름, 그 밖은 이름 없는 ‘머문 자리’로 남겨 나중에 고르기) · 똑똑하게 자동 · 모두 자동 · 끄기. 밤에 머문 곳은 숙소이고, 숙소는 처음 정한 곳(또는 계획의 숙소)으로 고정됩니다.</li>
-<li>바로 담으려면 <b>지금 여기 담기</b>(위젯에서도), 틀린 곳은 머문 곳을 눌러 <b>후보 목록</b>에서 고칩니다.</li>
+<li>바로 담으려면 <b>🧳 여행에 담기</b>(위젯의 ‘머문 곳’도 같아요), 틀린 곳은 머문 곳을 눌러 <b>후보 목록</b>에서 고칩니다.</li>
 <li><b>✍️ 일기 쓰기</b>로 그날의 소감·있었던 일을 남기면 날짜별로 들어가고, 여행 리포트의 ‘이야기’가 됩니다.</li>
 <li>여행 계획(버킷 탭)이 있으면 자동으로 이어져, 계획한 곳에 가면 ✓가 붙습니다.</li></ul>
 <h3>🛤 동선 기록 (여행 카드 오른쪽 스위치)</h3><ul><li>켠 동안만 걷고 탄 길을 촘촘히 남깁니다(보통·정밀). 꼭 켜지 않아도 여행 기록은 계속됩니다.</li>
@@ -5762,7 +5787,7 @@ function renderTripPane(){widgetSync();
   const tdp=t?planToday(t):null;
   const dash=t&&S.settings.design==='d';
   $('#tripPane').innerHTML=autoChips()+homeNote()+(t?'':prepCardHTML())+(dash?(prepLiveHTML(t)||liveHotelHTML(t))+dashHTML(t,tdp):t?(prepLiveHTML(t)||liveHotelHTML(t))+`<div class="trip-live" data-tact="openbox" data-id="${esc(t.id)}"><div class="tl-top"><span class="tl-tag">여행 중 · Day ${dayNo(t,Date.now())}</span></div>
-      <div class="tl-g"><div><b class="tl-title">${esc(t.title)} <i class="tl-go">›</i></b>${planOf(t)?'':'<span class="hint tl-tip">계획 없음 · 담아 둔 곳 외에는 📍 여기 담기로 남겨요</span>'}<span class="hint">장소 ${tripStats(t).spots}곳 모음${tdp&&tdp.L.length?` · 📋 오늘 ${tdp.ok}/${tdp.L.length}`:''}${t.cand&&!t.cand.done&&t.cand.last-t.cand.at>=5*60000?` · 지금 한곳에 ${Math.round((t.cand.last-t.cand.at)/60000)}분째 (20분 넘으면 담음)`:''}</span></div>${rtView(t)}${rtSwitch(t)}</div>
+      <div class="tl-g"><div><b class="tl-title">${esc(t.title)} <i class="tl-go">›</i></b>${planOf(t)?'':'<span class="hint tl-tip">계획 없음 · 담아 둔 곳 외에는 🧳 여행에 담기로 남겨요</span>'}<span class="hint">장소 ${tripStats(t).spots}곳 모음${tdp&&tdp.L.length?` · 📋 오늘 ${tdp.ok}/${tdp.L.length}`:''}${t.cand&&!t.cand.done&&t.cand.last-t.cand.at>=5*60000?` · 지금 한곳에 ${Math.round((t.cand.last-t.cand.at)/60000)}분째 (20분 넘으면 담음)`:''}</span></div>${rtView(t)}${rtSwitch(t)}</div>
       ${qaHTML(t)}</div>`
     :`<p class="hint" style="margin:0 0 10px">여행 중에 들른 숙소·관광지·식당을 자동으로 모읍니다.</p>
       <div class="btns trip-btns"><button class="btn primary" data-tact="tstart">직접 여행 시작</button><button class="btn" data-tact="tpast">지난 여행 추가</button>${S.trips.length?'<button class="btn" data-tact="allmap">🗺 전체 지도</button>':''}</div>`)
@@ -5775,7 +5800,7 @@ function tripGuide(t){const p=planOf(t),n=p?p.places.length:0,h=p&&p.hotels&&p.h
   const auto=m==='all'?'머문 곳마다 주변에서 이름을 찾아 자동으로 담아요.':m==='smart'?'후보가 적은 곳은 이름을 붙이고, 가게가 몰린 곳은 이름 없이 남겨 두었다가 나중에 골라요.':m==='off'?'숙소와 직접 담은 곳만 기록해요.':'담아 둔 곳 말고 30분 넘게 머문 자리는 이름 없이 남겼다가 나중에 골라요.';
   const lead=n?`계획한 ${n}곳 근처에 가면 그 이름으로 자동으로 담겨요.${h?'':' 숙소를 넣으면 밤마다 숙소로 고정돼 더 정확해요.'}`:'이번 여행엔 계획이 없어요. 저장해 둔 내 장소 근처에 가면 자동으로 담겨요.';
   sheet(`<h2 class="sh-title">🧳 ${esc(t.title)} 기록을 시작했어요</h2>
-    <p style="margin:0 0 8px;line-height:1.6">${lead}</p><p class="hint" style="margin:0 0 10px">${auto} 마음에 드는 곳에서는 <b>📍 여기 담기</b>를 눌러 주세요. 방식은 설정 › 머문 곳 자동 기록에서 바꿀 수 있어요.</p>
+    <p style="margin:0 0 8px;line-height:1.6">${lead}</p><p class="hint" style="margin:0 0 10px">${auto} 마음에 드는 곳에서는 <b>🧳 여행에 담기</b>를 눌러 주세요(내 장소에도 남기려면 📍 내 장소에 추가). 방식은 설정 › 머문 곳 자동 기록에서 바꿀 수 있어요.</p>
     <div class="btns end">${n?'':'<button class="btn" data-pl="new">계획 만들기</button>'}<button class="btn primary" data-act="close">알겠어요</button></div>`)}
 /* ===== 대시보드형 기록 탭 (설정 > 디자인 > 대시보드형) =====
    오늘 동선 지도를 배경으로, 그 위에 유리 카드·벤토 상자·바로가기. 지도는 움직이지 않는 그림처럼 두고 오늘 기록이 바뀔 때만 다시 그림 */
@@ -5807,7 +5832,7 @@ function dashHTML(t,tdp){
   ${qaHTML(t,'dz-qa')}`}
 // 여행 중 박스의 네모 바로가기 4개 (모든 디자인 공통)
 function qaHTML(t,cls){const id=esc(t.id);
-  return `<div class="${cls||'tl-qa'}"><button data-dzeve="${id}"><i>✍️</i>오늘 한마디</button><button data-tact="here" data-id="${id}"><i>📍</i>여기 담기</button><button data-repgo="${id}"><i>📰</i>리포트</button><button class="qa-end" data-tact="tend" data-id="${id}"><i>🏁</i>여행 마치기</button></div>`}
+  return `<div class="${cls||'tl-qa'}"><button data-dzeve="${id}"><i>✍️</i>오늘 한마디</button><button data-tact="here" data-id="${id}"><i>🧳</i>여행에 담기</button><button data-repgo="${id}"><i>📰</i>리포트</button><button class="qa-end" data-tact="tend" data-id="${id}"><i>🏁</i>여행 마치기</button></div>`}
 function dzAfter(t){const slot=document.getElementById('dzSlot');if(!slot)return;
   const T=dzToday(t),dark=document.documentElement.dataset.theme==='dark';
   const k=[t.id,dayKey(Date.now()),T.st.length,Math.floor(T.tr.length/5),dark,baseKey()].join('|');
@@ -7157,7 +7182,9 @@ function openStopPick(t,sid,pre){
   const m=s?{lat:s.lat,lng:s.lng}:{lat:pre.lat,lng:pre.lng}, at=s?s.at:pre.at;
   SP={tid:t.id,sid:s?s.id:null,pre:s?null:pre,m,at,list:s&&s.alts&&s.alts.length?s.alts:null,wide:false};
   curTrip=t.id;
-  sheet(`<h2 class="sh-title">${s?'어디였나요?':'여기 머문 곳 추가'}</h2>
+  sheet(`<h2 class="sh-title">${s?'어디였나요?':'🧳 여행 기록에 담기'}</h2>
+    ${s?'':`<p class="kind-note">이 여행의 기록(동선·리포트)에 담겨요. 내 장소 목록에도 남기려면 아래를 켜 두세요.</p>
+    <label class="sp-mine"><input type="checkbox" id="spMine"${S.settings.spMine?' checked':''}><span>📍 내 장소에도 저장 <small>(가 봤어요 · 오늘 날짜)</small></span></label>`}
     <p class="hint" style="margin-top:-6px">${s?`지금: ${(KIND[s.kind]||KIND.etc)[0]} ${esc(s.name)} · `:''}${md(at)} ${hm(at)} · 그 자리 주변 장소입니다. 누르면 바로 바뀝니다.</p>
     <div id="spList"><p class="hint">주변 장소를 찾는 중…</p></div>
     <div class="btns"><button class="btn soft" data-tact="stwide">더 넓게 찾기</button><button class="btn" data-tact="stdirect">직접 찾아 고치기</button></div>
@@ -7189,10 +7216,21 @@ document.addEventListener('click',e=>{
   else if(s.src!=='manual')s.edited=true;
   Object.assign(s,{name:x.name,kind:x.kind,gid:x.gid,lat:x.lat,lng:x.lng});delete s.pending;
   if(x.kind==='hotel'){s.nights=s.nights&&s.nights.length?s.nights:[nightKey(s.at)]}else delete s.nights;
-  tripCountryOf(t,s);t.stops.sort((p,q)=>p.at-q.at);save();
-  toast(`‘${x.name}’(으)로 ${SP.sid?'바꿨습니다':'담았습니다'}.`);SP=null;backToTrip(t);
+  tripCountryOf(t,s);t.stops.sort((p,q)=>p.at-q.at);
+  const box=!SP.sid&&$('#spMine'),mine=!!(box&&box.checked);if(box)S.settings.spMine=mine;   // 다음에도 같은 선택으로
+  const pl=mine?stopToMine(s):null;save();
+  toast(SP.sid?`‘${x.name}’(으)로 바꿨어요.`:`‘${x.name}’을(를) 여행에 담았어요${pl===false?' (내 장소에는 이미 있어요)':pl?' · 📍 내 장소에도 저장했어요':''}.`);SP=null;backToTrip(t);
 });
 
+// 여행에 담은 곳을 내 장소(가 봤어요)로도 저장. 이미 있으면(같은 이름·200m 안) false
+function stopToMine(s){
+  if(S.places.some(p=>normN(p.name)===normN(s.name)&&isFinite(p.lat)&&dist(p,s)<200))return false;
+  const cm={food:'food',cafe:'cafe',sight:'sight'},hc=S.cats.find(c=>/숙소|호텔/.test(c.name));
+  const ci=s.kind==='hotel'?(hc?hc.id:'etc'):(cm[s.kind]||'etc');
+  const p=Object.assign(blank(),{id:uid(),name:s.name,lat:s.lat,lng:s.lng,region:inKorea(s)?'국내':'해외',status:'visited',visited:dayKey(s.at),vat:s.at,cat:S.cats.find(c=>c.id===ci)?ci:'etc',createdAt:Date.now(),updatedAt:Date.now()});
+  S.places.push(p);
+  reverse(s.lat,s.lng).then(r=>{if(r&&r.address&&!p.address){p.address=r.address;p.area=areaParse(p);save();try{renderList()}catch(e){}}}).catch(()=>{});
+  setTimeout(()=>{try{renderAll()}catch(e){}},300);return p}
 async function hereStopPick(t){
   toast('지금 위치를 확인하는 중…');
   let m;try{m=await locate()}catch(e){locFail();return}
