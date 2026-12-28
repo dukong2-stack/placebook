@@ -630,21 +630,24 @@ public class TrackService extends Service {
     private void stopWatch(SharedPreferences sp, Location l, long t, float acc) {
         if (acc <= 15) swGood = l;
         if (acc > 50) return;
-        if (swLast != null) {
-            float d = swLast.distanceTo(l);
-            if (d > 60) swMoving = true;
-            else if (swMoving && d <= 40 && t - swLast.getTime() >= 90_000 && !sp.getBoolean("veh", false)) {
-                swMoving = false;
-                startBurst();
-            }
+        // v251: 기준 자리(swLast)에서 60m 넘게 벗어나면 '움직임'으로 보고 기준을 새로 잡음.
+        // 기준 자리 40m 안에 3분 넘게 있으면 '멈춤' → 정밀 측정 (신호 대기 같은 짧은 멈춤은 빠짐)
+        if (swLast == null) { swLast = l; return; }
+        float d = swLast.distanceTo(l);
+        if (d > 60) { swMoving = true; swLast = l; }
+        else if (swMoving && d <= 40 && t - swLast.getTime() >= 180_000 && !sp.getBoolean("veh", false)) {
+            swMoving = false;
+            startBurst(l);
         }
-        swLast = l;
     }
 
     @SuppressWarnings("MissingPermission")
-    private void startBurst() {
+    private double bLa = 999, bLo = 999;   // 마지막으로 정밀 측정한 자리
+    private void startBurst(Location at) {
         long now = System.currentTimeMillis();
-        if (burstOn || now - burstAt < 5 * 60_000 || batteryLow() || !hasFine(this) || "pre".equals(tripRate)) return;   // 출국 전(국내)엔 머문 곳을 안 모으므로 재지 않음
+        if (burstOn || now - burstAt < 10 * 60_000 || batteryLow() || !hasFine(this) || "pre".equals(tripRate)) return;   // 출국 전(국내)엔 머문 곳을 안 모으므로 재지 않음 · v251: 10분에 한 번까지
+        if (at != null && bLa != 999 && now - burstAt < 60 * 60_000 && Home.dist(bLa, bLo, at.getLatitude(), at.getLongitude()) <= 80) return;   // 1시간 안에 같은 자리(80m)면 다시 재지 않음
+        if (at != null) { bLa = at.getLatitude(); bLo = at.getLongitude(); }
         burstOn = true;
         burstAt = now;
         burstL.clear();
@@ -1075,7 +1078,7 @@ public class TrackService extends Service {
                 .setShowWhen(false)
                 .setContentIntent(Store.openApp(this, "open:trip", 105));
             if (rt) b.addAction(0, "동선 끄기", svc(A_ROUTE_OFF, 107));
-            b.addAction(0, "여행 마치기", Store.tripPI(this, false, false, 106));
+            b.addAction(0, "여행 마치기", Store.openApp(this, "tripendask", 106));   // 주머니 속 잘못 누름 방지: 앱에서 한 번 더 물음
         }
         return b.setSmallIcon(R.drawable.ic_stat_pb)
             .setColor(0xFF1F4D3A)

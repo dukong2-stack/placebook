@@ -7,3 +7,6 @@ workers_dev = true
 [[kv_namespaces]]
 binding = "KV"
 id = "d4648029dfc34240b893f8a907c396dc"   # Cloudflare mtl-share 저장소
+
+[vars]
+AI_ON = "1"   # AI 기능 스위치: "0"으로 바꿔 올리면 모든 폰에서 AI 설명이 꺼짐
