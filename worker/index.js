@@ -7,6 +7,8 @@
    GET  /ai/ping     AI를 쓸 수 있는지 { on }
    POST /ai/blurb    추천 장소 한 줄 설명. { items:[{id,name,types,addr}] } → { b:{id:설명} }
                      설명은 AI가 쓴 우리 글이라 place ID별로 저장해 모든 사용자가 같이 씀(구글 내용은 저장하지 않음)
+   POST /ai/plan     적거나 붙여 넣은 일정 글 → { plan:{title,start,end,hotels[],items[]} }  (폰 하나 하루 30번)
+   POST /ai/blog     여행 기록 사실(facts) → { blog:{title,intro,sections[],outro} }      (폰 하나 하루 20번)
    AI 스위치: wrangler.toml [vars] AI_ON = "1" (끄려면 "0"). 키: Cloudflare 대시보드 › mtl › 설정 › 변수 및 비밀 › ANTHROPIC_API_KEY */
 const WEB = 'https://dukong2-stack.github.io/placebook/';
 const TTL = 60 * 60 * 24 * 365;           // 1년
@@ -29,6 +31,8 @@ export default {
 
     if (path === '/ai/ping') return json({ on: aiOn(env) });
     if (path === '/ai/blurb' && req.method === 'POST') return aiBlurb(req, env);
+    if (path === '/ai/plan' && req.method === 'POST') return aiPlan(req, env);
+    if (path === '/ai/blog' && req.method === 'POST') return aiBlog(req, env);
 
     if (path === '/s' && req.method === 'POST') {
       if (req.headers.get('X-App') !== 'mtl') return json({ error: 'app' }, 403);
@@ -118,6 +122,72 @@ ${list}`;
     await env.KV.put('b:' + x.id, v, { expirationTtl: B_TTL });
   }
   return json({ b: out });
+}
+
+// 폰 하나가 하루에 쓸 수 있는 횟수
+async function aiQuota(req, env, kind, limit) {
+  const dev = String(req.headers.get('X-Dev') || 'anon').slice(0, 40), day = new Date().toISOString().slice(0, 10), k = 'q' + kind + ':' + dev + ':' + day;
+  const used = +(await env.KV.get(k)) || 0;
+  if (used >= limit) return false;
+  await env.KV.put(k, String(used + 1), { expirationTtl: 60 * 60 * 48 });
+  return true;
+}
+async function aiCall(env, prompt, max, model) {
+  const r = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
+    body: JSON.stringify({ model: model || AI_MODEL, max_tokens: max, messages: [{ role: 'user', content: prompt }] })
+  });
+  if (!r.ok) throw new Error('ai' + r.status);
+  const d = await r.json();
+  const txt = (d.content || []).map(c => c.text || '').join('');
+  const m = txt.match(/\{[\s\S]*\}/);
+  return m ? JSON.parse(m[0]) : null;
+}
+async function aiPlan(req, env) {
+  if (req.headers.get('X-App') !== 'mtl') return json({ error: 'app' }, 403);
+  if (!aiOn(env)) return json({ off: true });
+  let b; try { b = await req.json(); } catch (e) { return json({ error: 'json' }, 400); }
+  const text = String(b.text || '').slice(0, 8000), ctx = b.ctx || {};
+  if (text.trim().length < 4) return json({ error: 'empty' }, 400);
+  if (!(await aiQuota(req, env, 'p', 30))) return json({ limit: true });
+  const prompt = `여행 일정 글을 읽고 여행 계획 데이터로 바꿔라. 글은 메모·카톡·여행사 일정표·예약 확인 메일일 수 있다.
+오늘: ${String(ctx.today || '').slice(0, 10)} / 이미 정한 여행 기간: ${String(ctx.start || '없음').slice(0, 10)} ~ ${String(ctx.end || '없음').slice(0, 10)} / 계획 이름: ${String(ctx.title || '').slice(0, 40)}
+규칙:
+- 글에 있는 것만 쓴다. 추천이나 추측으로 장소를 더하지 않는다.
+- 날짜는 YYYY-MM-DD. 연도가 없으면 오늘 이후 가장 가까운 날짜로. 날짜를 알 수 없으면 "".
+- 장소 이름은 지도에서 찾기 좋게 원래 이름(현지어·영어)이 글에 있으면 그대로, 도시는 city에.
+- kind: hotel(숙소) / sight(관광지) / food(식당) / cafe / shop / etc. 항공편·이동 수단은 넣지 않는다.
+- 숙소는 hotels에 체크인 날짜(from)와 체크아웃 날짜(to). 박수만 있으면 from에 박수를 더해 to를 만든다.
+- 그날 할 일은 items에 date와 함께. 시간 표시가 있으면 time(HH:MM).
+JSON 하나로만 답한다:
+{"title":"","start":"","end":"","hotels":[{"name":"","city":"","from":"","to":""}],"items":[{"date":"","name":"","city":"","kind":"","time":""}]}
+
+글:
+${text}`;
+  try { const plan = await aiCall(env, prompt, 2500); return json({ plan: plan || null }); }
+  catch (e) { return json({ err: String(e.message || e) }); }
+}
+async function aiBlog(req, env) {
+  if (req.headers.get('X-App') !== 'mtl') return json({ error: 'app' }, 403);
+  if (!aiOn(env)) return json({ off: true });
+  let b; try { b = await req.json(); } catch (e) { return json({ error: 'json' }, 400); }
+  const facts = JSON.stringify(b.facts || {}).slice(0, 14000), tone = b.tone === 'warm' ? '친근한 말투(~했어요)' : '담백한 말투(~했다)';
+  if (!(await aiQuota(req, env, 'b', 20))) return json({ limit: true });
+  const prompt = `여행 기록 앱이 자동으로 모은 사실(JSON)로 블로그 여행기 초안을 써라. ${tone}, 한국어.
+규칙:
+- 사실에 있는 것만 쓴다: 날짜, 시각, 장소 이름, 머문 시간, 걸음 수, 걸은 거리, 사용자가 쓴 한마디(note)와 일기(diary).
+- 맛·분위기·감정·날씨·가격처럼 사실에 없는 것은 지어내지 않는다. 느낌은 note·diary에 쓴 것만 옮긴다.
+- 장소는 시간 순서대로, 하루를 오전·오후·저녁 같은 소제목 몇 개로 나눈다. 소제목은 짧게.
+- 각 소제목 본문은 2~4문장. 과장 표현·이모지·해시태그 금지.
+- photo에는 그 소제목 시간대 "HH:MM~HH:MM"을 넣는다(사진 넣을 자리 안내용).
+JSON 하나로만 답한다:
+{"title":"","intro":"","sections":[{"h":"","body":"","photo":""}],"outro":""}
+
+사실:
+${facts}`;
+  try { const blog = await aiCall(env, prompt, 3000, env.AI_BLOG_MODEL || AI_MODEL); return json({ blog: blog || null }); }
+  catch (e) { return json({ err: String(e.message || e) }); }
 }
 
 function page404() {
