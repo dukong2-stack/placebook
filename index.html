@@ -146,7 +146,18 @@ html[data-theme="dark"] .dz-glass{background:rgba(20,20,38,.55);border-color:rgb
 .dz-open{margin-left:auto;border:0;border-radius:999px;padding:5px 11px;font-weight:700;font-size:12px;font-family:inherit;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
 .dz-t{margin:6px 0 0;font-size:27px;line-height:1.1;font-weight:850;letter-spacing:-.035em;color:var(--ink)}
 .dz-s{margin:5px 0 0;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dz-pills{position:absolute;right:14px;bottom:84px;display:flex;gap:6px;z-index:5}
+.dz-pills{position:absolute;left:14px;right:14px;bottom:84px;display:flex;justify-content:space-between;gap:6px;z-index:5}
+.dz-bento.la{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto}.dz-bento.la .dz-b.big{grid-row:auto}.dz-bento.la .dz-b b{font-size:24px}.dz-bento.la .dz-b.big b{font-size:24px;margin:7px 0 3px}.dz-bento.la .dz-b.w2{grid-column:1/4}.dz-bento.la small+b+small,.dz-bento.ld b+small{margin-top:5px}
+.dz-bento.lb2{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto}.dz-bento.lb2 .dz-b.big{grid-row:auto;grid-column:1/3;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap}.dz-bento.lb2 .dz-b.w2{grid-column:1/3}
+.dz-bs{display:flex;flex-direction:column;align-items:flex-end;gap:3px}.dz-bar{display:block;flex-basis:100%;height:5px;border-radius:3px;background:rgba(255,255,255,.25);margin-top:8px;overflow:hidden}.dz-bar i{display:block;height:100%;background:#FFC1D8;border-radius:3px}
+.dz-bento.lc{display:block;margin-top:-50px}.dz-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--card);border:1px solid var(--line);border-radius:20px;padding:10px 0;box-shadow:0 4px 14px rgba(20,20,43,.06)}
+.dz-strip>*{border:0;background:transparent;color:var(--ink);font-family:inherit;text-align:center;padding:0 4px;border-left:1px solid var(--line)}.dz-strip>*:first-child{border-left:0}.dz-strip small{display:block;font-size:10.5px;color:var(--muted);font-weight:600}.dz-strip b{display:block;font-size:19px;font-weight:850;margin-top:4px;letter-spacing:-.03em}.dz-strip b i{font-style:normal;font-size:11px;color:var(--muted)}
+.dz-bento.ld{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto}.dz-bento.ld .dz-b.big{grid-row:auto}.dz-bento.ld .dz-b b{font-size:26px}.dz-bento.ld .dz-b.big b{font-size:28px;margin:7px 0 0}.dz-nx{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-today{border:0;background:transparent;color:inherit;font:inherit;font-weight:700;padding:0;text-decoration:underline dotted;text-underline-offset:3px}
+.dz-rtp{display:inline-flex;align-items:center;gap:0;padding:0!important}.dz-rtp button{border:0;background:transparent;color:inherit;font:inherit;font-weight:800;padding:6px 10px;display:inline-flex;align-items:center;gap:6px}
+.dz-sep{width:1px;height:16px;background:currentColor;opacity:.25}
+.dz-rts .sw{width:30px;height:17px;border-radius:9px;background:rgba(127,127,127,.45);position:relative;display:block}.dz-rts .sw:after{content:"";position:absolute;left:2px;top:2px;width:13px;height:13px;border-radius:50%;background:#fff;transition:left .2s}
+.dz-rts.on .sw{background:#FF4D7D}.dz-rts.on .sw:after{left:15px}
 .dz-cnt{border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;color:var(--ink);font-family:inherit}
 .dz-rt{color:#E6337A}html[data-theme="dark"] .dz-rt{color:#FF8CB6}
 .dz-tap{position:absolute;inset:0;z-index:4;border:0;background:none;padding:0}
@@ -1581,7 +1592,7 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v255 (2026.12.28)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v258 (2026.12.29)</span></div>
               <button class="srow" data-blog="story"><span class="sic">📖</span><span class="st">사용법·여행 사례 (블로그)<small>dukong2.tistory.com</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="news"><span class="sic">🆕</span><span class="st">새 기능 소식<small>버전마다 바뀐 점</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="talk"><span class="sic">💬</span><span class="st">의견 보내기<small>블로그 방명록</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -5374,7 +5385,7 @@ function knownNear(t,m,r,vp){
   const p=planOf(t),L=[];
   S.places.forEach(x=>{if(isFinite(x.lat))L.push({x,k:'mine'})});
   if(p){p.places.forEach(x=>{if(isFinite(x.lat))L.push({x,k:'plan'})});p.hotels.forEach(x=>{if(isFinite(x.lat))L.push({x,k:'hotel'})})}
-  return L.map(o=>({...o,d:dist(o.x,m)})).filter(o=>o.d<=r||(vp&&inVp(vp,o.x,30))).sort((a,b)=>a.d-b.d)[0]||null;
+  return L.map(o=>({...o,d:dist(o.x,m)})).filter(o=>o.d<=r||(vp&&inVp(vp,o.x,30))||(Array.isArray(o.x.vp)&&inVpA(m,o.x.vp,0.0002))).sort((a,b)=>a.d-b.d)[0]||null;
 }
 // 담아 둔 곳에 머물렀을 때: 계획 장소·가고 싶은 곳은 각자 기록되고, 이미 가 본 내 장소는 이번 여행에 한 줄로
 function stayKnown(t,kn,at){
@@ -5499,12 +5510,12 @@ async function tripEval(t,c,final){
   const mins=(c.last-c.at)/60000;
   if(c.done||mins<NEED.sight)return;          // 가장 짧은 기준(관광지 20분) 전에는 묻지 않음
   const mode=stayMode();
-  {const m0=ctrOf(c),dk=dayKey(c.at),R0=Math.max(60,Math.min(120,spreadOf(c)+30));
-    const old=t.stops.filter(s=>!s.anon&&!s.par&&s.kind!=='hotel'&&isFinite(s.lat)&&dayKey(s.at)!==dk&&dist(s,m0)<=R0).sort((a,b)=>dist(a,m0)-dist(b,m0))[0];
+  {const m0=ctrOf(c),dk=dayKey(c.at),R0=Math.max(40,Math.min(80,spreadOf(c)+20));   // 가게가 붙어 있는 도심에서 옆 가게를 어제 곳으로 착각하지 않게 좁게
+    const old=t.stops.filter(s=>!s.anon&&!s.par&&s.kind!=='hotel'&&isFinite(s.lat)&&dayKey(s.at)!==dk&&nearPlace(s,m0,R0)).sort((a,b)=>dist(a,m0)-dist(b,m0))[0];
     if(old&&mode!=='off'&&mins>=(NEED[old.kind]||NEED.sight)){c.done=true;save();   // 다른 날 담긴 곳에 다시 옴 → 그 이름으로 오늘 기록에 '다시 방문'
       const s=tripAdd(t,{gid:old.gid||('re:'+old.id),name:old.name,kind:old.kind,lat:old.lat,lng:old.lng},c.at,'stay',{force:true});
       if(s){s.re=old.id;if(old.pid)s.pid=old.pid;save()}return}}
-  {const m0=ctrOf(c),kn=knownNear(t,m0,Math.max(120,spreadOf(c)+60));   // 담아 둔 곳이면 그 이름 하나로 (중복 방지, 구글도 안 부름)
+  {const m0=ctrOf(c),kn=knownNear(t,m0,Math.max(50,Math.min(90,spreadOf(c)+30)));   // 담아 둔 곳이면 그 이름 하나로 (중복 방지, 구글도 안 부름)
     if(kn){c.done=true;save();stayKnown(t,kn,c.at);return}}
   if(mode==='off'){c.done=true;save();return}
   if(mode==='mine'){if(mins<30&&!final)return;c.done=true;save();if(mins>=30)stayAnon(t,c,null);return}
@@ -5528,7 +5539,7 @@ async function tripEval(t,c,final){
    const hs=sg.filter(x=>dist(x,m)<=80).sort((a,b)=>dist(a,m)-dist(b,m))[0];
    if(trp&&(!hs||dist(trp,m)<=dist(hs,m))){c.done=true;save();tripAdd(t,trp,c.at,'stay',{alts:c.res});return}}
   {const wp=wifiPick(c);
-   if(wp&&wp.kind!=='sight'&&mins>=(NEED[wp.kind]||NEED.sight)){c.done=true;save();const kn=knownNear(t,wp,150,wp.vp);if(kn){stayKnown(t,kn,c.at);return}
+   if(wp&&wp.kind!=='sight'&&mins>=(NEED[wp.kind]||NEED.sight)){c.done=true;save();const kn=knownNear(t,wp,wp.kind==='sight'?100:50,wp.vp);if(kn){stayKnown(t,kn,c.at);return}
      const s=tripAdd(t,wp,c.at,'stay',{alts:c.res});if(s){s.why='wifi';save()}return}}
   // 대표 관광지: 머문 자리의 80% 이상을 품는 곳 중 '가장 큰' 곳 (미술관 안 전시실이 아니라 미술관, 공원 안 분수가 아니라 공원)
   // 단, 바로 그 자리(80m 안)의 관광지가 있으면 그곳을 우선 — 옆 건물의 큰 관광지(예: 그랜드 센트럴 옆 서밋 원 밴더빌트)가 끼어들지 않게.
@@ -5548,7 +5559,7 @@ async function tripEval(t,c,final){
     else if(fc&&!final)return;                 // 아직 30분이 안 됨 → 다음에 다시 판단(구글은 다시 안 부름)
   }
   c.done=true;save();
-  if(pick){const kn=knownNear(t,pick,150,pick.vp);if(kn){stayKnown(t,kn,c.at);return}}   // 고른 곳 영역 안에 담아 둔 곳이 있으면 그 이름으로
+  if(pick){const kn=knownNear(t,pick,pick.kind==='sight'?100:50,pick.vp);if(kn){stayKnown(t,kn,c.at);return}}   // 고른 곳 영역 안에 담아 둔 곳이 있으면 그 이름으로
   if(pick&&mode==='smart'&&!cover.includes(pick)){   // 도심(60m 안 후보 3곳 넘음)에서는 이름을 추측하지 않음
     const dense=c.res.filter(x=>x.kind&&x.kind!=='rest'&&x.kind!=='hotel'&&dist(x,m)<=60).length>=3;
     let sure=false;
@@ -5972,7 +5983,7 @@ function renderTripPane(){widgetSync();
   const tdp=t?planToday(t):null;
   const dash=t&&S.settings.design==='d';
   $('#tripPane').innerHTML=autoChips()+homeNote()+(t?'':prepCardHTML())+(dash?(prepLiveHTML(t)||liveHotelHTML(t))+dashHTML(t,tdp):t?(prepLiveHTML(t)||liveHotelHTML(t))+`<div class="trip-live" data-tact="openbox" data-id="${esc(t.id)}"><div class="tl-top"><span class="tl-tag">여행 중 · Day ${dayNo(t,Date.now())}</span></div>
-      <div class="tl-g"><div><b class="tl-title">${esc(t.title)} <i class="tl-go">›</i></b>${planOf(t)?'':'<span class="hint tl-tip">계획 없음 · 담아 둔 곳 외에는 🧳 여행에 담기로 남겨요</span>'}<span class="hint">장소 ${tripStats(t).spots}곳 모음${t.cand&&!t.cand.done&&t.cand.last-t.cand.at>=5*60000?` · 지금 한곳에 ${Math.round((t.cand.last-t.cand.at)/60000)}분째 (20분 넘으면 담음)`:''}</span></div>${(()=>{const n=dzToday(t).st.length;return `<div class="tl-chips"><button data-tdy="list" data-id="${esc(t.id)}">📍 오늘 머문 곳 <b>${n}</b> ›</button><button data-tdplan="${esc(t.id)}">📋 오늘 계획${tdp&&tdp.L.length?` <b>${tdp.ok}/${tdp.L.length}</b>`:''} ›</button></div>`})()}${rtView(t)}${rtSwitch(t)}</div>
+      <div class="tl-g"><div><b class="tl-title">${esc(t.title)} <i class="tl-go">›</i></b>${planOf(t)?'':'<span class="hint tl-tip">계획 없음 · 담아 둔 곳 외에는 🧳 여행에 담기로 남겨요</span>'}<span class="hint">장소 ${tripStats(t).spots}곳 모음 · <button class="tl-today" data-tdy="list" data-id="${esc(t.id)}">📍 오늘 머문 곳 ${dzToday(t).st.length} ›</button>${t.cand&&!t.cand.done&&t.cand.last-t.cand.at>=5*60000?` · 지금 한곳에 ${Math.round((t.cand.last-t.cand.at)/60000)}분째 (20분 넘으면 담음)`:''}</span></div>${rtView(t)}${rtSwitch(t)}</div>
       ${qaHTML(t)}</div>`
     :`<p class="hint" style="margin:0 0 10px">여행 중에 들른 숙소·관광지·식당을 자동으로 모읍니다.</p>
       <div class="btns trip-btns"><button class="btn primary" data-tact="tstart">직접 여행 시작</button><button class="btn" data-tact="tpast">지난 여행 추가</button>${S.trips.length?'<button class="btn" data-tact="allmap">🗺 전체 지도</button>':''}</div>`)
@@ -6004,20 +6015,41 @@ function dashHTML(t,tdp){
   if(NAT&&(!DZ.st||now-DZ.st>5*60000)){DZ.st=now;tripStepsSync().then(()=>{const e=document.getElementById('dzSteps');const v=(t.steps||{})[nk2(dnum(Date.now()))];if(e&&v)e.textContent=v.toLocaleString()})}
   const fd=m=>m<1000?Math.round(m)+'m':(m/1000).toFixed(1)+'km';
   return `<div class="dz-hero"><div class="dz-map" id="dzSlot"></div><div class="dz-fade"></div>
-    <div class="dz-glass dz-live" data-tact="openbox" data-id="${id}"><div class="dz-tg"><span class="dz-dot${t.routeOn?' on':''}"></span><span>여행 중 · Day ${dn}</span><button class="dz-open dz-rsw${t.routeOn?' on':''}" data-rtsw="${id}" aria-label="동선 기록 ${t.routeOn?'끄기':'켜기'}">${t.routeOn?'■ 동선 기록 중':'🛤 동선 켜기'}</button></div>
+    <div class="dz-glass dz-live" data-tact="openbox" data-id="${id}"><div class="dz-tg"><span class="dz-dot${t.routeOn?' on':''}"></span><span>여행 중 · Day ${dn}</span></div>
       <h2 class="dz-t">${esc(t.title)} <i class="tl-go">›</i></h2><p class="dz-s">${nd(tS(t))} – 지금 · ${esc(tripCtLabel(t).join('·'))}${h?' · 🏨 '+esc(h.name):''}</p></div>
-    ${(()=>{const rn=routeDays(t).length;return `${rn?`<button class="dz-tap" data-tact="rtlist" data-id="${id}" aria-label="동선 보기"></button>`:''}<div class="dz-pills"><button class="dz-glass dz-cnt" data-tdy="list" data-id="${id}">📍 오늘 머문 곳 ${T.st.length} ›</button>${rn?`<button class="dz-glass dz-cnt dz-rt" data-tact="rtlist" data-id="${id}">🛤 동선 ${rn} ›</button>`:''}</div>`})()}</div>
-  <div class="dz-bento">
-    <div class="dz-b big"><small>오늘 걸음</small><b id="dzSteps">${stp?stp.toLocaleString():'–'}</b><button class="dz-tp" data-tdplan="${id}">📋 계획 ${tdp&&tdp.L.length?`${tdp.ok}/${tdp.L.length}`:'–'} · 담은 곳 ${T.st.length} ›</button></div>
-    <button class="dz-b" data-lsk="spots" data-id="${id}"><small>모은 장소 ›</small><b>${S2.spots}<i>곳</i></b></button>
-    <button class="dz-b" data-lsk="km" data-id="${id}"><small>오늘 다닌 길 ›</small><b>${(T.km/1000).toFixed(1)}<i>km</i></b></button>
-    ${nr?`<button class="dz-b w2" data-tact="open" data-id="${id}"><span class="dz-th">📋</span><span><small>지금 가까운 계획</small><b>${esc(nr.q.name)} · ${fd(nr.d)}</b></span></button>`
-      :`<button class="dz-b w2" data-tact="epnew" data-id="${id}"><span class="dz-th">✍️</span><span><small>여행 일기 ${(t.eps||[]).length}개</small><b>새 일기 쓰기</b></span></button>`}
-  </div>
+    ${(()=>{const rn=routeDays(t).length;return `${rn?`<button class="dz-tap" data-tact="rtlist" data-id="${id}" aria-label="동선 보기"></button>`:''}<div class="dz-pills"><button class="dz-glass dz-cnt" data-tdy="list" data-id="${id}">📍 오늘 머문 곳 ${T.st.length} ›</button><span class="dz-glass dz-cnt dz-rtp">${rn?`<button class="dz-rtl" data-tact="rtlist" data-id="${id}">🛤 동선 ${rn} ›</button><i class="dz-sep"></i>`:''}<button class="dz-rts${t.routeOn?' on':''}" data-rtsw="${id}" aria-label="동선 기록 ${t.routeOn?'끄기':'켜기'}">${t.routeOn?'기록 중':'기록'}<i class="sw"></i></button></span></div>`})()}</div>
+  ${dzBento(t,tdp,{id,stp,S2,T,nr,fd})}
   ${qaHTML(t,'dz-qa')}`}
+// 대시보드 아래 칸 배치 (설정 dzLay: a 세 칸 / b 오늘 요약+두 칸 / c 숫자 띠 / d 2×2)
+function dzBento(t,tdp,o){const {id,stp,S2,T,nr,fd}=o,lay=S.settings.dzLay||'a';
+  const st=stp?stp.toLocaleString():'–',pl=tdp&&tdp.L.length?`${tdp.ok}/${tdp.L.length}`:'–',km=(T.km/1000).toFixed(1),rn=routeDays(t).filter(k=>dayNo(t,k)===dayNo(t,Date.now())).length;
+  const near=nr?`<button class="dz-b w2" data-tact="open" data-id="${id}"><span class="dz-th">📋</span><span><small>지금 가까운 계획</small><b>${esc(nr.q.name)} · ${fd(nr.d)}</b></span></button>`:'';
+  if(lay==='x')return `<div class="dz-bento">
+    <div class="dz-b big"><small>오늘 걸음</small><b id="dzSteps">${st}</b><button class="dz-tp" data-tdplan="${id}">📋 계획 ${pl} · 담은 곳 ${T.st.length} ›</button></div>
+    <button class="dz-b" data-lsk="spots" data-id="${id}"><small>모은 장소 ›</small><b>${S2.spots}<i>곳</i></b></button>
+    <button class="dz-b" data-lsk="km" data-id="${id}"><small>오늘 다닌 길 ›</small><b>${km}<i>km</i></b></button>${near}</div>`;
+  if(lay==='a')return `<div class="dz-bento la">
+    <div class="dz-b big"><small>오늘 걸음</small><b id="dzSteps">${st}</b><button class="dz-tp" data-tdplan="${id}">📋 계획 ${pl} ›</button></div>
+    <button class="dz-b" data-lsk="spots" data-id="${id}"><small>모은 장소 ›</small><b>${S2.spots}<i>곳</i></b><small>오늘 +${T.st.length}</small></button>
+    <button class="dz-b" data-lsk="km" data-id="${id}"><small>다닌 길 ›</small><b>${km}<i>km</i></b><small>${rn?'동선 '+rn+'개':'오늘'}</small></button>${near}</div>`;
+  if(lay==='b'){const pc=tdp&&tdp.L.length?Math.round(tdp.ok/tdp.L.length*100):0;return `<div class="dz-bento lb2">
+    <div class="dz-b big"><span><small>오늘 걸음</small><b id="dzSteps">${st}</b></span><span class="dz-bs"><button class="dz-tp" data-tdplan="${id}">📋 오늘 계획 ${pl} ›</button><button class="dz-tp" data-tdy="list" data-id="${id}">📍 담은 곳 ${T.st.length}곳 ›</button></span>${tdp&&tdp.L.length?`<i class="dz-bar"><i style="width:${pc}%"></i></i>`:''}</div>
+    <button class="dz-b" data-lsk="spots" data-id="${id}"><small>모은 장소 ›</small><b>${S2.spots}<i>곳</i></b></button>
+    <button class="dz-b" data-lsk="km" data-id="${id}"><small>오늘 다닌 길 ›</small><b>${km}<i>km</i></b></button>${near}</div>`}
+  if(lay==='c')return `<div class="dz-bento lc"><div class="dz-strip">
+    <span><small>오늘 걸음</small><b id="dzSteps">${st}</b></span>
+    <button data-tdplan="${id}"><small>오늘 계획 ›</small><b>${pl}</b></button>
+    <button data-lsk="km" data-id="${id}"><small>다닌 길 ›</small><b>${km}<i>km</i></b></button>
+    <button data-lsk="spots" data-id="${id}"><small>모은 장소 ›</small><b>${S2.spots}</b></button></div></div>`;
+  return `<div class="dz-bento ld">
+    <div class="dz-b big"><small>오늘 걸음</small><b id="dzSteps">${st}</b><small>📍 오늘 담은 곳 ${T.st.length}</small></div>
+    <button class="dz-b" data-tdplan="${id}"><small>📋 오늘 계획 ›</small><b>${pl}</b><small class="dz-nx">${nr?`다음: ${esc(nr.q.name)} ${fd(nr.d)}`:tdp&&tdp.L.length?'오늘 계획한 곳':'계획 없음'}</small></button>
+    <button class="dz-b" data-lsk="km" data-id="${id}"><small>오늘 다닌 길 ›</small><b>${km}<i>km</i></b>${rn?`<small>동선 ${rn}개</small>`:''}</button>
+    <button class="dz-b" data-lsk="spots" data-id="${id}"><small>모은 장소 ›</small><b>${S2.spots}<i>곳</i></b><small>오늘 +${T.st.length}</small></button></div>`;
+}
 // 여행 중 박스의 네모 바로가기 4개 (모든 디자인 공통)
 function qaHTML(t,cls){const id=esc(t.id);
-  return `<div class="${cls||'tl-qa'}"><button data-dzeve="${id}"><i>✍️</i>오늘 한마디</button><button data-tact="here" data-id="${id}"><i>🧳</i>여행에 담기</button><button data-repgo="${id}"><i>📰</i>리포트</button><button class="qa-end" data-tact="tend" data-id="${id}"><i>🏁</i>여행 마치기</button></div>`}
+  return `<div class="${cls||'tl-qa'}"><button data-dzeve="${id}"><i>✍️</i>한마디·일기</button><button data-tact="here" data-id="${id}"><i>🧳</i>여행에 담기</button><button data-repgo="${id}"><i>📰</i>리포트</button><button class="qa-end" data-tact="tend" data-id="${id}"><i>🏁</i>여행 마치기</button></div>`}
 function dzAfter(t){const slot=document.getElementById('dzSlot');if(!slot)return;
   const T=dzToday(t),dark=document.documentElement.dataset.theme==='dark';
   const k=[t.id,dayKey(Date.now()),T.st.length,Math.floor(T.tr.length/5),dark,baseKey()].join('|');
@@ -7658,8 +7690,10 @@ async function stPickLoad(t,r){
 }
 function stPickPaint(){
   const box=$('#spList');if(!box||!SP)return;
-  if(!SP.plAdded&&SP.list){SP.plAdded=1;const t0=tripById(SP.tid),pp=planOf(t0);if(pp){const near=pp.places.filter(q=>isFinite(q.lat)&&dist(q,SP.m)<=400&&!SP.list.some(x=>normN(x.name)===normN(q.name)));SP.list=near.map(q=>({gid:'plan:'+q.id,name:q.name,kind:KIND[q.kind]?q.kind:'etc',lat:q.lat,lng:q.lng,big:0,plan:1})).concat(SP.list)}}const t=tripById(SP.tid);const s=SP.sid&&t&&t.stops.find(x=>x.id===SP.sid);
-  const L=(SP.list||[]).slice().sort((a,b)=>{if(!!a.plan!==!!b.plan)return a.plan?-1:1;return altD(a,SP.m)-altD(b,SP.m)});   // 가까운 순 (계획한 곳은 맨 위)
+  if(!SP.plAdded&&SP.list){SP.plAdded=1;const t0=tripById(SP.tid),pp=planOf(t0);if(pp){const near=pp.places.filter(q=>Number.isFinite(q.lat)&&dist(q,SP.m)<=400&&!(q.done&&dist(q,SP.m)>80)&&!SP.list.some(x=>normN(x.name)===normN(q.name)));SP.list=near.map(q=>({gid:'plan:'+q.id,name:q.name,kind:KIND[q.kind]?q.kind:'etc',lat:q.lat,lng:q.lng,big:0,plan:1})).concat(SP.list)}}const t=tripById(SP.tid);const s=SP.sid&&t&&t.stops.find(x=>x.id===SP.sid);
+  // 가까운 순. 계획한 곳은 바로 옆(60m 안)일 때만 맨 위로 — 멀리 있는 계획 장소가 지금 들어와 있는 가게보다 먼저 나오지 않게
+  const pin=x=>x.plan&&altD(x,SP.m)<=60;
+  const L=(SP.list||[]).slice().sort((a,b)=>{if(pin(a)!==pin(b))return pin(a)?-1:1;return altD(a,SP.m)-altD(b,SP.m)});
   box.innerHTML=L.length?`<div class="sp-l">${L.map((x,i)=>{const cur=s&&((x.gid&&x.gid===s.gid)||normN(x.name)===normN(s.name));
     return `<button class="sp-i${cur?' cur':''}" data-spi="${(SP.list||[]).indexOf(x)}"><span class="sp-ic">${(KIND[x.kind]||KIND.etc)[0]}</span><span class="sp-n"><b>${esc(x.name)}</b><small>${x.plan?'📋 계획한 곳 · ':''}${(KIND[x.kind]||KIND.etc)[1]} · ${x.vin?'지금 이 안':fmtD(dist(x,SP.m))}${x.big>200&&!x.vin?' · 넓은 곳':''}</small></span><span class="sp-d">${cur?'✓ 지금':fmtD(dist(x,SP.m))}</span></button>`}).join('')}</div>`
     :`<p class="hint">주변에서 장소를 찾지 못했습니다. ‘더 넓게 찾기’나 ‘직접 찾아 고치기’를 눌러 주세요.</p>`;
