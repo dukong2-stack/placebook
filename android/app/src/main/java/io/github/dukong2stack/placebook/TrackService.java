@@ -224,6 +224,7 @@ public class TrackService extends Service {
                     ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(Store.N_SEE);
                     Store.tripQ(this, discard ? "discard" : "end", now);
                     ed.putBoolean("tripOn", false).putBoolean("tripAbroad", false).putBoolean("tripSvc", false).putBoolean("routeOn", false).putBoolean("rtUsed", false).putBoolean("rtAtHotel", false);   // 여행을 마치면 동선도 끔
+                    ed.putLong("tripEndAt", now);
                     Diag.log(this, "앱 없이 여행 마침 → 앱을 열면 정리");
                     Geo.activity(this, false);
                     ed.putBoolean("tripAutoOn", false);
@@ -232,6 +233,7 @@ public class TrackService extends Service {
                     break;   // 점은 앱이 정리할 때까지 남겨 둠
                 }
                 ed.putBoolean("tripSvc", false).putBoolean("routeOn", false).putBoolean("rtUsed", false).putBoolean("rtAtHotel", false);
+                ed.putLong("tripEndAt", now);   // 공항에서 마친 뒤 곧바로 다시 시작하지 않게 (GeoReceiver)
                 Store.clear(this, Store.TRIP_LOG);
                 break;
             case A_ROUTE:
@@ -388,7 +390,8 @@ public class TrackService extends Service {
         }
 
         if (sp.getBoolean("tripSvc", false) && !sp.getBoolean("recOn", false)) { tripAdapt(sp, l, t); stopWatch(sp, l, t, acc); }
-        if (sp.getBoolean("tripSvc", false) && sp.getBoolean("routeOn", false) && !sp.getBoolean("recOn", false) && acc <= 40
+        // 동선 기록 중에 걷기·트레킹 기록을 켜도 동선에 이어서 넣음 (예전엔 운동 기록으로만 가서 동선이 끊겼음)
+        if (sp.getBoolean("tripSvc", false) && sp.getBoolean("routeOn", false) && acc <= 40
             && (lastRoute == null || lastRoute.distanceTo(l) >= 8 || t - lastRoute.getTime() >= 10 * 60_000)) {
             boolean vh = sp.getBoolean("veh", false) || spd > 7;
             Store.append(this, Store.TRIP_LOG,

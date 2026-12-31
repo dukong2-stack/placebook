@@ -33,6 +33,8 @@
 }
 :root[data-theme="dark"]{--pine:#6FB6F5;--pine-soft:#1A3352;--on-pine:#08131F;--paper:#0B1626;--card:#13213A;--ink:#E6EEF8;--muted:#93A5BE;--line:#23344F;--gold:#E8B54A;--danger:#E58A76;--lgc:#F2A65A;--lgt:#6FB6F5;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top,0px);background:var(--paper);z-index:60;pointer-events:none}
+html[data-dash] body::before{background:color-mix(in srgb,var(--paper) 82%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 *,*::before,*::after{box-sizing:border-box}
 html,body{height:100%;margin:0}
 @font-face{font-family:'Pretendard Variable';font-weight:45 920;font-style:normal;font-display:swap;src:url(PretendardVariable.woff2) format('woff2-variations'),url(PretendardVariable.woff2) format('woff2')}
@@ -175,7 +177,7 @@ html[data-theme="dark"] .dz-pin{background:#7B8CFF}
 .dz-qa button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:17px;padding:10px 2px 9px;font-weight:700;font-size:11.5px;font-family:inherit;box-shadow:0 4px 14px rgba(20,20,43,.05)}
 .dz-qa button i{display:block;font-style:normal;font-size:18px;margin-bottom:3px}.dz-qa button.on{background:#E5484D;color:#fff;border-color:#E5484D}
 /* 떠 있는 유리 아래 탭 (대시보드형) */
-html[data-dash] #tabs{margin:0 12px max(10px,env(safe-area-inset-bottom));border-radius:30px;overflow:hidden;border:1px solid color-mix(in srgb,#fff 40%,transparent);background:color-mix(in srgb,var(--card) 70%,transparent);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);box-shadow:0 10px 30px rgba(0,0,0,.18)}
+html[data-dash] #tabs{margin:0 12px 8px;border-radius:30px;overflow:hidden;border:1px solid color-mix(in srgb,#fff 40%,transparent);background:color-mix(in srgb,var(--card) 70%,transparent);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);box-shadow:0 10px 30px rgba(0,0,0,.18)}
 html[data-dash][data-theme="dark"] #tabs{background:rgba(20,20,38,.62);border-color:rgba(255,255,255,.1)}
 
 /* ===== 대시보드형: 다른 탭 ===== */
@@ -877,7 +879,7 @@ html[data-theme="dark"] #recType button[aria-pressed="true"]{background:color-mi
 .tl-title{font-family:"Gowun Batang",serif;font-size:19px}
 .trip-live .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .trip-c{align-items:center}
-.trip-th{flex:none;width:56px;height:56px;border-radius:12px;background:var(--pine-soft);display:grid;place-items:center;font-size:26px;overflow:hidden;position:relative}
+.trip-th{flex:none;width:56px;height:56px;border-radius:12px;background:var(--map-bg);display:grid;place-items:center;font-size:26px;overflow:hidden;position:relative}
 .trip-th svg{position:absolute;inset:0}
 .th-fl{position:absolute;left:3px;bottom:2px;font-size:11.5px;line-height:13px;padding:0 2px;border-radius:4px;background:rgba(10,18,32,.55);letter-spacing:-1px}
 .th-fl.kr{font-size:9px;font-weight:800;color:#fff;letter-spacing:0;padding:0 3px}
@@ -987,7 +989,9 @@ html[data-theme="dark"] .rep-chip{background:#24406e;color:#cfe2ff}.rep-chip.hot
 .sa-rp.hasph:before{content:'';position:absolute;inset:0;background:var(--ph) center/cover;opacity:.55;filter:saturate(.85)}
 .sa-rp:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,23,36,.85) 0%,rgba(15,23,36,.45) 70%,rgba(15,23,36,.2))}
 .sa-rp>*{position:relative;z-index:1}.sa-rp .sa-ch{color:#fff;opacity:.8}
-.sa-rpt{flex:1;min-width:0}.sa-rpt small{display:block;font-size:10px;letter-spacing:2px;color:#8EC3FF;font-weight:800}
+.sa-rpt{flex:1;min-width:0}.sa-rpt small{display:block;font-size:10.5px;letter-spacing:2px;color:#FFC1D8!important;font-weight:800}
+.sa-step{align-items:center}.sa-n{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:800;background:color-mix(in srgb,var(--accent,#E2557F) 14%,transparent);color:var(--accent,#E2557F)}
+.sa-step.pri{background:var(--accent,#E2557F);border-color:var(--accent,#E2557F);color:#fff}.sa-step.pri small{color:#ffe3ee!important}.sa-step.pri .sa-n{background:#fff}.sa-step.pri .sa-ch{color:#fff}
 .sa-rpt small em{font-style:normal;letter-spacing:0;font-size:12px;color:#fff;margin-left:2px}
 .sa-rpt small i{font-style:normal;letter-spacing:0;background:#F2B53A;color:#222;border-radius:99px;font-size:10px;padding:1px 7px;margin-left:6px}
 .sa-rpt b{display:block;font-size:17px;margin:3px 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sa-rpt>span{font-size:12px;color:#d5deea}
@@ -1052,6 +1056,14 @@ html[data-theme="dark"] .rep-chip{background:#24406e;color:#cfe2ff}.rep-chip.hot
 .prep-r .ok{color:#3BA55C;font-weight:800;width:14px}.prep-r .no{color:#F0A04B;font-weight:800;width:14px}.prep-r small{color:var(--muted)}.prep-r .btn{margin-left:auto}
 .prep-why{font-size:12px;line-height:1.55;background:#ffffff10;border-radius:10px;padding:8px 10px;margin-top:8px}.prep-why button{float:right;background:none;border:0;color:var(--muted);font-size:14px;padding:0 0 0 6px}
 .prep-x{background:#F0A04B22;border:1px solid #F0A04B66;border-radius:12px;padding:9px 11px;margin:0 0 10px;font-size:12.5px;line-height:1.5}.prep-x .btns{margin-top:6px}
+/* 밝은 화면: 다음 여행 준비 카드는 흰 바탕 (어두운 남색 바탕에 진한 글씨가 묻히던 문제) */
+html[data-theme="light"] .prep{background:#fff;border-color:#F4C0D1;box-shadow:0 2px 12px rgba(20,20,43,.07)}
+html[data-theme="light"] .prep.cal{background:#F7F4FF;border-color:#C9BFF2}
+html[data-theme="light"] .prep-bar{background:#0000000f}
+html[data-theme="light"] .prep-r{border-top-color:#00000014}
+html[data-theme="light"] .prep-why{background:#FBEAF0;color:#4B1528}
+html[data-theme="light"] .prep-ask{border-color:#00000026}
+html[data-theme="light"] .stag.tp{color:#27500A}html[data-theme="light"] .stag.tm{color:#0C447C}html[data-theme="light"] .stag.th{color:#3C3489}html[data-theme="light"] .stag.tq{color:#633806}
 .stag{display:inline-block;font-size:10.5px;font-weight:700;border-radius:6px;padding:0 5px;margin-left:2px;line-height:17px;vertical-align:1px}
 .stag.tp{background:#3BA55C33;color:#7BD891}.stag.tm{background:#4F9BE633;color:#8DC1F5}.stag.th{background:#9B7BE633;color:#C3AEF5}.stag.tq{background:#F0A04B33;color:#F5C27F}
 .ti-sure{font-size:11.5px;padding:2px 8px}
@@ -1159,7 +1171,7 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
 .pl-maprow{display:flex;justify-content:flex-end;margin:6px 0 8px}
 .pl-sort{font:inherit;font-size:10.5px;border:1px solid var(--line);background:none;color:var(--muted);border-radius:7px;padding:1px 6px;margin-left:6px;cursor:pointer}
 .pl-rep{font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 4px;margin-left:4px}
-.ph-mine{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);margin:6px 0 2px}
+.ph-mine{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:600;color:var(--ink);margin:8px 0 4px;padding:8px 10px;border-radius:12px;background:color-mix(in srgb,var(--accent,#E2557F) 9%,transparent)}.ph-mine input{width:18px;height:18px;flex:none}
 .pl-cbx{width:18px;height:18px;flex:none;accent-color:#3BA55C}
 .pl-guide{margin:12px 2px 4px;font-size:11.5px;line-height:1.65;color:var(--muted);background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:9px;padding:7px 9px}.pl-guide b{color:var(--ink)}
 .pl-tool{display:flex;gap:6px;margin:0 0 6px}.pl-tool button{flex:1;font:inherit;font-size:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 4px;cursor:pointer}.pl-tool button.on{border-color:#3BA55C;color:#3BA55C;font-weight:800}
@@ -1289,7 +1301,8 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
 .tlegend i{display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:5px;vertical-align:middle}
 .tstart{display:inline-flex;flex-direction:column;background:var(--tc);color:#08131F;font:700 11px/1.15 "IBM Plex Sans KR",sans-serif;padding:3px 7px;border-radius:8px 8px 8px 0;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}
 .tstart small{font-weight:500;font-size:10px;opacity:.8}
-.trk-map{flex:none;width:84px;height:56px;border-radius:10px;background:var(--pine-soft);display:grid;place-items:center;overflow:hidden}
+:root{--map-bg:#16223a;--map-ln:#ffffff1c;--map-gr:#1D9E7524}html[data-theme="light"]{--map-bg:#F1F3F6;--map-ln:#D3D8E1;--map-gr:#D5F0E4}
+.trk-map{flex:none;width:84px;height:56px;border-radius:10px;background:var(--map-bg);display:grid;place-items:center;overflow:hidden}
 .rec-live{position:absolute;inset:0;display:flex;flex-direction:column}
 #recMap{flex:1;min-height:0;position:relative;z-index:0;overflow:hidden}
 #recMapIn{position:absolute;inset:0}
@@ -2211,9 +2224,11 @@ let navStack=[];
 {let rq=0;const upd=()=>{rq=0;const b=document.querySelector('.rec-startrow .rec-start'),tl=$('#recTools');if(!b)return;
     const vis=b.offsetParent!==null&&tab===3;if(!vis){document.body.classList.remove('rk-mini-on');return}
     const on=document.body.classList.contains('rk-mini-on');
-    let top=tl&&!tl.hidden?tl.getBoundingClientRect().bottom:0;   // 고정 줄 아래로 보이는 만큼
-    if(!on)upd.base=top;else if(upd.base)top=Math.min(top,upd.base);   // 작은 버튼 때문에 고정 줄이 커진 만큼은 빼고 봄
-    const r=b.getBoundingClientRect(),k=Math.max(0,Math.min(1,(r.bottom-top)/r.height));
+    const r=b.getBoundingClientRect(),tr=tl&&!tl.hidden?tl.getBoundingClientRect():null;
+    // 고정 줄이 시작 버튼 '위'에 붙어 있을 때만 가리는 것으로 봄 (맨 위에서는 고정 줄이 버튼 아래에 있음 — 예전엔 이것도 가린 것으로 잘못 셈)
+    let top=tr&&tr.top<r.top?tr.bottom:0;
+    if(!on)upd.base=top;else if(upd.base&&top)top=Math.min(top,upd.base);   // 작은 버튼 때문에 고정 줄이 커진 만큼은 빼고 봄
+    const k=Math.max(0,Math.min(1,(r.bottom-top)/r.height));
     document.body.classList.toggle('rk-mini-on',on?k<.6:k<.35)};
   document.addEventListener('scroll',()=>{if(!rq)rq=requestAnimationFrame(upd)},true);setTimeout(upd,800)}
 // 탭의 스크롤을 맨 위로 (탭 바를 눌렀을 때만 — 상세에서 '뒤로' 왔을 때는 보던 자리 유지)
@@ -3185,6 +3200,13 @@ async function recStop(auto){
 }
 // 미리보기용으로 점 개수 줄이기
 function simplify(segs,n){const all=segs.flat();if(all.length<=n)return all.map(q=>[q[0],q[1]]);const step=(all.length-1)/(n-1);return Array.from({length:n},(_,i)=>{const q=all[Math.round(i*step)];return[q[0],q[1]]})}
+// 목록 왼쪽 그림의 흐린 선 지도 바탕 (실제 지도를 불러오지 않음 · 기록마다 모양이 조금씩 다름)
+function mapBg(w,h,seed){
+  let x=0;const k=String(seed||'');for(let i=0;i<k.length;i++)x=(x*31+k.charCodeAt(i))>>>0;const r=()=>{x=(x*1103515245+12345)>>>0;return (x>>>8)/16777216};
+  const a=(r()-.5)*24,g=[];for(let i=0;i<3;i++){const y=(i+0.6+r()*.6)*h/3.2;g.push(`M-10 ${y.toFixed(1)}H${w+10}`)}for(let i=0;i<3;i++){const xx=(i+0.5+r()*.6)*w/3.1;g.push(`M${xx.toFixed(1)} -10V${h+10}`)}
+  const gx=r()*w,gy=r()*h;
+  return `<g transform="rotate(${a.toFixed(1)} ${w/2} ${h/2})"><ellipse cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" rx="${(w*.28).toFixed(1)}" ry="${(h*.22).toFixed(1)}" fill="var(--map-gr)"/><path d="${g.join('')}" stroke="var(--map-ln)" stroke-width="1.1" fill="none"/><path d="M-10 ${(h*.9).toFixed(1)}L${w+10} ${(h*.12).toFixed(1)}" stroke="var(--map-ln)" stroke-width="2.4" fill="none"/></g>`;
+}
 function routeSVG(pts,w=84,hh=56){
   if(!pts||pts.length<2)return '';
   const ys=pts.map(p=>p[0]),xs=pts.map(p=>p[1]*Math.cos(ys[0]*Math.PI/180));
@@ -3192,7 +3214,8 @@ function routeSVG(pts,w=84,hh=56){
   const sc=Math.min((w-8)/((maxx-minx)||1e-9),(hh-8)/((maxy-miny)||1e-9));
   const ox=(w-(maxx-minx)*sc)/2, oy=(hh-(maxy-miny)*sc)/2;
   const d=pts.map((p,i)=>(i?'L':'M')+((xs[i]-minx)*sc+ox).toFixed(1)+' '+(hh-((ys[i]-miny)*sc+oy)).toFixed(1)).join('');
-  return `<svg viewBox="0 0 ${w} ${hh}" width="${w}" height="${hh}" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--pine)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  const e=i=>[((xs[i]-minx)*sc+ox).toFixed(1),(hh-((ys[i]-miny)*sc+oy)).toFixed(1)],s0=e(0),s1=e(pts.length-1);
+  return `<svg viewBox="0 0 ${w} ${hh}" width="${w}" height="${hh}" aria-hidden="true">${mapBg(w,hh,pts[0][2]||pts[0][0])}<path d="${d}" fill="none" stroke="var(--pine)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${s0[0]}" cy="${s0[1]}" r="2.4" fill="#2FB57A"/><circle cx="${s1[0]}" cy="${s1[1]}" r="2.4" fill="var(--pine)"/></svg>`;
 }
 // '망월동 → 미사동' / 해외는 도시
 const durShort=ms=>{const m=Math.round(ms/60000);return m<60?m+'분':Math.floor(m/60)+'시간 '+(m%60?m%60+'분':'')};
@@ -5861,7 +5884,7 @@ function repDoneSheet(t){
     <div class="sa-st rd-st"><div><b>${st.days}</b><small>일</small></div><div><b>${st.spots}</b><small>머문 곳</small></div><div><b>${km}</b><small>걸은 km</small></div></div>
     <button class="sa-go" data-sak="rep" data-id="${esc(t.id)}">📰 리포트 공유하기</button>
     <div class="rd-two"><button class="btn" data-sak="edit" data-id="${esc(t.id)}">👀 보기·꾸미기</button><button class="btn" data-sak="story" data-id="${esc(t.id)}">✍️ 이야기 먼저 쓰기</button></div>
-    <div class="rd-low"><button data-blog="${esc(t.id)}">✍️ 블로그 여행기</button><button data-sak="recap" data-id="${esc(t.id)}">🎴 결산 카드</button><button data-sak="later" data-id="${esc(t.id)}">나중에 (내일 아침 한 번 알려 드려요)</button></div></div>`);
+    <div class="rd-low"><button data-tblog="${esc(t.id)}">✍️ 블로그 여행기</button><button data-sak="recap" data-id="${esc(t.id)}">🎴 결산 카드</button><button data-sak="later" data-id="${esc(t.id)}">나중에 (내일 아침 한 번 알려 드려요)</button></div></div>`);
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-rcauto]')){e.preventDefault();RC.per='trip';openRecap()}});
 
@@ -5949,7 +5972,7 @@ function tripThumb(t){
     if(!i){solid+='M'+f;continue}
     const jump=dist({lat:d.line[i-1][0],lng:d.line[i-1][1]},{lat:d.line[i][0],lng:d.line[i][1]})>50000;
     if(jump){const q=P(d.line[i-1]).map(v=>v.toFixed(1)).join(' ');dash+='M'+q+'L'+f;solid+='M'+f}else solid+='L'+f}
-  let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><path d="${solid}" fill="none" stroke="var(--pine,#6FB6F5)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${mapBg(W,H,t.id)}<path d="${solid}" fill="none" stroke="var(--pine,#6FB6F5)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
   if(dash)g+=`<path d="${dash}" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 3" opacity=".85"/>`;
   // 머문 곳: 15곳 이하면 그대로, 많으면 그림에서 붙는 점을 합쳐 작게 + 개수 숫자
   const many=d.dots.length>15,dots=[];
@@ -6714,7 +6737,7 @@ function planToMine(x,hotel){
   const p={...blank(),id:uid(),name:x.name,lat:+(+x.lat).toFixed(6),lng:+(+x.lng).toFixed(6),address:x.address||x.addr||'',region:inKorea(x)?'국내':'해외',status:'wish',cat:ci,sub:hotel?'숙소':'',createdAt:Date.now(),...(Array.isArray(x.vp)?{vp:x.vp}:{})};
   S.places.push(p);save();return p;
 }
-const plMine=()=>S.settings.plMine!==false;
+const plMine=()=>S.settings.plMine===true;   // 계획에 담을 때 내 장소에도 저장 — 기본 끔, 담기 창·추천 칸의 체크칸으로 고름
 const ICO_EDIT='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3"/><path d="M14 8l3 3"/></svg><span class="ico-sl" aria-hidden="true">/</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 20h11"/><path d="M5.5 14.5l7-7a2 2 0 0 1 2.8 0l2.2 2.2a2 2 0 0 1 0 2.8L12 18H8.5z"/><path d="M9 11l4.5 4.5"/></svg>';
 const isHot=(p,r)=>!!(p&&r&&p.hotels.includes(r));
 function planAdd(p,x,day){
@@ -6999,7 +7022,7 @@ function blogView(){
 function blogRead(){const t=tripById(BG.tid),b=t&&(t.blog||{})[BG.scope];if(!b||!$('#bg-ti'))return b;
   b.title=$('#bg-ti').value;b.intro=$('#bg-in').value;b.outro=$('#bg-out').value;(b.sections||[]).forEach((x,i)=>{const h=$(`[data-bgh="${i}"]`),y=$(`[data-bgb="${i}"]`);if(h)x.h=h.value;if(y)x.body=y.value});save();return b}
 document.addEventListener('click',async e=>{
-  const o=e.target.closest('[data-blog]');if(o){e.preventDefault();e.stopPropagation();closeSheet();setTimeout(()=>blogSheet(o.dataset.blog),220);return}
+  const o=e.target.closest('[data-tblog]');if(o){e.preventDefault();e.stopPropagation();closeSheet();setTimeout(()=>blogSheet(o.dataset.tblog),220);return}
   if(!BG)return;
   const tn=e.target.closest('[data-bgtone]');if(tn){e.preventDefault();BG.tone=tn.dataset.bgtone;S.settings.blogTone=BG.tone;save();document.querySelectorAll('[data-bgtone]').forEach(x=>x.classList.toggle('on',x===tn));return}
   if(e.target.closest('[data-bggo]')){e.preventDefault();const b=e.target.closest('[data-bggo]');if(b.disabled)return;b.disabled=true;try{await blogGo()}finally{b.disabled=false}return}
@@ -7088,6 +7111,7 @@ function recBoxHTML(p){
   return `<div class="rec-box" id="recBox"><div class="rec-h"><b>✨ 추천 장소</b><small>${esc(c.lab)}</small><button class="rec-x" data-plrec="off" aria-label="추천 접기">접기</button></div>
     <div class="rec-cats">${REC_CATS.map(([k,n])=>`<button data-plreccat="${k}"${k===catK?' class="on"':''}>${n}</button>`).join('')}</div>
     ${list&&list.length?`<div class="rec-list">${list.map(card).join('')}</div>`:`<p class="hint" style="margin:8px 2px">${esc(msg)}</p>`}
+    <label class="ph-mine rec-mine"><input type="checkbox" data-plmine${plMine()?' checked':''}> 담은 곳을 📍 내 장소(가 보고 싶어요)에도 저장</label>
     <p class="rec-ft">${day?`누르면 Day ${day}에 들어가요.`:'누르면 날짜 미정에 들어가요. 위에서 Day를 고르면 그날로 바로 넣어요.'} 목록에 없는 곳은 ＋ 장소 담기로 찾아요.${list&&list.some(x=>x.src==='google')?' · 장소 정보 Google':''}</p></div>`;
 }
 function recRender(){const b=$('#recBox'),p=planById(PLV.id);if(!b||!p)return;const w=document.createElement('div');w.innerHTML=recBoxHTML(p);b.replaceWith(w.firstElementChild)}
@@ -7141,9 +7165,9 @@ function openPlan(id,tab){
     const showD=d=>(!PLV.mapDay||PLV.mapDay===d)&&(!td||d>=td);
     body=`${hotelBar()}
       <div class="pl-hb" style="margin-top:8px"><div class="r">📋 <b>가고 싶은 곳</b><small>· ${p.places.length}곳${p.places.filter(q=>!q.day).length?` · 날짜 미정 ${p.places.filter(q=>!q.day).length}`:''}</small></div></div>
-      ${jump}${PLV.past?pastBox:''}${addRow}${recBoxHTML(p)}
+      ${jump}${PLV.past?pastBox:''}${addRow}${tray}${recBoxHTML(p)}
       <div class="pl-list" id="plList">${days.filter(showD).map(d=>{const dt=plDate(p,d);return sec(d,`Day ${d} · ${mdS(dt)} (${['일','월','화','수','목','금','토'][dt.getDay()]})`)}).join('')}</div>
-      <div class="tm-wrap" id="plMapW"><div id="trkMap" class="trk-big trk-sheet" style="height:170px;margin-top:0"></div></div>${tray}
+      <div class="tm-wrap" id="plMapW"><div id="trkMap" class="trk-big trk-sheet" style="height:170px;margin-top:0"></div></div>
       ${n&&p.places.length>1?`<div class="pl-tool"><button data-pl="multi" data-id="${id}"${multi?' class="on"':''}>☑️ ${multi?'고르는 중 · 끝내기':'여러 곳 고르기'}</button>${PLV.undo?`<button data-pl="undo" data-id="${id}">↩ 나누기 되돌리기</button>`:`<button data-pl="auto" data-id="${id}">🪄 가까운 곳끼리 나누기</button>`}</div>`:''}
       ${n?'':'<p class="hint">여행 날짜를 정하면 Day별로 나눌 수 있어요. 위쪽 ✏️ 고치기에서 정합니다.</p>'}`;
   }else if(PLV.tab==='prep'){
@@ -9089,7 +9113,7 @@ async function shortLink(u,m){
   if(C[key]&&C[key][1]>Date.now()-300*DAY)return C[key][0];
   try{
     const img=m&&m.card?ogCard(m.card):null;
-    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),6000);
+    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),3500);   // 서버가 늦으면 3.5초 뒤 긴 링크로
     const r=await fetch(APP_LINKS.short+'s',{method:'POST',headers:{'Content-Type':'application/json','X-App':'mtl'},
       body:JSON.stringify({u,t:m&&m.t,d:m&&m.d,s:m&&m.s,img}),signal:ac.signal});
     clearTimeout(tm);if(!r.ok)return u;
@@ -9249,11 +9273,10 @@ document.addEventListener('click',e=>{const s=e.target.closest('[data-evesave]')
   if(e.target.closest('[data-evechk]')){e.preventDefault();const t=tripNow();closeSheet();if(t){tripDay=0;openTrip(t.id)}}});
 function shareAsk(t){
   sheet(`<h2 class="sh-title">여행 공유</h2><p class="hint" style="margin-top:-6px">${esc(t.title)} · ${nd(tS(t))} – ${t.end?nd(tE(t)):'지금'}</p>
-    <div class="sa-alt sa-rp" id="saIm"><span class="sa-rpt"><small>TRAVEL REPORT <em>로 공유</em><i>추천</i></small><b>${esc(t.repTitle||t.title)}</b><span>${tripStats(t).days}일 · 일정·지도·이야기</span>
-      <span class="sa-two"><button data-sak="rep" data-f="t" data-id="${esc(t.id)}">📑 탭으로 보기 공유</button><button data-sak="rep" data-f="b" data-id="${esc(t.id)}">📰 한 페이지로 보기 공유</button></span></span></div>
-    <button class="sa-alt" data-sak="simple" data-id="${esc(t.id)}"><span>🛤</span><span>간단히 동선만 공유<small>지도와 다닌 곳 목록만 보내요</small></span><span class="sa-ch">›</span></button>
-    <button class="sa-alt" data-sak="edit" data-id="${esc(t.id)}"><span>👀</span><span>리포트 먼저 보기 · 꾸미기<small>제목·이야기 글, 숨길 것 고르기</small></span><span class="sa-ch">›</span></button>
-    <button class="sa-alt" data-blog="${esc(t.id)}"><span>✍️</span><span>블로그 여행기 초안 (AI)<small>기록으로 여행기를 써 드려요 · 고쳐서 블로그에 붙여 넣기</small></span><span class="sa-ch">›</span></button>`);
+    <div class="sa-alt sa-rp" id="saIm"><span class="sa-rpt"><small>TRAVEL REPORT</small><b>${esc(t.repTitle||t.title)}</b><span>${tripStats(t).days}일 · 일정·지도·이야기</span></span></div>
+    <button class="sa-alt sa-step" data-sak="edit" data-id="${esc(t.id)}"><span class="sa-n">1</span><span>👀 리포트 먼저 보기 · 꾸미기<small>제목·이야기 쓰기, 숨길 것 고르기</small></span><span class="sa-ch">›</span></button>
+    <button class="sa-alt sa-step pri" data-sak="rep" data-f="t" data-id="${esc(t.id)}"><span class="sa-n">2</span><span>📤 리포트 공유 (탭으로 보기)<small>카톡으로 짧은 링크 · 미리보기 그림</small></span><span class="sa-ch">›</span></button>
+    <button class="sa-alt sa-step" data-tblog="${esc(t.id)}"><span class="sa-n">✍️</span><span>블로그 여행기 초안 (AI)<small>기록으로 여행기 초안 → 고쳐서 블로그에 붙여 넣기</small></span><span class="sa-ch">›</span></button>`);
   coverFor(t).then(u=>{const el=document.getElementById('saIm');if(el&&u){el.style.setProperty('--ph',`url("${u}")`);el.classList.add('hasph')}});
 }
 // 공유창 사진: 일기 사진 → 여행 기간 폰 사진, 사람 얼굴이 있는 사진은 뺌 (끝난 여행은 한 번 고른 것을 다시 씀)
@@ -9286,6 +9309,7 @@ function storyGrow(ta){
 async function shrinkTo(blob,px){try{const bmp=await createImageBitmap(blob,{imageOrientation:'from-image'});const k=Math.min(1,px/Math.max(bmp.width,bmp.height));
   const c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return c.toDataURL('image/jpeg',0.8)}catch(e){return ''}}
 async function repShareNow(t,f){
+  toast('📤 공유 링크를 만드는 중…');   // 리포트 모으기·미리보기 그림·짧은 링크까지 몇 초 걸릴 수 있어 바로 알려 줌
   const o={...(t.repOpt||{hideHotel:true}),title:t.repTitle||t.title};const url=await shortLink((await repLink(t,o))+(f==='b'?'&f=b':''),repMeta(t,o,f));t.repShared=Date.now();save();
   const text=`📰 ${o.title} — 여행 ${f==='b'?'이야기':'리포트'}`;
   if(NAT){NAT.call('share',{title:o.title,text,url}).catch(()=>{});return}

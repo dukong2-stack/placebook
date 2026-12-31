@@ -71,6 +71,11 @@ public class GeoReceiver extends BroadcastReceiver {
         String why = !sp.getBoolean("tripAsk", true) ? "묻기 꺼짐" : now - sp.getLong("askAt", 0) < 6 * 3600_000L ? "6시간 안에 이미 물음" : on && !abroad ? "출국 전(여행 이미 시작)" : "";
         Diag.log(c, "공항 도착 감지: " + name + (tr == Geofence.GEOFENCE_TRANSITION_DWELL ? " (15분 머묾)" : "") + " · 여행 " + (on ? (abroad ? "중(해외 다녀옴)" : "중") : "아님") + (why.isEmpty() ? " → 알림 보냄" : " → 안 물음: " + why));
         if (!why.isEmpty()) return;
+        // 한국에서 여행을 마친 지 3시간이 안 됐으면 (입국 심사·짐 찾기로 공항에 2~3시간 머묾) 새 여행을 시작하지 않음
+        if (!on && now - sp.getLong("tripEndAt", 0) < 3 * 3600_000L) {
+            android.location.Location tl0 = ev.getTriggeringLocation();
+            if (tl0 == null || Diag.inKorea(tl0.getLatitude(), tl0.getLongitude())) { Diag.log(c, "여행을 마친 지 3시간 안 → 공항 자동 시작 안 함"); return; }
+        }
         sp.edit().putLong("askAt", now).apply();
         if (!on && auto) {
             android.location.Location tl = ev.getTriggeringLocation();
