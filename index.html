@@ -851,6 +851,7 @@ html[data-theme="dark"] .rx-t b{color:#fff}html[data-theme="light"] .rx-t b{colo
 html[data-theme="dark"] #recMode{background:#081120;border-color:#2C4A72}
 #recMode button{display:flex;align-items:center;justify-content:center;gap:6px;font-size:16px;padding:10px 0;border-radius:10px;color:var(--muted)}
 #recMode button[aria-pressed="true"]{background:var(--pine);color:var(--on-pine);font-weight:700;box-shadow:0 2px 8px rgba(0,0,0,.3)}
+#recMode button:not([aria-pressed="true"]){background:color-mix(in srgb,var(--pine) 17%,transparent);color:color-mix(in srgb,var(--pine) 70%,var(--ink));font-weight:600}   /* 고르지 않은 탭도 옅은 같은 색으로 보이게 */
 #recMode .sgi{width:20px;height:20px}
 /* 트레킹·걷기·조깅·자전거: 꽉 찬 버튼 */
 #recType{border:1.5px solid var(--line);border-radius:14px;padding:4px}
@@ -879,8 +880,8 @@ html[data-theme="dark"] #recType button[aria-pressed="true"]{background:color-mi
 .tl-title{font-family:"Gowun Batang",serif;font-size:19px}
 .trip-live .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .trip-c{align-items:center}
-.trip-th{flex:none;width:56px;height:56px;border-radius:12px;background:var(--map-bg);display:grid;place-items:center;font-size:26px;overflow:hidden;position:relative}
-.trip-th svg{position:absolute;inset:0}
+.trip-th{flex:none;width:56px;height:56px;border-radius:12px;background:var(--pine-soft);display:grid;place-items:center;font-size:26px;overflow:hidden;position:relative}
+.trip-th svg{position:absolute;inset:0}.trip-th .th-fl{z-index:1}
 .th-fl{position:absolute;left:3px;bottom:2px;font-size:11.5px;line-height:13px;padding:0 2px;border-radius:4px;background:rgba(10,18,32,.55);letter-spacing:-1px}
 .th-fl.kr{font-size:9px;font-weight:800;color:#fff;letter-spacing:0;padding:0 3px}
 .trip-th img{width:100%;height:100%;object-fit:cover}
@@ -987,13 +988,14 @@ html[data-theme="dark"] .rep-chip{background:#24406e;color:#cfe2ff}.rep-chip.hot
 .sa-rp{position:relative;overflow:hidden;border:1.5px solid #3f6fb0;background:linear-gradient(120deg,#1d3d7a,#6a3a8f);color:#fff;padding:13px 12px;margin-top:4px}
 .sa-rp.hasph{background:#172131}
 .sa-rp.hasph:before{content:'';position:absolute;inset:0;background:var(--ph) center/cover;opacity:.55;filter:saturate(.85)}
-.sa-rp:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,23,36,.85) 0%,rgba(15,23,36,.45) 70%,rgba(15,23,36,.2))}
+.sa-rp:after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,23,36,.88) 0%,rgba(15,23,36,.62) 70%,rgba(15,23,36,.4))}
 .sa-rp>*{position:relative;z-index:1}.sa-rp .sa-ch{color:#fff;opacity:.8}
 .sa-rpt{flex:1;min-width:0}.sa-rpt small{display:block;font-size:10.5px;letter-spacing:2px;color:#FFC1D8!important;font-weight:800}
 .sa-step{align-items:center}.sa-n{width:24px;height:24px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:800;background:color-mix(in srgb,var(--accent,#E2557F) 14%,transparent);color:var(--accent,#E2557F)}
 .sa-step.pri{background:var(--accent,#E2557F);border-color:var(--accent,#E2557F);color:#fff}.sa-step.pri small{color:#ffe3ee!important}.sa-step.pri .sa-n{background:#fff}.sa-step.pri .sa-ch{color:#fff}
 .sa-rpt small em{font-style:normal;letter-spacing:0;font-size:12px;color:#fff;margin-left:2px}
 .sa-rpt small i{font-style:normal;letter-spacing:0;background:#F2B53A;color:#222;border-radius:99px;font-size:10px;padding:1px 7px;margin-left:6px}
+.sa-alt.sa-rp,.sa-alt.sa-rp .sa-rpt b{color:#fff}.sa-rpt b{text-shadow:0 1px 3px rgba(0,0,0,.45)}.sa-alt.sa-rp .sa-rpt>span{color:#E3EAF4}
 .sa-rpt b{display:block;font-size:17px;margin:3px 0 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sa-rpt>span{font-size:12px;color:#d5deea}
 .sa-b{display:flex;gap:12px;align-items:center;border:2px solid #2E7BD6;border-radius:16px;padding:10px;background:var(--paper);margin:4px 0 6px}
 .sa-im{width:84px;height:84px;border-radius:12px;flex:none;background:linear-gradient(135deg,#1d3d7a,#8a3a8f) center/cover no-repeat;position:relative}
@@ -1302,7 +1304,8 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
 .tstart{display:inline-flex;flex-direction:column;background:var(--tc);color:#08131F;font:700 11px/1.15 "IBM Plex Sans KR",sans-serif;padding:3px 7px;border-radius:8px 8px 8px 0;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}
 .tstart small{font-weight:500;font-size:10px;opacity:.8}
 :root{--map-bg:#16223a;--map-ln:#ffffff1c;--map-gr:#1D9E7524}html[data-theme="light"]{--map-bg:#F1F3F6;--map-ln:#D3D8E1;--map-gr:#D5F0E4}
-.trk-map{flex:none;width:84px;height:56px;border-radius:10px;background:var(--map-bg);display:grid;place-items:center;overflow:hidden}
+.trk-map{flex:none;width:84px;height:56px;border-radius:10px;background:var(--pine-soft);display:grid;place-items:center;overflow:hidden;position:relative}
+.mt{position:absolute;inset:0;background:center/100% 100% no-repeat;pointer-events:none;opacity:0;transition:opacity .3s}.mt.on{opacity:1}.trk-map svg{position:relative}
 .rec-live{position:absolute;inset:0;display:flex;flex-direction:column}
 #recMap{flex:1;min-height:0;position:relative;z-index:0;overflow:hidden}
 #recMapIn{position:absolute;inset:0}
@@ -1523,7 +1526,7 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
             <div class="rec-startrow"><div class="rec-sp" id="recWeek"></div><button class="rec-start" data-act="recstart"><svg class="wm" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M50 14c-13 0-23 10-23 23 0 17 23 39 23 39s23-22 23-39c0-13-10-23-23-23z"/><circle cx="50" cy="37" r="8"/><path d="M14 86c14-6 22 2 34-4s20-12 38-6" stroke-dasharray="2 7"/></svg><span>시작</span></button><div id="recMonth"></div></div>
             <p class="hint web-only">기록 중에도 다른 탭(지도, 목록 등)은 마음대로 써도 계속 기록됩니다. 화면은 꺼지지 않게 잡아 둡니다. 다만 화면을 끄거나 다른 앱으로 가면 그동안은 기록되지 않습니다. 다른 앱을 써야 하면 이 앱을 분할 화면이나 팝업 화면으로 띄워 두면 계속 기록됩니다.</p>
             <div class="rk-stick"><div class="rec-tools" id="recTools" hidden>
-              <div class="seg" id="recSort"><button data-v="recent">최신순</button><button data-v="type">활동별</button><button data-v="area">지역별</button></div>
+              <div class="seg" id="recSort"><button data-v="recent">최신순</button><button data-v="area">지역별</button></div>
               <button class="btn" data-act="recmap">🗺<span class="rm-t"> 전체 지도</span></button>
               <button class="rk-mini" data-rkpick aria-label="운동 골라 기록 시작"><span class="rk-pl">▶</span><span id="rkMiniT">시작</span></button>
             </div>
@@ -1605,7 +1608,7 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v258 (2026.12.29)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v260 (2027.01.01)</span></div>
               <button class="srow" data-blog="story"><span class="sic">📖</span><span class="st">사용법·여행 사례 (블로그)<small>dukong2.tistory.com</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="news"><span class="sic">🆕</span><span class="st">새 기능 소식<small>버전마다 바뀐 점</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="talk"><span class="sic">💬</span><span class="st">의견 보내기<small>블로그 방명록</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -3055,7 +3058,7 @@ function recShow(){
   if(R.on){recUpdateUI();setTimeout(()=>{ensureRecMap();recMap&&recMap.resize();recDraw()},320)}
   else{renderTripPane();renderRecList();if((S.settings.recSort||'recent')==='near')locate().then(renderRecList).catch(()=>{})}
 }
-$('#recType').onclick=e=>{const b=e.target.closest('button');if(!b)return;R.type=b.dataset.v;S.settings.recType=R.type;save();setSeg('#recType',R.type);rkMiniT()};
+$('#recType').onclick=e=>{const b=e.target.closest('button');if(!b)return;R.type=b.dataset.v;S.settings.recType=R.type;save();setSeg('#recType',R.type);rkMiniT();renderRecList()};
 // 작은 '▶ 시작' 알약: 지금 고른 운동 이름을 보여 주고, 누르면 운동을 골라 바로 시작
 function rkMiniT(){const e=$('#rkMiniT');if(e)e.textContent=(RTYPES[R.type]||'시작').replace('등산·트레킹','트레킹')}
 setTimeout(rkMiniT,600);
@@ -3207,6 +3210,61 @@ function mapBg(w,h,seed){
   const gx=r()*w,gy=r()*h;
   return `<g transform="rotate(${a.toFixed(1)} ${w/2} ${h/2})"><ellipse cx="${gx.toFixed(1)}" cy="${gy.toFixed(1)}" rx="${(w*.28).toFixed(1)}" ry="${(h*.22).toFixed(1)}" fill="var(--map-gr)"/><path d="${g.join('')}" stroke="var(--map-ln)" stroke-width="1.1" fill="none"/><path d="M-10 ${(h*.9).toFixed(1)}L${w+10} ${(h*.12).toFixed(1)}" stroke="var(--map-ln)" stroke-width="2.4" fill="none"/></g>`;
 }
+// ── 목록 그림 바탕의 실제 길 지도 ──
+// 그림이 보여 주는 범위를 오픈스트리트맵 지도 조각으로 한 번 그린 뒤, 길·물·공원만 골라 흐린 선 지도로 바꿔 폰에 저장(다시 받지 않음)
+function mtTag(mnx,mny,sc,ox,oy,W,H,c0){
+  if(!(sc>0)||!isFinite(mnx))return '';
+  const lng=x=>((x-ox)/sc+mnx)/c0,lat=y=>(H-y-oy)/sc+mny;
+  const b=[lat(H),lng(0),lat(0),lng(W)].map(v=>v.toFixed(5)).join(','),k=mtKey(b,W,H),u=MT.mem[k]||mtGet(k);
+  return `<i class="mt${u?' on':''}" data-mt="${b}" data-w="${W}" data-h="${H}"${u?` style="background-image:url(${u})"`:''}></i>`;
+}
+const MT={mem:{},q:[],busy:0,bad:{}};
+function mtCol(){const cs=getComputedStyle(document.documentElement),ink=(cs.getPropertyValue('--ink')||'#14202E').trim(),dark=document.documentElement.dataset.theme!=='light';
+  return {ink,dark,road:dark?[165,195,230,150]:[70,100,145,135],water:dark?[60,125,200,110]:[95,155,225,95],park:dark?[55,160,115,85]:[70,175,115,80]}}
+function mtKey(b,W,H){const c=mtCol();return 'mt:'+(c.dark?'d':'l')+':'+W+'x'+H+':'+b}
+function mtGet(k){try{const v=localStorage.getItem(k);if(v)MT.mem[k]=v;return v}catch(e){return null}}
+function mtPut(k,v){MT.mem[k]=v;try{const ix=JSON.parse(localStorage.getItem('mt:ix')||'[]').filter(x=>x!==k);ix.push(k);while(ix.length>240)localStorage.removeItem(ix.shift());localStorage.setItem(k,v);localStorage.setItem('mt:ix',JSON.stringify(ix))}catch(e){}}
+function mtScan(){if(navigator.onLine===false)return;document.querySelectorAll('i.mt:not(.on):not([data-q])').forEach(el=>{el.dataset.q=1;MT.q.push(el)});mtRun()}
+async function mtRun(){if(MT.busy||!MT.q.length)return;MT.busy=1;
+  try{while(MT.q.length){const el=MT.q.shift();if(!el.isConnected)continue;const W=+el.dataset.w,H=+el.dataset.h,b=el.dataset.mt,k=mtKey(b,W,H);
+    if(MT.bad[k])continue;let u=MT.mem[k]||mtGet(k);
+    if(!u){try{u=await mtMake(b.split(',').map(Number),W,H);if(u)mtPut(k,u);else MT.bad[k]=1}catch(e){MT.bad[k]=1}}
+    if(u)document.querySelectorAll(`i.mt[data-mt="${b}"][data-w="${W}"]`).forEach(x=>{x.style.backgroundImage=`url(${u})`;x.classList.add('on')})}}
+  finally{MT.busy=0}}
+function mtTile(z,x,y){return new Promise(res=>{const n=1<<z,im=new Image();im.crossOrigin='anonymous';const t=setTimeout(()=>res(null),8000);
+  im.onload=()=>{clearTimeout(t);res(im)};im.onerror=()=>{clearTimeout(t);res(null)};im.src=`https://tile.openstreetmap.org/${z}/${((x%n)+n)%n}/${y}.png`})}
+async function mtMake([la0,lo0,la1,lo1],W,H){
+  const SC=3,ow=W*SC,oh=H*SC,X=(lo,z)=>(lo+180)/360*256*(1<<z),Y=(la,z)=>{const s=Math.sin(la*Math.PI/180);return (0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*(1<<z)};
+  let z=Math.round(Math.log2(ow*360/(256*Math.max(1e-6,lo1-lo0))));z=Math.max(3,Math.min(16,z));   // 그림보다 조금 촘촘한 단계 → 줄이면서 큰길 위주로
+  let x0=X(lo0,z),x1=X(lo1,z),y0=Y(la1,z),y1=Y(la0,z);
+  while((x1-x0)*(y1-y0)>640*640&&z>3){z--;x0=X(lo0,z);x1=X(lo1,z);y0=Y(la1,z);y1=Y(la0,z)}
+  const ww=Math.max(1,Math.ceil(x1-x0)),wh=Math.max(1,Math.ceil(y1-y0)),wc=document.createElement('canvas');wc.width=ww;wc.height=wh;const w=wc.getContext('2d');
+  const tx0=Math.floor(x0/256),tx1=Math.floor(x1/256),ty0=Math.floor(y0/256),ty1=Math.floor(y1/256),js=[];
+  for(let tx=tx0;tx<=tx1;tx++)for(let ty=ty0;ty<=ty1;ty++)js.push(mtTile(z,tx,ty).then(im=>{if(im)w.drawImage(im,tx*256-x0,ty*256-y0)}));
+  await Promise.all(js);
+  let d;try{d=w.getImageData(0,0,ww,wh)}catch(e){return null}   // 지도 서버가 그림 읽기를 막으면 그냥 바탕색만
+  const c=mtCol(),a=d.data;let hit=0;
+  for(let i=0;i<a.length;i+=4){const r=a[i],g=a[i+1],bl=a[i+2],al=a[i+3];let o=null;
+    if(al<10)o=null;
+    else if(bl>r+18&&bl>=g)o=c.water;                       // 물(강·바다)
+    else if(g>r+10&&g>bl+4)o=c.park;                         // 공원·숲
+    else if(r>=250&&g>=250&&bl>=250)o=c.road;                // 흰 길
+    else if(r>235&&(r-bl)>45&&g>150)o=c.road;                // 노랑·주황 큰길
+    if(o){a[i]=o[0];a[i+1]=o[1];a[i+2]=o[2];a[i+3]=o[3];hit++}else a[i+3]=0}
+  if(hit<ww*wh*0.004)return null;
+  // 길을 한 칸 굵게 (줄여 그려도 선이 남게)
+  const rd=c.road,isR=j=>a[j+3]===rd[3]&&a[j]===rd[0],src=new Uint8Array(ww*wh);for(let p=0,j=0;p<src.length;p++,j+=4)src[p]=isR(j)?1:0;
+  for(let yy=0;yy<wh;yy++)for(let xx=0;xx<ww;xx++){const p=yy*ww+xx;if(src[p])continue;
+    if((xx>0&&src[p-1])||(xx<ww-1&&src[p+1])||(yy>0&&src[p-ww])||(yy<wh-1&&src[p+ww])){const j=p*4;if(!a[j+3]){a[j]=rd[0];a[j+1]=rd[1];a[j+2]=rd[2];a[j+3]=Math.round(rd[3]*.7)}}}
+  w.putImageData(d,0,0);
+  const oc=document.createElement('canvas');oc.width=ow;oc.height=oh;const o=oc.getContext('2d');o.imageSmoothingQuality='high';
+  o.drawImage(wc,0,0,ww,wh,0,0,ow,oh);
+  let u='';try{u=oc.toDataURL('image/webp',0.82)}catch(e){}
+  if(!u||!u.startsWith('data:image/webp'))u=oc.toDataURL('image/png');
+  return u;
+}
+{let mq=0;new MutationObserver(()=>{if(!mq)mq=setTimeout(()=>{mq=0;mtScan()},400)}).observe(document.documentElement,{childList:true,subtree:true});
+  window.addEventListener('online',()=>{MT.bad={};mtScan()})}
 function routeSVG(pts,w=84,hh=56){
   if(!pts||pts.length<2)return '';
   const ys=pts.map(p=>p[0]),xs=pts.map(p=>p[1]*Math.cos(ys[0]*Math.PI/180));
@@ -3215,7 +3273,7 @@ function routeSVG(pts,w=84,hh=56){
   const ox=(w-(maxx-minx)*sc)/2, oy=(hh-(maxy-miny)*sc)/2;
   const d=pts.map((p,i)=>(i?'L':'M')+((xs[i]-minx)*sc+ox).toFixed(1)+' '+(hh-((ys[i]-miny)*sc+oy)).toFixed(1)).join('');
   const e=i=>[((xs[i]-minx)*sc+ox).toFixed(1),(hh-((ys[i]-miny)*sc+oy)).toFixed(1)],s0=e(0),s1=e(pts.length-1);
-  return `<svg viewBox="0 0 ${w} ${hh}" width="${w}" height="${hh}" aria-hidden="true">${mapBg(w,hh,pts[0][2]||pts[0][0])}<path d="${d}" fill="none" stroke="var(--pine)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${s0[0]}" cy="${s0[1]}" r="2.4" fill="#2FB57A"/><circle cx="${s1[0]}" cy="${s1[1]}" r="2.4" fill="var(--pine)"/></svg>`;
+  return mtTag(minx,miny,sc,ox,oy,w,hh,Math.cos(ys[0]*Math.PI/180))+`<svg viewBox="0 0 ${w} ${hh}" width="${w}" height="${hh}" aria-hidden="true"><path d="${d}" fill="none" stroke="var(--pine)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${s0[0]}" cy="${s0[1]}" r="2.4" fill="#2FB57A"/><circle cx="${s1[0]}" cy="${s1[1]}" r="2.4" fill="var(--pine)"/></svg>`;
 }
 // '망월동 → 미사동' / 해외는 도시
 const durShort=ms=>{const m=Math.round(ms/60000);return m<60?m+'분':Math.floor(m/60)+'시간 '+(m%60?m%60+'분':'')};
@@ -3260,13 +3318,13 @@ setInterval(()=>{if(NAT&&document.visibilityState==='visible'&&tab===3&&!$('#trk
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&NAT&&tab===3)weekSteps(true)});
 document.addEventListener('click',async e=>{if(!e.target.closest('[data-wkperm]'))return;await NAT.call('askPerm',{which:'activity'}).catch(()=>{});weekSteps(true)});
 function renderRecList(){
-  const L=S.tracks;
-  $('#recCount').textContent=L.length?`${L.length}개`:'';
+  const ty=S.settings.recType||R.type||'walk',tyN=RTYPES[ty]||'기록',L=S.tracks.filter(t=>t.type===ty);   // 위에서 고른 종류(등산·걷기·조깅·자전거)의 기록만
+  $('#recCount').textContent=L.length?`${tyN} ${L.length}개`:'';
   const ym=new Date().toISOString().slice(0,7), mon=L.filter(t=>new Date(t.start).toISOString().slice(0,7)===ym);
   if(window.__bu){$('#recMonth').innerHTML=buExHTML()}else $('#recMonth').innerHTML=mon.length?`<div class="rec-mt"><span>이번 달</span><b>${fmtKm(mon.reduce((a,t)=>a+t.dist,0))}km</b><b>${mon.length}회</b><b>${durShort(mon.reduce((a,t)=>a+t.dur,0))}</b></div>`:'';
-  $('#recTools').hidden=!L.length;
+  $('#recTools').hidden=!S.tracks.length;
   weekSteps();
-  let sort=S.settings.recSort||'recent';if(sort==='near')sort='recent';setSeg('#recSort',sort);
+  let sort=S.settings.recSort||'recent';if(sort==='near'||sort==='type')sort='recent';setSeg('#recSort',sort);
   const near=t=>me&&t.prev&&t.prev.length?Math.min(...t.prev.map(q=>dist(me,{lat:q[0],lng:q[1]}))):null;
   let LL=L.map(t=>({t,n:near(t)}));
   LL.sort((a,b)=>b.t.start-a.t.start);
@@ -3282,7 +3340,7 @@ function renderRecList(){
   const box=$('#recArea');box.hidden=!L.length;
   if(sort==='recent'){
     box.innerHTML=`<span class="chip" aria-pressed="true">전체 ${L.length}</span>`;
-  }else if(sort==='type'){
+  }else if(false){
     const order=['trek','walk','run','bike'],c={};L.forEach(t=>c[t.type]=(c[t.type]||0)+1);
     let k1=S.settings.recAct||'';if(k1&&!c[k1])k1='';
     const ico=k=>{const e=document.querySelector(`#recType [data-v="${k}"] svg`);return e?e.outerHTML:''};
@@ -3300,6 +3358,7 @@ function renderRecList(){
     const g={};LL.forEach(x=>{const k=SIDO(A1(x.t));(g[k]=g[k]||[]).push(x)});$('#recList').innerHTML=grpHTML(keys,g,k=>esc(k));return;
   }
   $('#recList').innerHTML=LL.length?`<div class="list">${LL.map(card).join('')}</div><p class="hint" style="text-align:center;margin-top:10px">기록을 길게 누르면 삭제할 수 있습니다.</p>`
+    :S.tracks.length?`<p class="empty">아직 ${esc(tyN)} 기록이 없어요.<br>위에서 다른 종류를 누르면 그 기록이 보여요.</p>`
     :'<p class="empty">아직 기록이 없습니다.<br>종류를 고르고 ‘시작’을 누르면 경로와 시간, 거리를 기록합니다.</p>';
 }
 async function openTrack(id){
@@ -3348,9 +3407,9 @@ const thin=(a,n)=>{if(a.length<=n)return a;const st=(a.length-1)/(n-1);return Ar
 // 지도에 내 모든 기록 경로를 한꺼번에
 function trkFilt(){   // 기록 목록에서 고른 분류(종류·지역)
   const so=S.settings.recSort||'recent';
-  if(so==='type'&&S.settings.recAct)return{f:t=>t.type===S.settings.recAct,n:RTYPES[S.settings.recAct]||''};
-  if(so==='area'&&S.settings.recAr)return{f:t=>SIDO(t.area?t.area.s[0]:'지역 확인 중')===S.settings.recAr,n:S.settings.recAr};
-  return{f:()=>true,n:''};
+  const ty=S.settings.recType||R.type||'walk',tn=RTYPES[ty]||'';
+  if(so==='area'&&S.settings.recAr)return{f:t=>t.type===ty&&SIDO(t.area?t.area.s[0]:'지역 확인 중')===S.settings.recAr,n:tn+' · '+S.settings.recAr};
+  return{f:t=>t.type===ty,n:tn};
 }
 async function openAllTracks(){
   if(!S.tracks.length)return;
@@ -5972,7 +6031,7 @@ function tripThumb(t){
     if(!i){solid+='M'+f;continue}
     const jump=dist({lat:d.line[i-1][0],lng:d.line[i-1][1]},{lat:d.line[i][0],lng:d.line[i][1]})>50000;
     if(jump){const q=P(d.line[i-1]).map(v=>v.toFixed(1)).join(' ');dash+='M'+q+'L'+f;solid+='M'+f}else solid+='L'+f}
-  let g=`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">${mapBg(W,H,t.id)}<path d="${solid}" fill="none" stroke="var(--pine,#6FB6F5)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+  let g=mtTag(mnx,mny,sc,ox,oy,W,H,c0)+`<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><path d="${solid}" fill="none" stroke="var(--pine,#6FB6F5)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
   if(dash)g+=`<path d="${dash}" fill="none" stroke="#fff" stroke-width="1.4" stroke-dasharray="2 3" opacity=".85"/>`;
   // 머문 곳: 15곳 이하면 그대로, 많으면 그림에서 붙는 점을 합쳐 작게 + 개수 숫자
   const many=d.dots.length>15,dots=[];
