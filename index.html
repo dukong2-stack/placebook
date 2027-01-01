@@ -271,6 +271,7 @@ body.rk-mini-on .rec-tools .btn[data-act=recmap]{padding:0 12px;flex:none}
 .pt-h{margin:12px 0 2px;font-size:13px;color:var(--muted)}.pt-dt{margin:0 0 6px;padding:8px 10px;border-radius:10px;background:var(--card);font-size:13px}
 .pt-r{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}.pt-r.off{opacity:.45}.pt-r input[type=checkbox]{margin-top:3px;flex:none}
 .pt-ic{font-size:16px;flex:none}.pt-n{flex:1;min-width:0}.pt-n b{display:block;font-size:14px}.pt-n small{display:block;font-size:11.5px;color:var(--muted)}.pt-n select{margin-top:4px;width:100%;font-size:12px}
+.bg-pv{max-height:46vh;overflow:auto;background:#fff;color:#222;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}.bg-pv img{max-width:100%;height:auto}.bg-pv h3{color:#222}
 .bg-opt{display:flex;gap:10px;align-items:center;margin:8px 0}.bg-opt>span{width:36px;color:var(--muted);font-size:13px}.bg-opt select{flex:1}
 .bg-ti{width:100%;box-sizing:border-box;font-size:16px;font-weight:800;margin:4px 0 8px}.bg-tx{width:100%;box-sizing:border-box;font-size:14px;line-height:1.6}
 .bg-sec{margin:10px 0}.bg-h{width:100%;box-sizing:border-box;font-weight:700;font-size:14px;margin-bottom:4px}.bg-ph{font-size:12px;color:var(--muted);margin:4px 2px}.bg-ft{font-size:12px;color:var(--muted);margin:8px 2px}
@@ -403,6 +404,7 @@ html[data-theme="dark"] .btn.soft{background:color-mix(in srgb,#6FB6F5 18%,var(-
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 .seg.full{display:flex}.seg.full button{flex:1}
 .tools{display:grid;gap:10px;margin-bottom:14px}
+.list-stick .tools{margin-bottom:0}.list-stick{padding-bottom:8px!important}#p-list #list{margin-top:10px}   /* 고정 영역 맨 아래 상자 밑 여백 없앰 */
 .tools .row{display:flex;gap:8px;align-items:center;justify-content:space-between}
 
 /* inputs */
@@ -446,6 +448,9 @@ label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
 .sc{display:flex;flex-wrap:wrap;gap:8px;font-size:13px;align-items:center}
 .my{color:var(--gold);letter-spacing:1px}
 .ext{color:var(--muted)}
+.pl-chk{display:flex;width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;margin:0 0 10px;overflow:hidden}.pl-chk button{flex:1;display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--ink);padding:9px 12px;font:inherit;font-size:13px;text-align:left;min-width:0}.pl-chk button+button{border-left:1px solid var(--line)}.pl-chk b{margin-left:auto;font-size:13px;white-space:nowrap}.pl-chk i{font-style:normal;color:var(--muted)}.pl-chk.bad [data-plchk] b{color:#E0892B}
+.sheet .dz-lb{margin:6px 0 12px!important}
+.chk-l{display:grid;gap:8px;margin-bottom:12px}.chk-r{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}.chk-r b{display:block;font-size:14px}.chk-r small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.chk-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .area3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .area3 select{font-size:14px;padding:9px 26px 9px 10px;background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%}
 .area3 select:disabled{opacity:.45}
@@ -1607,7 +1612,7 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v262 (2027.01.01)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v267 (2027.01.01)</span></div>
               <button class="srow" data-blog="story"><span class="sic">📖</span><span class="st">사용법·여행 사례 (블로그)<small>dukong2.tistory.com</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="news"><span class="sic">🆕</span><span class="st">새 기능 소식<small>버전마다 바뀐 점</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="talk"><span class="sic">💬</span><span class="st">의견 보내기<small>블로그 방명록</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -2602,10 +2607,27 @@ function renderList(){
     $('#list').innerHTML=Object.keys(g).sort((a,b)=>g[b].length-g[a].length||a.localeCompare(b,'ko')).map(a=>{const r=areaArr(g[a][0]);const nx=lv===0?[r[0],r[1],'']:lv===1?[AR[0],r[1],'']:[AR[0],AR[1],r[2]];
       return `<h3 class="grp"><button data-ar='${esc(JSON.stringify(nx))}'>${esc(a)}</button><span>${g[a].length}곳</span></h3><div class="list">${g[a].map(p=>rowHTML(p,null,null,1)).join('')}</div>`}).join('');
   }else $('#list').innerHTML=`<div class="list">${ps.map(p=>rowHTML(p,null,null,1)).join('')}</div>`;
-  if(S.settings.design==='d'&&S.places.length&&!q)$('#list').insertAdjacentHTML('afterbegin',dzListHTML());
+  if(S.places.length&&!q)$('#list').insertAdjacentHTML('afterbegin',dzListHTML());
 }
-/* 대시보드형 내 장소: 맨 위 요약 상자 */
+/* 내 장소 점검: 같은 곳 두 번 등록, 분류가 이상한 곳(식당이 아닌데 맛집 등), 위치 없는 곳 — 대시보드형은 늘, 다른 형태는 문제가 있을 때만 한 줄로 */
+const CHK_NOTFOOD=/(terminal|station|airport|subway|metro|museum|park\b|bridge|tour|library|square|observation|tower|memorial|cathedral|church|공항|터미널|정류장|역$|박물관|미술관|공원|다리|대교|도서관|광장|전망대|타워|성당|교회|투어)/i;
+const CHK_FOOD=/(restaurant|grill|pizza|burger|shake shack|steak|sushi|ramen|bbq|diner|bistro|kitchen|식당|국밥|냉면|갈비|횟집|맛집)/i,CHK_CAFE=/(cafe|café|coffee|bakery|starbucks|roaster|카페|커피|베이커리|스타벅스|디저트)/i;
+function plIssues(){
+  const P=S.places,ig=S.settings.chkIgn||{},out=[],nn=x=>String(x||'').toLowerCase().replace(/[\s·.,'’()\-_/]/g,''),has=p=>Number.isFinite(p.lat)&&Number.isFinite(p.lng);
+  for(let i=0;i<P.length;i++)for(let j=i+1;j<P.length;j++){const a=P[i],b=P[j],na=nn(a.name),nb=nn(b.name);if(!na||!nb)continue;
+    const d=has(a)&&has(b)?dist(a,b):null,same=na===nb&&(d==null||d<=300),near=d!=null&&d<=30&&(na.includes(nb)||nb.includes(na));
+    if(same||near){const k='dup:'+[a.id,b.id].sort().join(':');if(!ig[k])out.push({k,t:'dup',a,b,d})}}
+  P.forEach(p=>{const n=p.name||'';let why='',to='';
+    if((p.cat==='food'||p.cat==='cafe')&&CHK_NOTFOOD.test(n)&&!CHK_FOOD.test(n)&&!CHK_CAFE.test(n)){why=`${cat(p.cat).name}으로 분류됐는데 이름은 식당·카페가 아닌 것 같아요`;to='sight'}
+    else if((p.cat==='sight'||p.cat==='view'||p.cat==='etc')&&(CHK_FOOD.test(n)||CHK_CAFE.test(n))&&!CHK_NOTFOOD.test(n)){to=CHK_CAFE.test(n)&&!CHK_FOOD.test(n)?'cafe':'food';why=`${cat(p.cat).name}으로 분류됐는데 이름은 ${to==='cafe'?'카페':'식당'} 같아요`}
+    const k='cat:'+p.id+':'+p.cat;if(why&&!ig[k]&&S.cats.some(c=>c.id===to))out.push({k,t:'cat',a:p,why,to});
+    if(!has(p)){const k2='loc:'+p.id;if(!ig[k2])out.push({k:k2,t:'loc',a:p})}});
+  return out;
+}
 function dzListHTML(){
+  const n=plIssues().length;if(!n&&S.settings.design!=='d')return '';
+  return `<div class="pl-chk${n?' bad':''}"><button data-lsk="mine"><span>📍 내 장소</span><b>${S.places.length.toLocaleString()}곳</b><i>›</i></button><button data-plchk><span>🩺 점검</span><b>${n?`⚠ 확인할 곳 ${n}건`:'✅ 이상 없음'}</b><i>${n?'›':''}</i></button></div>`}
+function plSumHTML(){
   const P=S.places,been=P.filter(isBeen),wish=P.filter(p=>p.status==='wish');
   const ct=new Set(been.map(p=>inKorea(p)?'KR':(areaArr(p)[0]||'')).filter(Boolean));
   const kr=been.filter(inKorea).length;
@@ -2616,6 +2638,25 @@ function dzListHTML(){
     <button class="dz-b" data-lsk="wish"><small>가고 싶은 곳 ›</small><b>${wish.length}<i>곳</i></b></button>
     ${last?`<button class="dz-b w2" data-id="${esc(last.id)}"><span class="dz-th">${cat(last.cat).emoji||'📍'}</span><span><small>최근 담은 곳</small><b>${esc(last.name)}</b></span></button>`:''}
   </div>`}
+function plChkSheet(){
+  const L=plIssues(),nm=p=>`${cat(p.cat).emoji||'📍'} ${esc(p.name)}`;
+  const G=[['dup','🔁 같은 곳이 두 번 등록된 것 같아요'],['cat','🏷 분류가 이상해 보여요'],['loc','📍 위치가 없어요 (이름만)']];
+  sheet(`<h2 class="sh-title">🩺 장소 점검 <small class="hint">${L.length}건</small></h2>
+    <p class="hint" style="margin-top:-6px">이름과 위치로 찾은 '의심' 목록이에요. 맞으면 고치고, 괜찮으면 '이상 없음'을 누르세요.</p>
+    ${L.length?G.map(([t,h])=>{const I=L.filter(x=>x.t===t);return I.length?`<h3 class="grp"><span class="gname">${h}</span><span>${I.length}</span></h3><div class="chk-l">${I.map(x=>x.t==='dup'
+      ?`<div class="chk-r"><div><b>${nm(x.a)}</b><b>${nm(x.b)}</b><small>${x.d!=null?Math.round(x.d)+'m 떨어짐':'같은 이름'}</small></div><div class="chk-b"><button class="btn small" data-chko="${esc(x.a.id)}">앞 장소</button><button class="btn small" data-chko="${esc(x.b.id)}">뒤 장소</button><button class="btn small" data-chki="${esc(x.k)}">이상 없음</button></div></div>`
+      :x.t==='cat'?`<div class="chk-r"><div><b>${nm(x.a)}</b><small>${x.why}</small></div><div class="chk-b"><button class="btn small primary" data-chkc="${esc(x.a.id)}" data-to="${x.to}">${esc(cat(x.to).emoji)} ${esc(cat(x.to).name)}로 바꾸기</button><button class="btn small" data-chko="${esc(x.a.id)}">열기</button><button class="btn small" data-chki="${esc(x.k)}">이상 없음</button></div></div>`
+      :`<div class="chk-r"><div><b>${nm(x.a)}</b><small>지도·내 주변·자동 기록에 쓰이지 않아요</small></div><div class="chk-b"><button class="btn small" data-chko="${esc(x.a.id)}">열어서 위치 넣기</button><button class="btn small" data-chki="${esc(x.k)}">이상 없음</button></div></div>`).join('')}</div>`:''}).join('')
+    :'<p class="empty">✅ 확인할 곳이 없어요.</p>'}
+    <div class="btns end"><button class="btn" data-act="close">닫기</button></div>`);
+}
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-plchk]')){e.preventDefault();plChkSheet();return}
+  if(e.target.closest('[data-plsum]')){e.preventDefault();sheet(`<h2 class="sh-title">📍 내 장소 집계</h2>${plSumHTML()}<div class="btns end"><button class="btn" data-act="close">닫기</button></div>`);return}
+  const o=e.target.closest('[data-chko]');if(o){e.preventDefault();closeSheet();setTimeout(()=>openDetail(o.dataset.chko),220);return}
+  const c=e.target.closest('[data-chkc]');if(c){e.preventDefault();const p=S.places.find(x=>x.id===c.dataset.chkc);if(p){p.cat=c.dataset.to;p.sub='';save();renderList();toast(`${p.name} → ${cat(p.cat).name}`);plChkSheet()}return}
+  const g=e.target.closest('[data-chki]');if(g){e.preventDefault();(S.settings.chkIgn||(S.settings.chkIgn={}))[g.dataset.chki]=1;save();renderList();plChkSheet();return}
+});
 let listShown=[];
 const RADII=[1,3,5,10,30,100];
 function renderNear(){
@@ -3220,9 +3261,9 @@ function mtTag(mnx,mny,sc,ox,oy,W,H,c0){
 const MT={mem:{},q:[],busy:0,bad:{}};
 function mtCol(){const cs=getComputedStyle(document.documentElement),ink=(cs.getPropertyValue('--ink')||'#14202E').trim(),dark=document.documentElement.dataset.theme!=='light';
   return {ink,dark,road:dark?[165,195,230,150]:[70,100,145,135],water:dark?[60,125,200,110]:[95,155,225,95],park:dark?[55,160,115,85]:[70,175,115,80]}}
-function mtKey(b,W,H){const c=mtCol();return 'mt2:'+(c.dark?'d':'l')+':'+W+'x'+H+':'+b}
+function mtKey(b,W,H){const c=mtCol();return 'mt3:'+(c.dark?'d':'l')+':'+W+'x'+H+':'+b}
 function mtGet(k){try{const v=localStorage.getItem(k);if(v)MT.mem[k]=v;return v}catch(e){return null}}
-function mtPut(k,v){MT.mem[k]=v;try{const ix=JSON.parse(localStorage.getItem('mt2:ix')||'[]').filter(x=>x!==k);ix.push(k);while(ix.length>240)localStorage.removeItem(ix.shift());localStorage.setItem(k,v);localStorage.setItem('mt2:ix',JSON.stringify(ix))}catch(e){}}
+function mtPut(k,v){MT.mem[k]=v;try{const ix=JSON.parse(localStorage.getItem('mt3:ix')||'[]').filter(x=>x!==k);ix.push(k);while(ix.length>240)localStorage.removeItem(ix.shift());localStorage.setItem(k,v);localStorage.setItem('mt3:ix',JSON.stringify(ix))}catch(e){}}
 function mtScan(){if(navigator.onLine===false)return;document.querySelectorAll('i.mt:not(.on):not([data-q])').forEach(el=>{el.dataset.q=1;MT.q.push(el)});mtRun()}
 async function mtRun(){if(MT.busy||!MT.q.length)return;MT.busy=1;
   try{while(MT.q.length){const el=MT.q.shift();if(!el.isConnected)continue;const W=+el.dataset.w,H=+el.dataset.h,b=el.dataset.mt,k=mtKey(b,W,H);
@@ -3242,14 +3283,14 @@ async function mtMake([la0,lo0,la1,lo1],W,H){
   for(let tx=tx0;tx<=tx1;tx++)for(let ty=ty0;ty<=ty1;ty++)js.push(mtTile(z,tx,ty).then(im=>{if(im)w.drawImage(im,tx*256-x0,ty*256-y0)}));
   await Promise.all(js);
   let d;try{d=w.getImageData(0,0,ww,wh)}catch(e){return null}   // 지도 서버가 그림 읽기를 막으면 그냥 바탕색만
-  // C안: 지도를 흑백 밝기로 바꾼 뒤 파랑·하늘 두 색으로 칠함 (글씨는 지움, 길은 한 칸 굵게)
+  // 지도를 흑백 밝기로 바꾼 뒤 회색 두 단계로 칠함 (글씨는 지움, 길은 한 칸 굵게)
   const c=mtCol(),a=d.data,n=ww*wh,v=new Uint8Array(n);let hit=0;
   for(let p=0,j=0;p<n;p++,j+=4){if(a[j+3]<10){v[p]=242;continue}hit++;let l=(a[j]*.3+a[j+1]*.59+a[j+2]*.11)|0;if(l<120)l=242;v[p]=l}
   if(hit<n*.3)return null;
   const m=v.slice();
   for(let yy=0;yy<wh;yy++)for(let xx=0;xx<ww;xx++){const p=yy*ww+xx;if(v[p]>=250)continue;
     if((xx>0&&v[p-1]>=250)||(xx<ww-1&&v[p+1]>=250)||(yy>0&&v[p-ww]>=250)||(yy<wh-1&&v[p+ww]>=250))m[p]=250}
-  const A=c.dark?[14,30,52]:[61,111,168],B=c.dark?[94,134,184]:[228,241,255];
+  const A=c.dark?[20,23,29]:[150,153,158],B=c.dark?[100,106,116]:[246,246,247];   // 색 없는 일반지도(회색)
   for(let p=0,j=0;p<n;p++,j+=4){let t=(m[p]-185)/65;t=t<0?0:t>1?1:t;if(c.dark)t=1-t;
     a[j]=A[0]+(B[0]-A[0])*t;a[j+1]=A[1]+(B[1]-A[1])*t;a[j+2]=A[2]+(B[2]-A[2])*t;a[j+3]=255}
   w.putImageData(d,0,0);
@@ -5939,7 +5980,7 @@ function repDoneSheet(t){
     <div class="sa-st rd-st"><div><b>${st.days}</b><small>일</small></div><div><b>${st.spots}</b><small>머문 곳</small></div><div><b>${km}</b><small>걸은 km</small></div></div>
     <button class="sa-go" data-sak="rep" data-id="${esc(t.id)}">📰 리포트 공유하기</button>
     <div class="rd-two"><button class="btn" data-sak="edit" data-id="${esc(t.id)}">👀 보기·꾸미기</button><button class="btn" data-sak="story" data-id="${esc(t.id)}">✍️ 이야기 먼저 쓰기</button></div>
-    <div class="rd-low"><button data-tblog="${esc(t.id)}">✍️ 블로그 여행기</button><button data-sak="recap" data-id="${esc(t.id)}">🎴 결산 카드</button><button data-sak="later" data-id="${esc(t.id)}">나중에 (내일 아침 한 번 알려 드려요)</button></div></div>`);
+    <div class="rd-low"><button data-tblog="${esc(t.id)}">📋 블로그용 글</button><button data-sak="recap" data-id="${esc(t.id)}">🎴 결산 카드</button><button data-sak="later" data-id="${esc(t.id)}">나중에 (내일 아침 한 번 알려 드려요)</button></div></div>`);
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-rcauto]')){e.preventDefault();RC.per='trip';openRecap()}});
 
@@ -7034,58 +7075,138 @@ document.addEventListener('change',e=>{if(!PTX||!PTX.rows)return;
   const c=e.target.closest('[data-pton]');if(c){const r=PTX.rows[+c.dataset.pton];r.on=c.checked;c.closest('.pt-r').classList.toggle('off',!r.on);const b=$('[data-ptok]');if(b)b.textContent=`${PTX.rows.filter(x=>x.on).length}곳 계획에 넣기`;return}
   const s2=e.target.closest('[data-ptpick]');if(s2){PTX.rows[+s2.dataset.ptpick].pick=+s2.value;ptPreview()}});
 
-/* ---------- 블로그 여행기 (v254) ----------
-   여행 기록의 사실(날짜·시각·장소·걸음·한마디·일기)만 AI(/ai/blog)에 보내 초안을 받음. 고쳐 쓰고 복사·공유 */
+/* ---------- 블로그용 글 (v264) ----------
+   한 페이지 리포트(TRAVEL STORY)를 블로그 본문으로 옮김: 지도·그래프는 그림으로 만들어 짧은 링크 서버(/bimg)에 올리고
+   서식 있는 글(HTML)로 복사 → 티스토리·네이버 편집기에 붙여 넣기. 제목·도입부·장소 한 줄 설명은 AI(/ai/blog, 선택) */
 let BG=null;
-async function blogFacts(t,scope){
-  const R=await repBuild(t,{...(t.repOpt||{}),hideHotel:true});
-  const D=(R.d||[]).filter(d=>scope==='all'||d.k===scope);
-  return {title:t.title,period:R.dr,countries:R.c,days:D.map(d=>({date:d.md,places:d.s.map(x=>({time:x[2],name:x[0],kind:x[1],memo:x[5]||undefined})),note:d.nt||undefined,diary:d.e.map(x=>x[1]),steps:d.st||0,walk_km:+((d.wk||0)/1000).toFixed(1)}))};
+const BG_IC={air:'✈️',food:'🍽',cafe:'☕',sight:'🏛',tr:'🚌',hotel:'🏨',etc:'📍'},BG_KN={air:'공항',food:'맛집',cafe:'카페',sight:'관광지',tr:'교통',hotel:'숙소',etc:'장소'};
+const BG_DC=['#E6337A','#2F7DD8','#F57C00','#3BA55C','#7B2CFF','#1B2433','#8D5A3B','#E0A800'];
+const bgKm=m=>(m/1000).toFixed(1),bgD=(a,b)=>dist({lat:a[0],lng:a[1]},{lat:b[0],lng:b[1]});
+const bgWd=k=>['일','월','화','수','목','금','토'][new Date(k+'T12:00:00Z').getUTCDay()];
+// 지도 그림: 오픈스트리트맵 조각 + 동선 + 번호 (실패한 조각은 빼고 그림)
+async function bgMap(pts,lines,W=760,H=420){
+  const all=[...pts.map(p=>[p.la,p.lo]),...lines.filter(l=>l&&l.length>1).flat()];if(!all.length)return null;
+  const X=(lo,z)=>(lo+180)/360*256*(1<<z),Y=(la,z)=>{const s=Math.sin(la*Math.PI/180);return (0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*(1<<z)};
+  const s=Math.min(...all.map(p=>p[0])),n=Math.max(...all.map(p=>p[0])),w=Math.min(...all.map(p=>p[1])),e=Math.max(...all.map(p=>p[1]));
+  let z=16;while(z>2&&(X(e,z)-X(w,z)>W-90||Y(s,z)-Y(n,z)>H-90))z--;
+  const cx=(X(w,z)+X(e,z))/2,cy=(Y(n,z)+Y(s,z))/2,x0=cx-W/2,y0=cy-H/2;
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#ECE7DE';g.fillRect(0,0,W,H);
+  const js=[];for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+W)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+H)/256);ty++)
+    if(ty>=0&&ty<(1<<z))js.push(mtTile(z,tx,ty).then(im=>{if(im)g.drawImage(im,Math.round(tx*256-x0),Math.round(ty*256-y0))}));
+  await Promise.all(js);
+  const P=p=>[X(p[1],z)-x0,Y(p[0],z)-y0];g.lineCap=g.lineJoin='round';
+  lines.filter(l=>l&&l.length>1).forEach(l=>{[['#fff',8],['#E6337A',4.5]].forEach(([c,wd])=>{g.strokeStyle=c;g.lineWidth=wd;g.beginPath();l.forEach((p,i)=>{const [a,b]=P(p);i?g.lineTo(a,b):g.moveTo(a,b)});g.stroke()})});
+  pts.forEach(p=>{const [a,b]=P([p.la,p.lo]);g.fillStyle=p.c||'#1B2433';g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.arc(a,b,12,0,7);g.fill();g.stroke();
+    g.fillStyle='#fff';g.font='800 13px system-ui,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(String(p.t),a,b+1)});
+  g.font='11px system-ui,sans-serif';const at='© OpenStreetMap',aw=g.measureText(at).width+10;g.fillStyle='#ffffffcc';g.fillRect(W-aw,H-17,aw,17);g.fillStyle='#555';g.textAlign='right';g.textBaseline='middle';g.fillText(at,W-5,H-8);
+  try{return cv.toDataURL('image/jpeg',0.85)}catch(er){return null}
 }
+// 하루 걸음 그래프 그림
+function bgBars(D){
+  const useSt=D.some(x=>x.st>0),v=D.map(x=>useSt?(x.st||0):x.wk),mx=Math.max(1,...v),W=760,H=300,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');
+  g.fillStyle='#fff';g.fillRect(0,0,W,H);const n=D.length,bw=Math.min(60,(W-40)/n*0.62),gap=(W-40)/n;g.textAlign='center';
+  D.forEach((x,i)=>{const h=Math.round((H-90)*v[i]/mx),cx=20+gap*i+gap/2;g.fillStyle=v[i]===mx?'#E6337A':'#F6C3D6';g.beginPath();g.roundRect?g.roundRect(cx-bw/2,H-40-h,bw,h,6):g.rect(cx-bw/2,H-40-h,bw,h);g.fill();
+    g.fillStyle='#333';g.font='700 17px system-ui,sans-serif';g.fillText(useSt?(v[i]>=1000?(v[i]/1000).toFixed(1)+'k':v[i]):bgKm(v[i]),cx,H-48-h);g.fillStyle='#888';g.font='15px system-ui,sans-serif';g.fillText('D'+x.n,cx,H-16)});
+  return cv.toDataURL('image/jpeg',0.88);
+}
+async function bgUp(img){if(!img||!APP_LINKS.short)return null;
+  try{const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),20000);const r=await fetch(APP_LINKS.short+'bimg',{method:'POST',headers:{'Content-Type':'application/json','X-App':'mtl','X-Dev':devId()},body:JSON.stringify({img}),signal:ac.signal});
+    clearTimeout(tm);const d=await r.json();return d&&d.url||null}catch(e){return null}}
+const bgDays=(R,scope)=>(R.d||[]).filter(d=>scope==='all'||d.k===scope);
+function bgSt(D){const stays=D.reduce((a,d)=>a+d.s.filter(s=>s[1]!=='air').length,0),wk=D.reduce((a,d)=>a+d.wk,0),st=D.reduce((a,d)=>a+(d.st||0),0);return {days:D.length,stays,wk,st}}
+async function bgMake(t,scope,ai,prog){
+  const R=await repBuild(t,{...(t.repOpt||{}),hideHotel:true}),D=bgDays(R,scope),S2=bgSt(D),ti=t.repTitle||t.title||R.ti||'여행';
+  if(!D.length)throw new Error('empty');
+  const B={scope,at:Date.now(),title:'',intro:'',bl:{},img:{},link:''};
+  if(ai){prog('✨ 제목과 장소 설명을 쓰는 중…');
+    try{const r=await aiPost('ai/blog',{facts:{title:ti,period:R.dr,countries:R.c,hotels:(R.h||[]).map(h=>h.n),days:D.map(d=>({date:d.md,steps:d.st||0,walk_km:+bgKm(d.wk),note:d.nt||undefined,diary:d.e.map(x=>x[1]),places:d.s.filter(s=>s[1]!=='air').map(s=>s[0]+' ('+(BG_KN[s[1]]||'장소')+')')}))}},40000);
+      if(r&&r.blog){B.title=r.blog.title||'';B.intro=r.blog.intro||'';B.bl=r.blog.blurbs||{}}else if(r&&r.limit)toast('오늘 AI로 쓸 수 있는 횟수를 다 써서 기본 제목으로 만들어요.')}catch(e){}}
+  if(!B.title)B.title=scope==='all'?`${ti} — ${S2.days}일, 머문 곳 ${S2.stays}곳 기록`:`${ti} Day ${D[0].n} — ${D[0].md} 기록`;
+  if(!B.intro)B.intro=`${R.dr}${R.c?' · '+R.c.replace(/^\S+\s/,''):''}. ${S2.days>1?S2.days+'일 동안 ':''}${S2.stays}곳에 머물고 ${bgKm(S2.wk)}km를 걸었다${S2.st?` (${S2.st.toLocaleString()}걸음)`:''}.`;
+  const jobs=[];let done=0,tot=0;const step=()=>prog(`🗺 지도·그래프 그림 만드는 중… ${done}/${tot}`);
+  const add=(k,f)=>{tot++;jobs.push((async()=>{const im=await f();B.img[k]=await bgUp(im);done++;step()})())};
+  if(D.length>1){const ov=[];D.forEach(d=>{let n=0;d.s.forEach(s=>{if(s[1]!=='air'&&isFinite(s[3]))ov.push({la:s[3],lo:s[4],t:d.n,c:BG_DC[(d.n-1)%8]});n++})});add('all',()=>bgMap(ov,D.map(d=>d.r||[])))}
+  D.forEach(d=>{let n=0;const pts=d.s.filter(s=>s[1]!=='air'&&isFinite(s[3])).map(s=>({la:s[3],lo:s[4],t:++n,c:'#1B2433'}));if(pts.length||(d.r||[]).length>1)add('d'+d.k,()=>bgMap(pts,[d.r||[]]))});
+  if(D.length>1)add('bars',()=>bgBars(D));
+  step();await Promise.all(jobs);
+  prog('🔗 전체 리포트 링크 만드는 중…');
+  try{const o={...(t.repOpt||{hideHotel:true}),title:ti};B.link=await shortLink((await repLink(t,o))+'&f=b',repMeta(t,o,'b'))}catch(e){}
+  return B;
+}
+// 붙여 넣을 글 (편집기가 <style>을 지우므로 모두 인라인 스타일)
+async function bgHTML(t,B){
+  const R=await repBuild(t,{...(t.repOpt||{}),hideHotel:true}),D=bgDays(R,B.scope),S2=bgSt(D),E=esc;
+  const im=(u,alt)=>u?`<p><img src="${u}" alt="${E(alt)}" style="width:100%;max-width:760px;border-radius:10px"></p>`:'';
+  const h3=s=>`<h3 style="font-size:17px;margin:28px 0 4px;padding-left:9px;border-left:4px solid #E6337A">${s}</h3>`,meta=s=>`<p style="color:#777;font-size:13px;margin:2px 0 8px">${s}</p>`;
+  let h=meta(`${R.c?E(R.c)+' · ':''}${E(R.dr)} · ${S2.days}일`)+`<p style="font-size:15px;line-height:1.8">${E(B.intro).replace(/\n/g,'<br>')}</p>`;
+  const cell=(v,l)=>`<td style="border:1px solid #eee;padding:10px 2px;text-align:center"><b style="font-size:18px">${v}</b><br><span style="color:#888;font-size:12px">${l}</span></td>`;
+  h+=`<table style="width:100%;border-collapse:collapse;margin:14px 0"><tr>${cell(S2.days,'일')}${cell(S2.stays,'머문 곳')}${cell(bgKm(S2.wk),'걸은 km')}${S2.st?cell(S2.st>=10000?(S2.st/10000).toFixed(1)+'만':S2.st.toLocaleString(),'걸음'):''}</tr></table>`;
+  if(B.img.all)h+=h3('다닌 곳')+im(B.img.all,'다닌 곳 지도')+`<p style="color:#888;font-size:12px;text-align:center;margin:0">숫자 = Day · 분홍 선 = 걸은 길</p>`;
+  D.filter(d=>d.s.length||d.e.length||d.nt).forEach(d=>{const sig=d.s.filter(s=>s[1]==='sight').map(s=>s[0]).slice(-2).join(' · ');
+    h+=h3(`Day ${d.n} · ${d.md} (${bgWd(d.k)})${sig?' — '+E(sig):''}`)+meta(`머문 곳 ${d.s.filter(s=>s[1]!=='air').length} · 걸은 길 ${bgKm(d.wk)}km${d.st?' · '+d.st.toLocaleString()+'걸음':''}`);
+    if(d.nt)h+=`<p style="font-size:15px;line-height:1.8">${E(d.nt)}</p>`;
+    h+=im(B.img['d'+d.k],`Day ${d.n} 지도`);
+    let n=0,li='';d.s.forEach((s,j)=>{const p=j?d.s[j-1]:null,mm=p&&isFinite(p[3])&&isFinite(s[3])?bgD([p[3],p[4]],[s[3],s[4]]):0;
+      if(mm>150)li+=`<li style="color:#aaa;font-size:12px;padding:2px 0 2px 26px">${mm>3000?'🚌 이동 '+Math.round(mm/1000)+'km':'🚶 '+bgKm(mm)+'km'}</li>`;
+      const num=s[1]==='air'?'':(++n)+'. ',bl=B.bl[s[0]];
+      li+=`<li style="padding:6px 0;border-bottom:1px dashed #eee;font-size:14.5px;line-height:1.6">${BG_IC[s[1]]||'📍'} <b>${num}${E(s[0])}</b> <span style="color:#999;font-size:12.5px">${s[2]?s[2]+' · ':''}${BG_KN[s[1]]||''}</span>${bl?`<br><span style="color:#666;font-size:13px;padding-left:24px">${E(bl)}</span>`:''}${s[5]?`<br><span style="color:#666;font-size:13px;padding-left:24px">📝 ${E(s[5])}</span>`:''}</li>`});
+    if(li)h+=`<ul style="list-style:none;padding:0;margin:8px 0">${li}</ul>`;
+    d.e.forEach(x=>{h+=`<blockquote style="margin:10px 0;padding:10px 12px;background:#FFF5F8;border-left:3px solid #F4A6C0;font-size:14px;line-height:1.7;color:#444">✍️ ${x[0]?E(x[0])+' · ':''}${E(x[1]).replace(/\n/g,'<br>')}</blockquote>`})});
+  if(B.img.bars)h+=h3(D.some(x=>x.st>0)?'하루 걸음':'하루 걸은 거리')+im(B.img.bars,'하루 걸음 그래프');
+  if(B.link)h+=`<p style="margin:22px 0 6px;padding:12px;border:1px solid #e5e5e5;border-radius:10px">📍 <a href="${E(B.link)}"><b>${E(t.repTitle||t.title||'여행')} · 전체 리포트 보기</b></a><br><span style="color:#888;font-size:12px">지도 확대 · 장소 목록 · 동선 기록</span></p>`;
+  h+=`<p style="color:#aaa;font-size:12px">— 마이트립로그로 자동 기록한 여행 · <a href="${E(APP_LINKS.web+'get.html')}">앱 받기</a></p>`;
+  return h;
+}
+function bgText(html){const d=document.createElement('div');d.innerHTML=html.replace(/<img [^>]*alt="([^"]*)"[^>]*>/g,'[$1 그림]').replace(/<\/(p|h3|li|blockquote|tr)>/g,'\n').replace(/<br>/g,'\n');return d.textContent.replace(/\n{3,}/g,'\n\n').trim()}
+async function bgCopyRich(html){
+  const txt=bgText(html);
+  try{if(window.ClipboardItem&&navigator.clipboard&&navigator.clipboard.write){await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([html],{type:'text/html'}),'text/plain':new Blob([txt],{type:'text/plain'})})]);return true}}catch(e){}
+  try{const d=document.createElement('div');d.contentEditable='true';d.style.cssText='position:fixed;left:-9999px;top:0;width:400px';d.innerHTML=html;document.body.appendChild(d);
+    const r=document.createRange();r.selectNodeContents(d);const s=getSelection();s.removeAllRanges();s.addRange(r);const ok=document.execCommand('copy');s.removeAllRanges();d.remove();return ok}catch(e){return false}
+}
+async function bgCopyText(s){try{await navigator.clipboard.writeText(s);return true}catch(e){try{const a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;left:-9999px';document.body.appendChild(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch(er){return false}}}
 function blogSheet(tid){
-  const t=tripById(tid);if(!t)return;BG={tid,scope:BG&&BG.tid===tid?BG.scope:'all',tone:S.settings.blogTone||'plain'};
-  const n=tDays(t),days=[];for(let d=1;d<=n;d++)days.push(d);
-  const saved=(t.blog||{})[BG.scope];
-  sheet(`<h2 class="sh-title">✍️ 블로그 여행기 초안</h2>
-    <p class="hint" style="margin-top:-6px">기록된 날짜·장소·걸음과 내가 쓴 한마디·일기로만 써요. 맛이나 느낌은 지어내지 않아요.</p>
+  const t=tripById(tid);if(!t)return;BG={tid,scope:BG&&BG.tid===tid?BG.scope:'all'};
+  const n=tDays(t),days=[];for(let d=1;d<=n;d++)days.push(d);const saved=t.blogPost&&t.blogPost[BG.scope];
+  sheet(`<h2 class="sh-title">📋 블로그용 글</h2>
+    <p class="hint" style="margin-top:-6px">한 페이지 리포트를 블로그 본문으로 만들어요. 지도·그래프는 그림으로 들어가고, 복사해서 티스토리·네이버 글쓰기에 붙여 넣으면 돼요.</p>
     <div class="bg-opt"><span>범위</span><select id="bg-sc"><option value="all">여행 전체</option>${days.map(d=>{const k=nk2(tS(t)+d-1);return `<option value="${k}"${BG.scope===k?' selected':''}>Day ${d} · ${nd(tS(t)+d-1)}</option>`}).join('')}</select></div>
-    <div class="bg-opt"><span>말투</span><div class="seg"><button data-bgtone="plain" class="${BG.tone==='plain'?'on':''}">담백하게</button><button data-bgtone="warm" class="${BG.tone==='warm'?'on':''}">친근하게</button></div></div>
+    <label class="ph-mine"><input type="checkbox" id="bg-ai"${S.settings.blogAI!==false?' checked':''}> ✨ 제목·도입부·장소 한 줄 설명을 AI로 쓰기</label>
     <p class="hint" id="bg-msg"></p>
-    <div class="btns end"><button class="btn" data-act="close">닫기</button>${saved?`<button class="btn" data-bgshow>지난 초안 보기</button>`:''}<button class="btn primary" data-bggo>초안 쓰기</button></div>`);
+    <div class="btns end"><button class="btn" data-act="close">닫기</button>${saved?`<button class="btn" data-bgshow>지난 글 보기</button>`:''}<button class="btn primary" data-bggo>글 만들기</button></div>`);
 }
+async function blogView(){
+  const t=tripById(BG.tid),B=t&&t.blogPost&&t.blogPost[BG.scope];if(!B)return;const html=await bgHTML(t,B);BG.html=html;
+  const miss=Object.keys(B.img).filter(k=>!B.img[k]).length;
+  sheet(`<h2 class="sh-title">📋 블로그용 글 <small class="hint">${BG.scope==='all'?'여행 전체':'Day '+dayNo(t,zp(BG.scope+'T12:00'))}</small></h2>
+    <p class="hint" style="margin-top:-6px">① 제목 복사 → 블로그 제목 칸 ② 본문 복사 → 본문에 붙여 넣기. 장소 이름이 틀리면 리포트 꾸미기에서 고친 뒤 다시 만드세요.</p>
+    <input id="bg-ti" class="bg-ti" value="${esc(B.title)}">
+    <textarea id="bg-in" class="bg-tx" rows="3">${esc(B.intro)}</textarea>
+    ${miss?`<p class="hint" style="color:var(--danger)">그림 ${miss}장을 올리지 못했어요(인터넷 확인). 다시 만들면 채워져요.</p>`:''}
+    <div class="bg-pv">${html}</div>
+    <div class="btns end" style="flex-wrap:wrap"><button class="btn" data-bgredo style="margin-right:auto">🔁 다시 만들기</button><button class="btn" data-bgcpt>제목 복사</button><button class="btn primary" data-bgcp>📋 본문 복사</button></div>
+    <div class="btns end" style="margin-top:6px"><button class="btn" data-bgcph>HTML로 복사</button><button class="btn" data-bgshare>📤 글로 공유</button></div>
+    <p class="hint" style="font-size:11.5px">서식이 깨지면 티스토리 글쓰기 › 기본모드를 HTML로 바꾸고 'HTML로 복사'를 붙여 넣으세요.</p>`);
+}
+function blogRead(){const t=tripById(BG.tid),B=t&&t.blogPost&&t.blogPost[BG.scope];if(!B||!$('#bg-ti'))return B;B.title=$('#bg-ti').value;B.intro=$('#bg-in').value;save();return B}
 async function blogGo(){
-  const t=tripById(BG.tid);if(!t)return;const m=$('#bg-msg');BG.scope=$('#bg-sc').value;
-  m.textContent='🤖 기록을 모아 초안을 쓰는 중… (20초 안팎)';
-  let r=null;try{r=await aiPost('ai/blog',{facts:await blogFacts(t,BG.scope),tone:BG.tone},60000)}catch(e){}
-  if(!r||!r.blog){m.textContent=r&&r.off?'AI가 아직 켜져 있지 않아요 (서버에 키를 넣으면 쓸 수 있어요).':r&&r.limit?'오늘 쓸 수 있는 횟수를 다 썼어요. 내일 다시 해 주세요.':'초안을 받지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.';return}
-  t.blog=t.blog||{};t.blog[BG.scope]={...r.blog,tone:BG.tone,at:Date.now()};save();blogView();
+  const t=tripById(BG.tid);if(!t)return;const m=$('#bg-msg');BG.scope=$('#bg-sc').value;const ai=$('#bg-ai').checked;S.settings.blogAI=ai;save();
+  if(navigator.onLine===false){m.textContent='인터넷에 연결되어 있어야 그림을 올릴 수 있어요.';return}
+  try{const B=await bgMake(t,BG.scope,ai,s=>{const x=$('#bg-msg');if(x)x.textContent=s});t.blogPost=t.blogPost||{};t.blogPost[BG.scope]=B;save();blogView()}
+  catch(e){if(m)m.textContent=e&&e.message==='empty'?'이 범위에는 기록된 장소가 없어요.':'글을 만들지 못했어요. 잠시 뒤 다시 해 주세요.'}
 }
-function blogText(b,t){
-  const L=[b.title||'','',b.intro||''];(b.sections||[]).forEach(x=>{L.push('',`■ ${x.h||''}`,x.body||'');if(x.photo)L.push(`(사진: ${x.photo})`)});
-  if(b.outro)L.push('',b.outro);L.push('','— 마이트립로그로 자동 기록한 여행',(APP_LINKS.short||APP_LINKS.web+'get.html'));return L.join('\n').replace(/\n{3,}/g,'\n\n').trim()}
-function blogView(){
-  const t=tripById(BG.tid),b=t&&(t.blog||{})[BG.scope];if(!b)return;
-  sheet(`<h2 class="sh-title">✍️ 여행기 초안 <small class="hint">${BG.scope==='all'?'여행 전체':'Day '+dayNo(t,zp(BG.scope+'T12:00'))}</small></h2>
-    <p class="hint" style="margin-top:-6px">마음대로 고친 뒤 복사해서 블로그에 붙여 넣으세요. (사진: 시각)은 그때 찍은 사진을 넣을 자리예요.</p>
-    <input id="bg-ti" class="bg-ti" value="${esc(b.title||'')}">
-    <textarea id="bg-in" class="bg-tx" rows="3">${esc(b.intro||'')}</textarea>
-    ${(b.sections||[]).map((x,i)=>`<div class="bg-sec"><input class="bg-h" data-bgh="${i}" value="${esc(x.h||'')}"><textarea class="bg-tx" data-bgb="${i}" rows="4">${esc(x.body||'')}</textarea>${x.photo?`<p class="bg-ph">📷 사진 넣을 자리 · ${esc(x.photo)}</p>`:''}</div>`).join('')}
-    <textarea id="bg-out" class="bg-tx" rows="2">${esc(b.outro||'')}</textarea>
-    <p class="bg-ft">— 마이트립로그로 자동 기록한 여행 · 앱 링크가 함께 붙어요</p>
-    <div class="btns end"><button class="btn" data-bgredo style="margin-right:auto">🔁 다시 쓰기</button><button class="btn" data-bgshare>📤 공유</button><button class="btn primary" data-bgcopy>📋 복사</button></div>`);
-}
-function blogRead(){const t=tripById(BG.tid),b=t&&(t.blog||{})[BG.scope];if(!b||!$('#bg-ti'))return b;
-  b.title=$('#bg-ti').value;b.intro=$('#bg-in').value;b.outro=$('#bg-out').value;(b.sections||[]).forEach((x,i)=>{const h=$(`[data-bgh="${i}"]`),y=$(`[data-bgb="${i}"]`);if(h)x.h=h.value;if(y)x.body=y.value});save();return b}
 document.addEventListener('click',async e=>{
   const o=e.target.closest('[data-tblog]');if(o){e.preventDefault();e.stopPropagation();closeSheet();setTimeout(()=>blogSheet(o.dataset.tblog),220);return}
   if(!BG)return;
-  const tn=e.target.closest('[data-bgtone]');if(tn){e.preventDefault();BG.tone=tn.dataset.bgtone;S.settings.blogTone=BG.tone;save();document.querySelectorAll('[data-bgtone]').forEach(x=>x.classList.toggle('on',x===tn));return}
   if(e.target.closest('[data-bggo]')){e.preventDefault();const b=e.target.closest('[data-bggo]');if(b.disabled)return;b.disabled=true;try{await blogGo()}finally{b.disabled=false}return}
-  if(e.target.closest('[data-bgshow]')){e.preventDefault();BG.scope=$('#bg-sc').value;if((tripById(BG.tid).blog||{})[BG.scope])blogView();else toast('이 범위의 지난 초안이 없어요.');return}
+  if(e.target.closest('[data-bgshow]')){e.preventDefault();BG.scope=$('#bg-sc').value;if((tripById(BG.tid).blogPost||{})[BG.scope])blogView();else toast('이 범위의 지난 글이 없어요.');return}
   if(e.target.closest('[data-bgredo]')){e.preventDefault();blogRead();blogSheet(BG.tid);return}
-  const t=tripById(BG.tid);
-  if(e.target.closest('[data-bgcopy]')){e.preventDefault();const b=blogRead();const txt=blogText(b,t);try{await navigator.clipboard.writeText(txt);toast('복사했어요. 블로그 글쓰기에 붙여 넣으세요.')}catch(er){if(NAT){NAT.call('share',{title:b.title,text:txt}).catch(()=>{})}else prompt('아래 글을 복사하세요',txt)}return}
-  if(e.target.closest('[data-bgshare]')){e.preventDefault();const b=blogRead();const txt=blogText(b,t);if(NAT){NAT.call('share',{title:b.title,text:txt}).catch(()=>{});return}try{await navigator.share({title:b.title,text:txt})}catch(er){}return}
+  const t=tripById(BG.tid);if(!t)return;
+  const live=async()=>{const B=blogRead();return B?await bgHTML(t,B):''};
+  if(e.target.closest('[data-bgcpt]')){e.preventDefault();const B=blogRead();toast(await bgCopyText(B.title)?'제목을 복사했어요.':'복사하지 못했어요.');return}
+  if(e.target.closest('[data-bgcp]')){e.preventDefault();toast(await bgCopyRich(await live())?'본문을 복사했어요. 블로그 본문에 붙여 넣으세요.':'복사하지 못했어요. HTML로 복사를 써 보세요.');return}
+  if(e.target.closest('[data-bgcph]')){e.preventDefault();toast(await bgCopyText(await live())?'HTML을 복사했어요. 글쓰기의 HTML 모드에 붙여 넣으세요.':'복사하지 못했어요.');return}
+  if(e.target.closest('[data-bgshare]')){e.preventDefault();const B=blogRead(),txt=B.title+'\n\n'+bgText(await live());if(NAT){NAT.call('share',{title:B.title,text:txt}).catch(()=>{});return}try{await navigator.share({title:B.title,text:txt})}catch(er){}return}
 });
 document.addEventListener('change',e=>{if(e.target.id==='bg-sc'&&BG){BG.scope=e.target.value}});
 
@@ -9331,7 +9452,7 @@ function shareAsk(t){
     <div class="sa-alt sa-rp" id="saIm"><span class="sa-rpt"><small>TRAVEL REPORT</small><b>${esc(t.repTitle||t.title)}</b><span>${tripStats(t).days}일 · 일정·지도·이야기</span></span></div>
     <button class="sa-alt sa-step" data-sak="edit" data-id="${esc(t.id)}"><span class="sa-n">1</span><span>👀 리포트 먼저 보기 · 꾸미기<small>제목·이야기 쓰기, 숨길 것 고르기</small></span><span class="sa-ch">›</span></button>
     <button class="sa-alt sa-step pri" data-sak="rep" data-f="t" data-id="${esc(t.id)}"><span class="sa-n">2</span><span>📤 리포트 공유 (탭으로 보기)<small>카톡으로 짧은 링크 · 미리보기 그림</small></span><span class="sa-ch">›</span></button>
-    <button class="sa-alt sa-step" data-tblog="${esc(t.id)}"><span class="sa-n">✍️</span><span>블로그 여행기 초안 (AI)<small>기록으로 여행기 초안 → 고쳐서 블로그에 붙여 넣기</small></span><span class="sa-ch">›</span></button>`);
+    <button class="sa-alt sa-step" data-tblog="${esc(t.id)}"><span class="sa-n">📋</span><span>블로그용 글 만들기<small>한 페이지 리포트를 지도·그래프와 함께 블로그 본문으로 → 복사해서 붙여 넣기</small></span><span class="sa-ch">›</span></button>`);
   coverFor(t).then(u=>{const el=document.getElementById('saIm');if(el&&u){el.style.setProperty('--ph',`url("${u}")`);el.classList.add('hasph')}});
 }
 // 공유창 사진: 일기 사진 → 여행 기간 폰 사진, 사람 얼굴이 있는 사진은 뺌 (끝난 여행은 한 번 고른 것을 다시 씀)

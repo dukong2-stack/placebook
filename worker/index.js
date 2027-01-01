@@ -8,7 +8,10 @@
    POST /ai/blurb    추천 장소 한 줄 설명. { items:[{id,name,types,addr}] } → { b:{id:설명} }
                      설명은 AI가 쓴 우리 글이라 place ID별로 저장해 모든 사용자가 같이 씀(구글 내용은 저장하지 않음)
    POST /ai/plan     적거나 붙여 넣은 일정 글 → { plan:{title,start,end,hotels[],items[]} }  (폰 하나 하루 30번)
-   POST /ai/blog     여행 기록 사실(facts) → { blog:{title,intro,sections[],outro} }      (폰 하나 하루 20번)
+   POST /ai/blog     블로그용 글의 제목·도입부·장소 한 줄 설명 { facts } → { blog:{title,intro,blurbs:{장소:설명}} } (폰 하나 하루 20번)
+   ── 블로그 그림 (v264) ──
+   POST /bimg        블로그용 지도·그래프 그림 { img:'data:image/jpeg;base64,…' } → { url }  (폰 하나 하루 120장, 지우지 않음)
+   GET  /b/<id>.jpg  블로그 글에 들어간 그림
    AI 스위치: wrangler.toml [vars] AI_ON = "1" (끄려면 "0"). 키: Cloudflare 대시보드 › mtl › 설정 › 변수 및 비밀 › ANTHROPIC_API_KEY */
 const WEB = 'https://dukong2-stack.github.io/placebook/';
 const TTL = 60 * 60 * 24 * 365;           // 1년
@@ -33,6 +36,28 @@ export default {
     if (path === '/ai/blurb' && req.method === 'POST') return aiBlurb(req, env);
     if (path === '/ai/plan' && req.method === 'POST') return aiPlan(req, env);
     if (path === '/ai/blog' && req.method === 'POST') return aiBlog(req, env);
+    if (path === '/bimg' && req.method === 'POST') {
+      if (req.headers.get('X-App') !== 'mtl') return json({ error: 'app' }, 403);
+      let b; try { b = await req.json(); } catch (e) { return json({ error: 'json' }, 400); }
+      const im = String(b.img || '');
+      if (!im.startsWith('data:image/jpeg;base64,')) return json({ error: 'img' }, 400);
+      let bin; try { bin = Uint8Array.from(atob(im.slice(23)), c => c.charCodeAt(0)); } catch (e) { return json({ error: 'img' }, 400); }
+      if (bin.length > 400000) return json({ error: 'big' }, 413);
+      if (!(await aiQuota(req, env, 'i', 120))) return json({ limit: true });
+      let id = '';
+      for (let i = 0; i < 5; i++) { const c = rid(8); if (!(await env.KV.get('bi:' + c))) { id = c; break; } }
+      if (!id) return json({ error: 'busy' }, 503);
+      await env.KV.put('bi:' + id, bin);   // 블로그 글에 계속 보여야 하므로 지우지 않음
+      return json({ url: url.origin + '/b/' + id + '.jpg' });
+    }
+    {
+      const bm = path.match(/^\/b\/([A-Za-z0-9]{8})\.jpg$/);
+      if (bm) {
+        const bin = await env.KV.get('bi:' + bm[1], 'arrayBuffer');
+        if (!bin) return new Response('', { status: 404 });
+        return new Response(bin, { headers: { 'Content-Type': 'image/jpeg', 'Cache-Control': 'public, max-age=31536000, immutable', 'Access-Control-Allow-Origin': '*' } });
+      }
+    }
 
     if (path === '/s' && req.method === 'POST') {
       if (req.headers.get('X-App') !== 'mtl') return json({ error: 'app' }, 403);
@@ -172,21 +197,19 @@ async function aiBlog(req, env) {
   if (req.headers.get('X-App') !== 'mtl') return json({ error: 'app' }, 403);
   if (!aiOn(env)) return json({ off: true });
   let b; try { b = await req.json(); } catch (e) { return json({ error: 'json' }, 400); }
-  const facts = JSON.stringify(b.facts || {}).slice(0, 14000), tone = b.tone === 'warm' ? '친근한 말투(~했어요)' : '담백한 말투(~했다)';
+  const facts = JSON.stringify(b.facts || {}).slice(0, 12000);
   if (!(await aiQuota(req, env, 'b', 20))) return json({ limit: true });
-  const prompt = `여행 기록 앱이 자동으로 모은 사실(JSON)로 블로그 여행기 초안을 써라. ${tone}, 한국어.
+  const prompt = `여행 기록 앱이 모은 사실(JSON)로 블로그 글의 제목·도입부와 장소 한 줄 설명을 써라. 한국어, 담백한 말투(~했다).
 규칙:
-- 사실에 있는 것만 쓴다: 날짜, 시각, 장소 이름, 머문 시간, 걸음 수, 걸은 거리, 사용자가 쓴 한마디(note)와 일기(diary).
-- 맛·분위기·감정·날씨·가격처럼 사실에 없는 것은 지어내지 않는다. 느낌은 note·diary에 쓴 것만 옮긴다.
-- 장소는 시간 순서대로, 하루를 오전·오후·저녁 같은 소제목 몇 개로 나눈다. 소제목은 짧게.
-- 각 소제목 본문은 2~4문장. 과장 표현·이모지·해시태그 금지.
-- photo에는 그 소제목 시간대 "HH:MM~HH:MM"을 넣는다(사진 넣을 자리 안내용).
+- title: 검색에 잘 걸리는 블로그 제목 한 줄(40자 안팎). 도시·기간·핵심 장소를 넣는다. 과장·이모지 금지.
+- intro: 2~3문장. 사실(기간, 도시, 숙소, 걸음, 장소 수, 사용자가 쓴 note·diary)만 쓴다. 맛·날씨·감정을 지어내지 않는다.
+- blurbs: places에 있는 장소 중 널리 알려진 관광지·박물관·전망대·공원·유명 가게만, 그 장소가 어떤 곳인지 한 줄(30자 안팎)로. 잘 모르는 곳·체인점·공항·터미널·숙소는 넣지 않는다. 사실과 다를 수 있는 숫자는 쓰지 않는다.
 JSON 하나로만 답한다:
-{"title":"","intro":"","sections":[{"h":"","body":"","photo":""}],"outro":""}
+{"title":"","intro":"","blurbs":{"장소 이름":"설명"}}
 
 사실:
 ${facts}`;
-  try { const blog = await aiCall(env, prompt, 3000, env.AI_BLOG_MODEL || AI_MODEL); return json({ blog: blog || null }); }
+  try { const blog = await aiCall(env, prompt, 1500, env.AI_BLOG_MODEL || AI_MODEL); return json({ blog: blog || null }); }
   catch (e) { return json({ err: String(e.message || e) }); }
 }
 
