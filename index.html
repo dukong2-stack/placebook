@@ -452,6 +452,25 @@ label>input,label>select,label>textarea{margin-top:4px;color:var(--ink)}
 .pl-chk{display:flex;width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;margin:0 0 10px;overflow:hidden}.pl-chk button{flex:1;display:flex;align-items:center;gap:6px;border:0;background:none;color:var(--ink);padding:9px 12px;font:inherit;font-size:13px;text-align:left;min-width:0}.pl-chk button+button{border-left:1px solid var(--line)}.pl-chk b{margin-left:auto;font-size:13px;white-space:nowrap}.pl-chk i{font-style:normal;color:var(--muted)}.pl-chk.bad [data-plchk] b{color:#E0892B}
 .sheet .dz-lb{margin:6px 0 12px!important}
 .chk-l{display:grid;gap:8px;margin-bottom:12px}.chk-r{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card)}.chk-r b{display:block;font-size:14px}.chk-r small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.chk-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+/* 목록 위 고정 영역: 글씨는 그대로, 위아래 여백만 줄임 (v273) */
+#p-list .list-stick .tools{gap:6px}
+#p-list .list-stick header.ph{margin-bottom:2px!important;padding-bottom:0!important}
+#p-list .list-stick #q{padding-top:9px!important;padding-bottom:9px!important;min-height:0!important;height:auto!important}
+#p-list .list-stick #listChips{padding:0 2px}
+#p-list .list-stick #listChips .chip{padding-top:5px;padding-bottom:5px}
+#p-list .list-stick .opts{padding:5px 8px!important;gap:5px!important}
+#p-list .list-stick .opts .seg{padding:2px}
+#p-list .list-stick .opts .seg button{padding-top:4px;padding-bottom:4px}
+#p-list .list-stick .opts select{padding-top:5px!important;padding-bottom:5px!important;height:auto!important;min-height:0!important}
+#p-list .list-stick .ar-chips{padding:2px 2px 0}
+#p-list .list-stick .ar-chips .chip{padding-top:4px;padding-bottom:4px}
+.tp-stick .trip-ct{margin:0 0 6px;padding-top:0;padding-bottom:2px}
+.tp-stick .trip-ct .chip{padding-top:5px;padding-bottom:5px}
+.rec-tools{margin:2px 0 6px}
+.rec-tools .seg button{padding-top:4px;padding-bottom:4px}
+#recArea{padding-top:0;padding-bottom:2px}
+#recArea .chip{padding-top:5px;padding-bottom:5px}
+.ar-chips[hidden]{display:none!important}   /* '전체'면 지역 칩 숨김 (.chips의 display:flex가 hidden을 덮던 문제) */
 .ar-chips{padding:8px 2px 2px}.ar-chips .chip{font-size:13.5px;padding:6px 12px}.ar-chips .chip small{color:var(--muted);font-size:11.5px;margin-left:2px}.ar-chips .ar-sel{background:var(--pine);color:var(--on-pine);border-color:var(--pine);font-weight:700}.ar-chips .ar-up{color:var(--muted)}
 .area3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .area3 select{font-size:14px;padding:9px 26px 9px 10px;background-position:calc(100% - 15px) 50%,calc(100% - 10px) 50%}
@@ -886,7 +905,7 @@ html[data-theme="dark"] #recType button[aria-pressed="true"]{background:color-mi
 .tl-title{font-family:"Gowun Batang",serif;font-size:19px}
 .trip-live .btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .trip-c{align-items:center}
-.tp-stick h3.grp .tby{margin-left:auto;padding:2px}.tp-stick h3.grp .tby button{padding:4px 10px;font-size:12px}.tp-stick h3.grp .tby+.btn{margin-left:6px}
+.tp-row{display:flex;align-items:center;gap:8px;margin:4px 0 6px}.tp-row .tby{padding:2px}.tp-row .tby button{padding:4px 12px;font-size:13px}.tp-row .btn{margin-left:auto}
 .trip-th{flex:none;width:56px;height:56px;border-radius:12px;background:var(--pine-soft);display:grid;place-items:center;font-size:26px;overflow:hidden;position:relative}
 .trip-th svg{position:absolute;inset:0}.trip-th .th-fl{z-index:1}
 .th-fl{position:absolute;left:3px;bottom:2px;font-size:11.5px;line-height:13px;padding:0 2px;border-radius:4px;background:rgba(10,18,32,.55);letter-spacing:-1px}
@@ -1616,7 +1635,7 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v272 (2027.01.01)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v273 (2027.01.01)</span></div>
               <button class="srow" data-blog="story"><span class="sic">📖</span><span class="st">사용법·여행 사례 (블로그)<small>dukong2.tistory.com</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="news"><span class="sic">🆕</span><span class="st">새 기능 소식<small>버전마다 바뀐 점</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="talk"><span class="sic">💬</span><span class="st">의견 보내기<small>블로그 방명록</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -6150,11 +6169,11 @@ function renderTripPane(){widgetSync();
   const ctOf=tripCtLabel;
   const cc={};all.forEach(x=>ctOf(x).forEach(c=>cc[c]=(cc[c]||0)+1));
   let tc=S.settings.tripCountry||'';if(tc&&!cc[tc])tc='';
-  const tby=S.settings.tripBy==='year'?'year':'ct',yrOf=x=>String(zd(tS(x)*DAY+12*3600000).getFullYear()),yc={};all.forEach(x=>{const y=yrOf(x);yc[y]=(yc[y]||0)+1});
+  const tby=['ct','year'].includes(S.settings.tripBy)?S.settings.tripBy:'recent',yrOf=x=>String(zd(tS(x)*DAY+12*3600000).getFullYear()),yc={};all.forEach(x=>{const y=yrOf(x);yc[y]=(yc[y]||0)+1});
   let ty=S.settings.tripYear||'';if(ty&&!yc[ty])ty='';
-  const done=tby==='year'?(ty?all.filter(x=>yrOf(x)===ty):all):tc?all.filter(x=>ctOf(x).includes(tc)):all;
-  const bySeg=`<div class="seg tby" id="tripBy"><button data-tby="ct" aria-pressed="${tby==='ct'}">나라별</button><button data-tby="year" aria-pressed="${tby==='year'}">연도별</button></div>`;
-  const chips=!all.length?'':tby==='year'?`<div class="chips trip-ct"><button class="chip" data-tyr="" aria-pressed="${!ty}">전체 ${all.length}</button>${Object.keys(yc).sort((a,b)=>b-a).map(y=>`<button class="chip" data-tyr="${y}" aria-pressed="${ty===y}">${y}년 ${yc[y]}</button>`).join('')}</div>`:`<div class="chips trip-ct"><button class="chip" data-tct="" aria-pressed="${!tc}">전체 ${all.length}</button>${Object.keys(cc).sort((a,b)=>cc[b]-cc[a]||a.localeCompare(b,'ko')).map(c=>`<button class="chip" data-tct="${esc(c)}" aria-pressed="${tc===c}">${esc(c)} ${cc[c]}</button>`).join('')}</div>`;
+  const done=tby==='year'?(ty?all.filter(x=>yrOf(x)===ty):all):tby==='ct'&&tc?all.filter(x=>ctOf(x).includes(tc)):all;
+  const bySeg=`<div class="seg tby" id="tripBy"><button data-tby="recent" aria-pressed="${tby==='recent'}">최신순</button><button data-tby="ct" aria-pressed="${tby==='ct'}">나라별</button><button data-tby="year" aria-pressed="${tby==='year'}">연도별</button></div>`;
+  const chips=!all.length||tby==='recent'?'':tby==='year'?`<div class="chips trip-ct"><button class="chip" data-tyr="" aria-pressed="${!ty}">전체 ${all.length}</button>${Object.keys(yc).sort((a,b)=>b-a).map(y=>`<button class="chip" data-tyr="${y}" aria-pressed="${ty===y}">${y}년 ${yc[y]}</button>`).join('')}</div>`:`<div class="chips trip-ct"><button class="chip" data-tct="" aria-pressed="${!tc}">전체 ${all.length}</button>${Object.keys(cc).sort((a,b)=>cc[b]-cc[a]||a.localeCompare(b,'ko')).map(c=>`<button class="chip" data-tct="${esc(c)}" aria-pressed="${tc===c}">${esc(c)} ${cc[c]}</button>`).join('')}</div>`;
   if(t){try{if(!t.planId)planLink(t);planSync(t)}catch(e){}}
   const tdp=t?planToday(t):null;
   const dash=t&&S.settings.design==='d';
@@ -6163,7 +6182,7 @@ function renderTripPane(){widgetSync();
       ${qaHTML(t)}</div>`
     :`<p class="hint" style="margin:0 0 10px">여행 중에 들른 숙소·관광지·식당을 자동으로 모읍니다.</p>
       <div class="btns trip-btns"><button class="btn primary" data-tact="tstart">직접 여행 시작</button><button class="btn" data-tact="tpast">지난 여행 추가</button>${S.trips.length?'<button class="btn" data-tact="allmap">🗺 전체 지도</button>':''}</div>`)
-    +(all.length?`<div class="tp-stick"><h3 class="grp"><span class="gname">지난 여행</span><span>${done.length}개</span>${bySeg}${t?'<button class="btn small" data-tact="allmap">🗺 전체 지도</button>':''}</h3>${chips}</div>${tby==='year'&&!ty?Object.keys(yc).sort((a,b)=>b-a).map(y=>{const L=done.filter(x=>yrOf(x)===y);return `<h3 class="grp tyr-h"><span class="gname">${y}년</span><span>${L.length}개</span></h3><div class="list">${L.map(cardOf).join('')}</div>`}).join(''):`<div class="list">${done.map(cardOf).join('')}</div>`}<p class="hint" style="text-align:center;margin-top:10px">여행을 길게 누르면 삭제할 수 있습니다.</p>`:'');
+    +(all.length?`<div class="tp-stick"><div class="tp-row">${bySeg}${t?'<button class="btn small" data-tact="allmap">🗺 전체 지도</button>':''}</div>${chips}</div>${tby==='year'&&!ty?Object.keys(yc).sort((a,b)=>b-a).map(y=>{const L=done.filter(x=>yrOf(x)===y);return `<h3 class="grp tyr-h"><span class="gname">${y}년</span><span>${L.length}개</span></h3><div class="list">${L.map(cardOf).join('')}</div>`}).join(''):`<div class="list">${done.map(cardOf).join('')}</div>`}<p class="hint" style="text-align:center;margin-top:10px">여행을 길게 누르면 삭제할 수 있습니다.</p>`:'');
   if(dash)dzAfter(t);
   if(t&&!t.guided&&(S.settings.guideN||0)<2){t.guided=1;S.settings.guideN=(S.settings.guideN||0)+1;save();setTimeout(()=>{if(!sheetOpen)tripGuide(t)},700)}
 }
