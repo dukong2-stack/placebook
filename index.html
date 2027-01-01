@@ -1309,7 +1309,7 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
 .tstart small{font-weight:500;font-size:10px;opacity:.8}
 :root{--map-bg:#16223a;--map-ln:#ffffff1c;--map-gr:#1D9E7524}html[data-theme="light"]{--map-bg:#F1F3F6;--map-ln:#D3D8E1;--map-gr:#D5F0E4}
 .trk-map{flex:none;width:84px;height:56px;border-radius:10px;background:var(--pine-soft);display:grid;place-items:center;overflow:hidden;position:relative}
-.mt{position:absolute;inset:0;background:center/100% 100% no-repeat;pointer-events:none;opacity:0;transition:opacity .3s}.mt.on{opacity:1}.trk-map svg{position:relative}
+.mt{position:absolute;inset:0;background:center/100% 100% no-repeat;pointer-events:none;opacity:0;transition:opacity .3s}.mt.on{opacity:1}html:not([data-theme="light"]) .mt.on{filter:brightness(.82) saturate(.9)}.trk-map svg{position:relative}
 .rec-live{position:absolute;inset:0;display:flex;flex-direction:column}
 #recMap{flex:1;min-height:0;position:relative;z-index:0;overflow:hidden}
 #recMapIn{position:absolute;inset:0}
@@ -1612,7 +1612,7 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v267 (2027.01.01)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v268 (2027.01.01)</span></div>
               <button class="srow" data-blog="story"><span class="sic">📖</span><span class="st">사용법·여행 사례 (블로그)<small>dukong2.tistory.com</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="news"><span class="sic">🆕</span><span class="st">새 기능 소식<small>버전마다 바뀐 점</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="talk"><span class="sic">💬</span><span class="st">의견 보내기<small>블로그 방명록</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -3261,9 +3261,9 @@ function mtTag(mnx,mny,sc,ox,oy,W,H,c0){
 const MT={mem:{},q:[],busy:0,bad:{}};
 function mtCol(){const cs=getComputedStyle(document.documentElement),ink=(cs.getPropertyValue('--ink')||'#14202E').trim(),dark=document.documentElement.dataset.theme!=='light';
   return {ink,dark,road:dark?[165,195,230,150]:[70,100,145,135],water:dark?[60,125,200,110]:[95,155,225,95],park:dark?[55,160,115,85]:[70,175,115,80]}}
-function mtKey(b,W,H){const c=mtCol();return 'mt3:'+(c.dark?'d':'l')+':'+W+'x'+H+':'+b}
+function mtKey(b,W,H){const c=mtCol();return 'mt4:'+(c.dark?'d':'l')+':'+W+'x'+H+':'+b}
 function mtGet(k){try{const v=localStorage.getItem(k);if(v)MT.mem[k]=v;return v}catch(e){return null}}
-function mtPut(k,v){MT.mem[k]=v;try{const ix=JSON.parse(localStorage.getItem('mt3:ix')||'[]').filter(x=>x!==k);ix.push(k);while(ix.length>240)localStorage.removeItem(ix.shift());localStorage.setItem(k,v);localStorage.setItem('mt3:ix',JSON.stringify(ix))}catch(e){}}
+function mtPut(k,v){MT.mem[k]=v;try{const ix=JSON.parse(localStorage.getItem('mt4:ix')||'[]').filter(x=>x!==k);ix.push(k);while(ix.length>240)localStorage.removeItem(ix.shift());localStorage.setItem(k,v);localStorage.setItem('mt4:ix',JSON.stringify(ix))}catch(e){}}
 function mtScan(){if(navigator.onLine===false)return;document.querySelectorAll('i.mt:not(.on):not([data-q])').forEach(el=>{el.dataset.q=1;MT.q.push(el)});mtRun()}
 async function mtRun(){if(MT.busy||!MT.q.length)return;MT.busy=1;
   try{while(MT.q.length){const el=MT.q.shift();if(!el.isConnected)continue;const W=+el.dataset.w,H=+el.dataset.h,b=el.dataset.mt,k=mtKey(b,W,H);
@@ -3283,17 +3283,9 @@ async function mtMake([la0,lo0,la1,lo1],W,H){
   for(let tx=tx0;tx<=tx1;tx++)for(let ty=ty0;ty<=ty1;ty++)js.push(mtTile(z,tx,ty).then(im=>{if(im)w.drawImage(im,tx*256-x0,ty*256-y0)}));
   await Promise.all(js);
   let d;try{d=w.getImageData(0,0,ww,wh)}catch(e){return null}   // 지도 서버가 그림 읽기를 막으면 그냥 바탕색만
-  // 지도를 흑백 밝기로 바꾼 뒤 회색 두 단계로 칠함 (글씨는 지움, 길은 한 칸 굵게)
-  const c=mtCol(),a=d.data,n=ww*wh,v=new Uint8Array(n);let hit=0;
-  for(let p=0,j=0;p<n;p++,j+=4){if(a[j+3]<10){v[p]=242;continue}hit++;let l=(a[j]*.3+a[j+1]*.59+a[j+2]*.11)|0;if(l<120)l=242;v[p]=l}
+  // 상세 지도와 같은 색 있는 일반지도 그대로 (조각을 하나도 못 받았으면 바탕색만)
+  const a=d.data,n=ww*wh;let hit=0;for(let j=3;j<a.length;j+=4)if(a[j]>=10)hit++;
   if(hit<n*.3)return null;
-  const m=v.slice();
-  for(let yy=0;yy<wh;yy++)for(let xx=0;xx<ww;xx++){const p=yy*ww+xx;if(v[p]>=250)continue;
-    if((xx>0&&v[p-1]>=250)||(xx<ww-1&&v[p+1]>=250)||(yy>0&&v[p-ww]>=250)||(yy<wh-1&&v[p+ww]>=250))m[p]=250}
-  const A=c.dark?[20,23,29]:[150,153,158],B=c.dark?[100,106,116]:[246,246,247];   // 색 없는 일반지도(회색)
-  for(let p=0,j=0;p<n;p++,j+=4){let t=(m[p]-185)/65;t=t<0?0:t>1?1:t;if(c.dark)t=1-t;
-    a[j]=A[0]+(B[0]-A[0])*t;a[j+1]=A[1]+(B[1]-A[1])*t;a[j+2]=A[2]+(B[2]-A[2])*t;a[j+3]=255}
-  w.putImageData(d,0,0);
   const oc=document.createElement('canvas');oc.width=ow;oc.height=oh;const o=oc.getContext('2d');o.imageSmoothingQuality='high';
   o.drawImage(wc,0,0,ww,wh,0,0,ow,oh);
   let u='';try{u=oc.toDataURL('image/webp',0.82)}catch(e){}
