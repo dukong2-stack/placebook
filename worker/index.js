@@ -12,6 +12,9 @@
    ── 블로그 그림 (v264) ──
    POST /bimg        블로그용 지도·그래프 그림 { img:'data:image/jpeg;base64,…' } → { url }  (폰 하나 하루 120장, 지우지 않음)
    GET  /b/<id>.jpg  블로그 글에 들어간 그림
+   ── 주변 장소 (v272) ──
+   GET  /osm?lat=&lng=&r=  오픈스트리트맵 장소(관광지·식당·카페·숙소·역·공항) → { list:[{id,n,k,la,lo,b,f}] }
+                           지역 칸(약 550m) 단위로 KV에 30일 모아 두고 모든 사용자가 재사용 (OSM은 출처 표시하면 저장·공유 가능)
    AI 스위치: wrangler.toml [vars] AI_ON = "1" (끄려면 "0"). 키: Cloudflare 대시보드 › mtl › 설정 › 변수 및 비밀 › ANTHROPIC_API_KEY */
 const WEB = 'https://dukong2-stack.github.io/placebook/';
 const TTL = 60 * 60 * 24 * 365;           // 1년
@@ -36,6 +39,7 @@ export default {
     if (path === '/ai/blurb' && req.method === 'POST') return aiBlurb(req, env);
     if (path === '/ai/plan' && req.method === 'POST') return aiPlan(req, env);
     if (path === '/ai/blog' && req.method === 'POST') return aiBlog(req, env);
+    if (path === '/osm') return osmNear(url, env);
     if (path === '/bimg' && req.method === 'POST') {
       if (req.headers.get('X-App') !== 'mtl') return json({ error: 'app' }, 403);
       let b; try { b = await req.json(); } catch (e) { return json({ error: 'json' }, 400); }
@@ -218,4 +222,71 @@ function page404() {
 <style>body{margin:0;font-family:system-ui,sans-serif;background:#F3F3F7;color:#14142B;display:grid;place-items:center;min-height:100vh;text-align:center;padding:20px}a{color:#E6337A;font-weight:700}</style></head>
 <body><div><p style="font-size:40px;margin:0">🗺</p><p>공유 기간(1년)이 지났거나 없는 링크예요.</p><p><a href="${WEB}get.html">마이트립로그 알아보기</a></p></div></body></html>`,
     { status: 404, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
+}
+
+/* ---------- 주변 장소: 오픈스트리트맵 (v272) ----------
+   칸 크기 0.005도(위도 약 550m). 요청 반경이 걸치는 칸들을 모아 돌려줌. 칸 하나는 Overpass에 한 번만 물어보고 30일 보관. */
+const OSM_CELL = 0.005;
+function osmKind(t) {
+  const a = t.amenity, to = t.tourism, l = t.leisure, h = t.historic, sh = t.shop;
+  if (t.aeroway === 'aerodrome' || t.aeroway === 'terminal') return 'air';
+  if (t.railway === 'station' || a === 'bus_station' || t.public_transport === 'station' || a === 'ferry_terminal') return 'tr';
+  if (a === 'fuel' || t.highway === 'services' || t.highway === 'rest_area') return 'rest';
+  if (to === 'hotel' || to === 'motel' || to === 'hostel' || to === 'guest_house') return 'hotel';
+  if (a === 'cafe' || sh === 'bakery' || sh === 'coffee' || a === 'ice_cream') return 'cafe';
+  if (a === 'restaurant' || a === 'fast_food' || a === 'bar' || a === 'pub' || a === 'food_court' || a === 'biergarten') return 'food';
+  if (to === 'attraction' || to === 'museum' || to === 'gallery' || to === 'viewpoint' || to === 'zoo' || to === 'aquarium' || to === 'theme_park' || to === 'artwork'
+    || l === 'park' || l === 'garden' || h || a === 'place_of_worship' || a === 'theatre' || a === 'library' || a === 'marketplace' || t.place === 'square' || t.man_made === 'tower' && t['tower:type'] === 'observation') return 'sight';
+  return '';
+}
+async function osmCell(cx, cy, env) {
+  const key = `osm:${cx}:${cy}`;
+  const hit = await env.KV.get(key, 'json');
+  if (hit) return hit;
+  const s = cy * OSM_CELL, w = cx * OSM_CELL, n = s + OSM_CELL, e = w + OSM_CELL, bb = `${s},${w},${n},${e}`;
+  const q = `[out:json][timeout:20];(
+nwr["name"]["tourism"~"^(attraction|museum|gallery|viewpoint|zoo|aquarium|theme_park|hotel|motel|hostel|guest_house)$"](${bb});
+nwr["name"]["amenity"~"^(restaurant|fast_food|cafe|bar|pub|food_court|ice_cream|bus_station|ferry_terminal|place_of_worship|theatre|library|marketplace|fuel)$"](${bb});
+nwr["name"]["leisure"~"^(park|garden)$"](${bb});
+nwr["name"]["historic"](${bb});
+nwr["name"]["shop"~"^(bakery|coffee)$"](${bb});
+nwr["name"]["railway"="station"](${bb});
+nwr["name"]["aeroway"~"^(aerodrome|terminal)$"](${bb});
+nwr["name"]["place"="square"](${bb});
+);out center bb tags qt 400;`;
+  let els = [];
+  try {
+    const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'MyTripLog/1.0 (dukong2.tistory.com)' } });
+    if (!r.ok) return null;   // 바쁘면 저장하지 않고 다음에 다시
+    els = (await r.json()).elements || [];
+  } catch (err) { return null; }
+  const list = [];
+  for (const x of els) {
+    const t = x.tags || {}, k = osmKind(t); if (!k) continue;
+    const la = x.lat ?? (x.center && x.center.lat), lo = x.lon ?? (x.center && x.center.lon); if (la == null || lo == null) continue;
+    const b = x.bounds ? [+x.bounds.minlat.toFixed(6), +x.bounds.minlon.toFixed(6), +x.bounds.maxlat.toFixed(6), +x.bounds.maxlon.toFixed(6)] : null;
+    list.push({ id: x.type[0] + x.id, n: t['name:ko'] || t.name, en: t.name !== (t['name:ko'] || t.name) ? t.name : undefined, k, la: +la.toFixed(6), lo: +lo.toFixed(6), b,
+      f: t.wikidata || t.wikipedia ? 1 : 0 });   // f: 위키데이터·위키백과에 실린 곳 = 잘 알려진 곳 (리뷰 수 대신)
+  }
+  await env.KV.put(key, JSON.stringify(list), { expirationTtl: 30 * 86400 });
+  return list;
+}
+async function osmNear(url, env) {
+  const lat = +url.searchParams.get('lat'), lng = +url.searchParams.get('lng'), r = Math.min(600, Math.max(40, +url.searchParams.get('r') || 150));
+  if (!isFinite(lat) || !isFinite(lng) || Math.abs(lat) > 85) return json({ error: 'bad' }, 400);
+  const dLa = r / 111320, dLo = r / (111320 * Math.cos(lat * Math.PI / 180));
+  const x0 = Math.floor((lng - dLo) / OSM_CELL), x1 = Math.floor((lng + dLo) / OSM_CELL), y0 = Math.floor((lat - dLa) / OSM_CELL), y1 = Math.floor((lat + dLa) / OSM_CELL);
+  if ((x1 - x0 + 1) * (y1 - y0 + 1) > 9) return json({ error: 'big' }, 400);
+  const cells = []; for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) cells.push(osmCell(x, y, env));
+  const got = await Promise.all(cells);
+  if (got.some(g => g == null)) return json({ busy: true, list: [] });
+  const out = [], seen = new Set();
+  for (const L of got) for (const p of L) {
+    if (seen.has(p.id)) continue; seen.add(p.id);
+    const inB = p.b && lat >= p.b[0] && lat <= p.b[2] && lng >= p.b[1] && lng <= p.b[3];
+    const dx = (p.lo - lng) * 111320 * Math.cos(lat * Math.PI / 180), dy = (p.la - lat) * 111320, d = Math.hypot(dx, dy);
+    if (d <= r || inB) out.push({ ...p, d: Math.round(d) });
+  }
+  out.sort((a, b) => a.d - b.d);
+  return json({ list: out.slice(0, 40) });
 }
