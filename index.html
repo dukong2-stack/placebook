@@ -1615,6 +1615,7 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
                 <select class="ovsel" id="s-theme" aria-label="화면 모드"><option value="dark">어둡게</option><option value="light">밝게</option><option value="auto">폰 설정 따라</option></select></label>
               <label class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.4 0 2-1 2-2s-1-1.5-1-2.5 1-1.5 2.5-1.5H17a3.5 3.5 0 0 0 3.5-3.5c0-4.1-3.8-7.5-8.5-7.5Z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.5" cy="7.5" r="1"/><circle cx="15" cy="8" r="1"/></svg></span><span class="st">디자인</span><span class="sv" id="v-design"></span><span class="chev" aria-hidden="true">›</span>
                 <select class="ovsel" id="s-design" aria-label="디자인"><option value="d">대시보드형 (지도 위 유리 카드)</option><option value="c">리포트형 (새 디자인)</option><option value="classic">클래식 (예전 디자인)</option></select></label>
+              <label class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-6.5-6.2-6.5-11A6.5 6.5 0 0 1 18.5 10c0 4.8-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.3"/></svg></span><span class="st">동네 지도 배경<small>여행 중이 아닐 때 화면 위쪽에 지금 동네 지도 (여행 중 지도와는 따로)</small></span><input type="checkbox" class="sw" id="s-lbg"></label>
               <label class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2Zm0 0v14m6-12v14"/></svg></span><span class="st">기본 지도 종류</span><span class="sv" id="v-maptype"></span><span class="chev" aria-hidden="true">›</span>
                 <select class="ovsel" id="s-maptype" aria-label="기본 지도 종류"><option value="basic">일반</option><option value="sat">위성</option><option value="terrain">지형</option></select></label>
             </div>
@@ -1654,7 +1655,7 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v277 (2027.01.02)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v279 (2027.01.02)</span></div>
               <button class="srow" data-blog="story"><span class="sic">📖</span><span class="st">사용법·여행 사례 (블로그)<small>dukong2.tistory.com</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="news"><span class="sic">🆕</span><span class="st">새 기능 소식<small>버전마다 바뀐 점</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="talk"><span class="sic">💬</span><span class="st">의견 보내기<small>블로그 방명록</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -2283,7 +2284,7 @@ let navStack=[];
 // 탭의 스크롤을 맨 위로 (탭 바를 눌렀을 때만 — 상세에서 '뒤로' 왔을 때는 보던 자리 유지)
 /* ---------- 동네 지도 배경 (v275) ----------
    여행 중이 아닐 때, 폰이 알고 있는 마지막 위치(배터리 추가 사용 없음)로 오픈스트리트맵 지도 그림을 한 번 만들어 저장.
-   1.5km 넘게 옮기거나 30일이 지나면 새로 만듦. 밝기·색은 화면 테마에 맞춰 CSS로만 바꿈. 대시보드형은 자체 지도 배경이 있어 제외 */
+   1.5km 넘게 옮기거나 30일이 지나면 새로 만듦. 밝기·색은 화면 테마에 맞춰 CSS로만 바꿈. 끄려면 S.settings.lbg=false */
 const LBG={busy:0};
 function lbgRec(){try{return JSON.parse(localStorage.getItem('lbg2')||'null')}catch(e){return null}}
 async function lbgMake(lat,lng){
@@ -2293,8 +2294,9 @@ async function lbgMake(lat,lng){
   await Promise.all(js);if(ok<js.length/2)return null;
   try{return cv.toDataURL('image/jpeg',0.78)}catch(e){return null}
 }
+// 대시보드형도 여행 중이 아닐 때는 지도 배경이 없어서 함께 씀 (여행 중 기록 탭의 대시보드 여행 지도는 이 설정과 무관)
 async function lbgUpdate(){
-  const on=!tripNow()&&S.settings.design!=='d'&&S.settings.lbg!==false;document.body.classList.toggle('lbg-on',on&&!!$('#lbg').style.backgroundImage);
+  const on=!tripNow()&&S.settings.lbg!==false;document.body.classList.toggle('lbg-on',on&&!!$('#lbg').style.backgroundImage);
   if(!on||LBG.busy)return;LBG.busy=1;
   try{
     let r=lbgRec();if(r&&r.url&&!$('#lbg').style.backgroundImage){$('#lbg').style.backgroundImage=`url(${r.url})`;document.body.classList.add('lbg-on');lbgChip(r)}
@@ -4421,6 +4423,7 @@ function renderSettings(){wbgShow();
   const st=S.settings;
   $('#s-theme').value=st.theme||'auto';$('#v-theme').textContent=SVAL.theme[st.theme||'auto'];
   $('#s-design').value=st.design||'c';$('#v-design').textContent=SVAL.design[st.design||'c'];
+  $('#s-lbg').checked=st.lbg!==false;
   $('#s-maptype').value=baseKey();$('#v-maptype').textContent=SVAL.map[baseKey()];
   $('#s-phq').value=st.photoOrig?'o':'s';$('#v-phq').textContent=SVAL.phq[st.photoOrig?'o':'s'];
   $('#s-rectype').value=st.recType||'walk';$('#v-rectype').textContent=RTYPES[st.recType||'walk'];
@@ -5113,6 +5116,7 @@ $('#catEd').addEventListener('click',e=>{
   toast(`‘${c.name}’ 이모지를 ${c.emoji}(으)로 바꿨습니다.`);
 });
 $('#s-theme').addEventListener('change',e=>{S.settings.theme=e.target.value;save();applyTheme();renderSettings()});
+$('#s-lbg').addEventListener('change',e=>{S.settings.lbg=e.target.checked;save();lbgUpdate();if(S.settings.lbg===false)document.body.classList.remove('lbg-on')});
 $('#s-design').addEventListener('change',e=>{S.settings.design=e.target.value;save();applyTheme();renderSettings();renderTripPane();try{renderList()}catch(err){}toast(e.target.value==='classic'?'예전 디자인으로 바꿨어요.':e.target.value==='d'?'대시보드형으로 바꿨어요. 여행 중일 때 기록 탭이 바뀌어요.':'새 디자인으로 바꿨어요.')});
 $('#catEd').addEventListener('change',e=>{
   if(e.target.classList.contains('ce-own'))return;
