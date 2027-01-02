@@ -41,6 +41,18 @@ body{background:var(--paper);color:var(--ink);font:15px/1.55 "IBM Plex Sans KR",
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--pine);outline-offset:2px}
 #app{height:100%;display:flex;flex-direction:column}
+/* 여행 중이 아닐 때: 화면 위쪽에 지금 있는 동네 지도를 은은하게 (v275) */
+#lbg{position:fixed;left:0;right:0;top:0;height:min(320px,42vh);z-index:0;pointer-events:none;background:center 45%/cover no-repeat;opacity:0;transition:opacity .6s;
+  -webkit-mask-image:linear-gradient(#000 40%,transparent);mask-image:linear-gradient(#000 40%,transparent);filter:saturate(.35) brightness(1.06) contrast(.88)}
+html[data-theme="dark"] #lbg{filter:invert(1) hue-rotate(180deg) saturate(.35) brightness(.78) contrast(.9)}
+body.lbg-on #lbg{opacity:.5}html[data-theme="dark"] body.lbg-on #lbg{opacity:.62}
+body.lbg-on{background:transparent}html:has(body.lbg-on){background:var(--paper)}
+body.lbg-on #app{position:relative;z-index:1}
+body.lbg-on.tab0 #lbg,body.lbg-on.near #lbg{opacity:0}
+body.lbg-on .page.at-top .ph,body.lbg-on .page.at-top #recMode.seg.full,body.lbg-on .page.at-top .list-stick{background:transparent!important;box-shadow:none!important}   /* 맨 위일 때만 지도가 비치고, 내리면 지금처럼 불투명 */
+.lchip{position:absolute;right:12px;top:10px;z-index:2;font-size:11.5px;font-weight:600;color:var(--muted);background:color-mix(in srgb,var(--card) 75%,transparent);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);padding:3px 9px 3px 7px;border-radius:999px;border:1px solid var(--line)}
+.lchip i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#2F7DD8;box-shadow:0 0 0 3px rgba(47,125,216,.25);margin-right:5px;vertical-align:1px}
+.prep{position:relative}
 #pages{flex:1;overflow:hidden;position:relative}
 #track{display:flex;height:100%;transition:transform .28s ease;position:relative}
 @media (prefers-reduced-motion:reduce){#track{transition:none}.sheet{animation:none!important}}
@@ -1475,6 +1487,7 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
 </style>
 </head>
 <body>
+<div id="lbg" aria-hidden="true"></div>
 <div id="app">
   <button id="recBar" hidden><span class="rb-dot"></span><span id="recBarTxt"></span><span class="rb-go">기록 보기</span></button>
   <main id="pages">
@@ -1636,7 +1649,7 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v274 (2027.01.01)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v275 (2027.01.02)</span></div>
               <button class="srow" data-blog="story"><span class="sic">📖</span><span class="st">사용법·여행 사례 (블로그)<small>dukong2.tistory.com</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="news"><span class="sic">🆕</span><span class="st">새 기능 소식<small>버전마다 바뀐 점</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="talk"><span class="sic">💬</span><span class="st">의견 보내기<small>블로그 방명록</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -2263,6 +2276,39 @@ let navStack=[];
     document.body.classList.toggle('rk-mini-on',on?k<.6:k<.35)};
   document.addEventListener('scroll',()=>{if(!rq)rq=requestAnimationFrame(upd)},true);setTimeout(upd,800)}
 // 탭의 스크롤을 맨 위로 (탭 바를 눌렀을 때만 — 상세에서 '뒤로' 왔을 때는 보던 자리 유지)
+/* ---------- 동네 지도 배경 (v275) ----------
+   여행 중이 아닐 때, 폰이 알고 있는 마지막 위치(배터리 추가 사용 없음)로 오픈스트리트맵 지도 그림을 한 번 만들어 저장.
+   1.5km 넘게 옮기거나 30일이 지나면 새로 만듦. 밝기·색은 화면 테마에 맞춰 CSS로만 바꿈. 대시보드형은 자체 지도 배경이 있어 제외 */
+const LBG={busy:0};
+function lbgRec(){try{return JSON.parse(localStorage.getItem('lbg2')||'null')}catch(e){return null}}
+async function lbgMake(lat,lng){
+  const W=800,H=560,z=15,X=(lo)=>(lo+180)/360*256*(1<<z),Y=(la)=>{const s=Math.sin(la*Math.PI/180);return (0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*256*(1<<z)};
+  const x0=X(lng)-W/2,y0=Y(lat)-H*0.45,cv=document.createElement('canvas');cv.width=W;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#F2EFE9';g.fillRect(0,0,W,H);
+  const js=[];let ok=0;for(let tx=Math.floor(x0/256);tx<=Math.floor((x0+W)/256);tx++)for(let ty=Math.floor(y0/256);ty<=Math.floor((y0+H)/256);ty++)js.push(mtTile(z,tx,ty).then(im=>{if(im){g.drawImage(im,Math.round(tx*256-x0),Math.round(ty*256-y0));ok++}}));
+  await Promise.all(js);if(ok<js.length/2)return null;
+  try{return cv.toDataURL('image/jpeg',0.78)}catch(e){return null}
+}
+async function lbgUpdate(){
+  const on=!tripNow()&&S.settings.design!=='d'&&S.settings.lbg!==false;document.body.classList.toggle('lbg-on',on&&!!$('#lbg').style.backgroundImage);
+  if(!on||LBG.busy)return;LBG.busy=1;
+  try{
+    let r=lbgRec();if(r&&r.url&&!$('#lbg').style.backgroundImage){$('#lbg').style.backgroundImage=`url(${r.url})`;document.body.classList.add('lbg-on');lbgChip(r)}
+    let p=me;if(!p){const h=await natHere(true).catch(()=>null);if(h)p={lat:h.coords.latitude,lng:h.coords.longitude}}
+    if(!p)return;
+    if(r&&r.url&&dist(r,p)<1500&&Date.now()-r.at<30*86400000)return;
+    if(navigator.onLine===false)return;
+    const url=await lbgMake(p.lat,p.lng);if(!url)return;
+    let nm='';try{const a=await fetchArea(p);if(a)nm=[a[1],a[2]].filter(Boolean).join(' ')||a[0]||''}catch(e){}
+    r={lat:p.lat,lng:p.lng,url,at:Date.now(),nm};try{localStorage.setItem('lbg2',JSON.stringify(r))}catch(e){}
+    $('#lbg').style.backgroundImage=`url(${url})`;document.body.classList.add('lbg-on');lbgChip(r);
+  }finally{LBG.busy=0}
+}
+function lbgChip(r){r=r||lbgRec();const p=document.querySelector('#p-rec .prep');if(!p||!r||!r.nm||tripNow())return;if(!p.querySelector('.lchip'))p.insertAdjacentHTML('afterbegin',`<span class="lchip"><i></i>${esc(r.nm)}</span>`)}
+// 맨 위일 때만 고정 영역을 투명하게
+function lbgTop(el){const pg=el&&el.closest?el.closest('.page'):null;if(pg)pg.classList.toggle('at-top',(el.scrollTop||0)<8)}
+document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.nodeType===1)lbgTop(t)},true);
+setTimeout(()=>{document.querySelectorAll('.page').forEach(p=>p.classList.add('at-top'));lbgUpdate()},1500);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lbgUpdate()});
 function pageTop(i){const id={0:'p-map',1:'p-list',3:'p-rec',4:'p-set',5:'p-bucket'}[i];const p=id&&document.getElementById(id);if(!p)return;
   [p,...p.querySelectorAll('*')].forEach(el=>{if(el.scrollTop)el.scrollTop=0})}
 // 앱을 열면: 여행 중이면 기록, 아니면 마지막에 본 탭
@@ -2279,7 +2325,7 @@ function go(i,fromBack){
   if(i===3&&tab!==3){try{const w=tripNow()?'trip':'trk';if(S.settings.recMode!==w){S.settings.recMode=w;save()}}catch(e){}}
   if(!fromBack&&i===tab&&i!==2)pageTop(i);   // 같은 탭을 한 번 더 누르면 맨 위로
   if(i!==tab)setTimeout(()=>pageTop(i),0);    // 다른 탭으로 가면 그 탭의 첫 화면부터
-  tab=i;try{if(i!==2&&S.settings.lastTab!==i){S.settings.lastTab=i;save()}}catch(e){}document.body.classList.toggle('tab4',i===4);document.body.classList.toggle('near',i===2);
+  tab=i;try{if(i!==2&&S.settings.lastTab!==i){S.settings.lastTab=i;save()}}catch(e){}document.body.classList.toggle('tab4',i===4);document.body.classList.toggle('tab0',i===0);document.body.classList.toggle('near',i===2);
   $('#track').style.transform=`translateX(${-100*tpos(tab)}%)`;
   $$('#tabs button').forEach(b=>b.setAttribute('aria-current',+b.dataset.tab===(tab===2?0:tab)?'page':'false'));
   $('#fab').hidden=tab>=3;
@@ -6185,7 +6231,7 @@ function tripThumb(t){
   const fl=d.fl.length?`<span class="th-fl">${d.fl.join('')}</span>`:d.kr?'<span class="th-fl kr">국내</span>':'';
   return g+fl;
 }
-function renderTripPane(){widgetSync();
+function renderTripPane(){widgetSync();setTimeout(()=>{try{lbgUpdate();lbgChip()}catch(e){}},0);
   natTripSync();
   const mode=S.settings.recMode||'trip', t=tripNow();
   setSeg('#recMode',mode);
