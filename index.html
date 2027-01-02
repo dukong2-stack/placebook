@@ -919,6 +919,11 @@ html[data-theme="dark"] #recType button[aria-pressed="true"]{background:color-mi
 .trip-c{align-items:center}
 .tp-row{display:flex;align-items:center;gap:8px;margin:4px 0 6px}.tp-row .tby{padding:2px}.tp-row .tby button{padding:4px 12px;font-size:13px}.tp-row .btn{margin-left:auto}
 .elev{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:10px 10px 6px;margin:8px 0 10px}.elev-st{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;font-size:11.5px;color:var(--muted);text-align:center;margin-bottom:4px}.elev-st b{display:block;font-size:15px;color:var(--ink)}.elev-g{width:100%;height:auto;display:block}.elev-lg{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:2px}.elev-lg i{width:16px;height:3px;border-radius:2px;background:#E0892B;display:inline-block}
+.rside .rs-g{display:block;text-align:right}.rside .rs-g .rb{font-size:12px}
+/* 평점까지 있으면 공유·거리·평점을 카드 높이(3줄) 안에 맞춤: 칸 사이를 줄이고 공유 버튼을 조금 작게 */
+.rside:has(.rs-g){gap:3px;align-self:stretch;justify-content:space-between}
+.rside:has(.rs-g) .shi{width:30px;height:30px;border-radius:9px}.rside:has(.rs-g) .shi svg{width:15px;height:15px}
+.rside:has(.rs-g) .dist{padding-top:0;line-height:1.2}.rside:has(.rs-g) .rs-g{line-height:1.2}
 .trip-th{flex:none;width:56px;height:56px;border-radius:12px;background:var(--pine-soft);display:grid;place-items:center;font-size:26px;overflow:hidden;position:relative}
 .trip-th svg{position:absolute;inset:0}.trip-th .th-fl{z-index:1}
 .th-fl{position:absolute;left:3px;bottom:2px;font-size:11.5px;line-height:13px;padding:0 2px;border-radius:4px;background:rgba(10,18,32,.55);letter-spacing:-1px}
@@ -1649,7 +1654,7 @@ html[data-theme="dark"] .sheet .ti>.ti-a .btn.small,html[data-theme="dark"] .she
             <div class="sgrp">
               <button class="srow" data-diag><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></span><span class="st">진단 정보<small>문제가 생기면 여기 내용을 복사해서 보내 주세요</small></span><span class="sv" id="v-diag"></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-sp="backup"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m-4-4 4 4 4-4M5 19h14"/></svg></span><span class="st">백업과 복원<small id="v-backup"></small></span><span class="chev" aria-hidden="true">›</span></button>
-              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v275 (2027.01.02)</span></div>
+              <div class="srow"><span class="sic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></svg></span><span class="st">앱 정보</span><span class="sv" id="v-app">v277 (2027.01.02)</span></div>
               <button class="srow" data-blog="story"><span class="sic">📖</span><span class="st">사용법·여행 사례 (블로그)<small>dukong2.tistory.com</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="news"><span class="sic">🆕</span><span class="st">새 기능 소식<small>버전마다 바뀐 점</small></span><span class="chev" aria-hidden="true">›</span></button>
               <button class="srow" data-blog="talk"><span class="sic">💬</span><span class="st">의견 보내기<small>블로그 방명록</small></span><span class="chev" aria-hidden="true">›</span></button>
@@ -2617,11 +2622,11 @@ function rowHTML(p,d,dir,sh){
       ${fameHTML(p)}
       <span class="meta"><span>${esc(c.name)}${p.sub?' / '+esc(p.sub):''}</span>${p.status==='wish'?'<span class="tag">가 보고 싶음</span>':p.status==='ref'?'<span class="tag">참고</span>':''}${p.region==='해외'?'<span class="tag">해외</span>':''}</span>
       ${p.address?`<span class="addr">${esc(p.address)}</span>`:''}
-      ${stars||ext?`<span class="sc">${stars?`<span class="my">${stars}</span>`:''}${ext}</span>`:''}
+      ${(stars||ext)&&!sh?`<span class="sc">${stars?`<span class="my">${stars}</span>`:''}${ext}</span>`:''}
       ${tagsHTML(p,false)}
       ${p.memo?`<span class="memo">${esc(p.memo)}</span>`:''}
     </span>
-    ${sh?`<span class="rside">${shiBtn('place',p.id)}${isLodge(p)?bookPill(lodgeQ(p)):''}${d!=null?`<span class="dist">${fmtD(d)}</span>`:''}</span>`:d!=null?`<span class="dist">${fmtD(d)}${dir?`<small>${dir}</small>`:''}</span>`:''}
+    ${sh?`<span class="rside">${shiBtn('place',p.id)}${isLodge(p)?bookPill(lodgeQ(p)):''}${d!=null?`<span class="dist">${fmtD(d)}</span>`:''}${ext?`<span class="rs-g">${ext}</span>`:''}</span>`:d!=null?`<span class="dist">${fmtD(d)}${dir?`<small>${dir}</small>`:''}</span>`:''}
   </button>`;
 }
 const SORTS={
